@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "state": "EXPECTED_BEFORE_RUNTIME",
+  "original_source_sha256": "b5e08e3c2df12d99e2da9df84ad08f453b5d134e952e143f48768969706d742b",
+  "projection_fixture_sha256": "5e241e0f69c033d77fa86cc8b2d7907d1106a764157447ee0f063ba671e0ee70",
+  "source_projections": 9,
+  "expected_available": 5,
+  "Go_execution": "NOT_STARTED",
+  "not_ported": [
+    "genuine C mapping and qualification",
+    "HTTP caller authentication",
+    "fresh provider risk",
+    "canonical historical editable offer reconstruction"
+  ],
+  "no_original_tests_or_source_rerun": true
+}

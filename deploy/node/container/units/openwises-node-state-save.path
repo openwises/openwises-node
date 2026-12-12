@@ -1,0 +1,13 @@
+[Unit]
+Description=OpenWises node: save state when accounts or workspace units change
+
+[Path]
+PathChanged=/etc/passwd
+PathChanged=/etc/shadow
+PathChanged=/etc/group
+PathChanged=/etc/gshadow
+PathModified=/etc/systemd/system/multi-user.target.wants
+PathModified=/etc/systemd/system/default.target.wants
+
+[Install]
+WantedBy=multi-user.target

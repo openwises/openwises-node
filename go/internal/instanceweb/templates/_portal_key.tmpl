@@ -1,0 +1,62 @@
+<div class="card{{if $.needs_pubkey}} card-blocked{{end}}" id="current-key-card">
+  <div class="card-title">{{l8 "Your OpenWises API key" "你的 OpenWises API Key"}}</div>
+  {{if $.needs_pubkey}}<div class="blocked-hint">{{t "先完成第 0 步（提交 SSH 公钥）"}}</div>{{end}}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <input id="my-key" class="input" type="password" value="" placeholder="••••••••••••••••" readonly autocomplete="off" spellcheck="false" aria-label="API Key" style="flex:1;min-width:180px">
+    <button type="button" class="btn btn-secondary btn-sm" id="toggle-key" aria-controls="my-key" aria-pressed="false" onclick="toggleCurrentKey(this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="key-eye-slash" d="M3 3l18 18"/></svg>
+      <span id="key-toggle-label">{{l8 "Show key" "显示 Key"}}</span>
+    </button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="copyCurrentKey(this,false)">{{t "复制 Key"}}</button>
+  </div>
+  <p class="muted" style="margin-top:8px">{{l8 "Each reveal or copy fetches your current active key, including a replacement made by your administrator. Hidden again after 60 seconds or when you leave this tab." "显示或复制时获取最新 Key；60 秒后或离开页面时自动隐藏。"}}</p>
+  <p id="key-status" role="status" class="muted"></p>
+</div>
+<div class="card{{if $.needs_pubkey}} card-blocked{{end}}">
+  <div class="card-title">{{t "测试连通性"}}</div>
+  {{if $.needs_pubkey}}<div class="blocked-hint">{{t "先完成第 0 步（提交 SSH 公钥）"}}</div>{{end}}
+  <pre id="cfg-test">curl {{$.g.gw}}/v1/models -H "Authorization: Bearer ••••••••••••••••"</pre>
+  <button type="button" class="btn btn-secondary btn-sm" onclick="copyCurrentKey(this,true)">{{l8 "Copy complete command" "复制完整命令"}}</button>
+  <p class="notice-danger" style="margin-top:8px">{{l8 "The eye button also reveals the command key. Copy includes the actual current key even when hidden. Do not share the copied command." "复制的命令包含真实 Key，请勿转发。"}}</p>
+  <p class="muted">{{l8 "A model list confirms connectivity. For 401, check the key, account status and plan expiry." "返回模型列表，说明已连上 OpenWises。若出现 401，请检查 Key 是否完整、账号是否可用、套餐是否到期。"}}</p>
+</div>
+<script>
+(function(){
+ const mask='••••••••••••••••',gateway={{tojson $.g.gw}},csrf={{tojson $.csrf}};
+ let timer=null,generation=0;
+ const input=document.getElementById('my-key'),command=document.getElementById('cfg-test');
+ const toggle=document.getElementById('toggle-key'),label=document.getElementById('key-toggle-label');
+ const status=document.getElementById('key-status'),slash=document.getElementById('key-eye-slash');
+ const showLabel={{tojson (l8 "Show key" "显示 Key")}},hideLabel={{tojson (l8 "Hide key" "隐藏 Key")}};
+ function quote(value){return "'"+value.replace(/'/g,"'\\''")+"'";}
+ function curl(key){return 'curl '+quote(gateway+'/v1/models')+' -H '+quote('Authorization: Bearer '+key);}
+ function hide(){generation++;clearTimeout(timer);input.value='';input.type='password';command.textContent=curl(mask);toggle.setAttribute('aria-pressed','false');label.textContent=showLabel;slash.style.display='';}
+ function display(key){input.type='text';input.value=key;command.textContent=curl(key);toggle.setAttribute('aria-pressed','true');label.textContent=hideLabel;slash.style.display='none';clearTimeout(timer);timer=setTimeout(hide,60000);}
+ async function current(){
+   const response=await fetch('/portal/key/current',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf:csrf})});
+   const data=await response.json();
+   if(!response.ok||!data.key)throw new Error(data.error||{{tojson (l8 "Unable to read key. Refresh and retry." "暂时无法读取 Key，请刷新重试。")}});
+   return data.key;
+ }
+ window.toggleCurrentKey=async function(button){
+   if(input.type==='text'){hide();return;}
+   const id=++generation;button.disabled=true;status.textContent='';
+   try{const key=await current();if(id===generation&&!document.hidden)display(key);}
+   catch(error){hide();status.textContent=error.message;}
+   finally{button.disabled=false;}
+ };
+ window.copyCurrentKey=async function(button,asCommand){
+   button.disabled=true;status.textContent='';const id=generation;
+   try{const key=await current();if(document.hidden||id!==generation)return;
+     try{await navigator.clipboard.writeText(asCommand?curl(key):key);}catch(_){throw new Error({{tojson (l8 "Clipboard unavailable. Reveal the key and copy manually." "剪贴板不可用，请点击显示后手动复制。")}});}
+     if(input.type==='text'&&id===generation&&!document.hidden)display(key);
+     status.textContent={{tojson (l8 "Copied. Keep the clipboard private." "已复制，请妥善保管剪贴板内容。")}};
+   }catch(error){hide();status.textContent=error.message;}
+   finally{button.disabled=false;}
+ };
+ window.hidePortalKey=hide;
+ document.addEventListener('visibilitychange',function(){if(document.hidden)hide();});
+ window.addEventListener('pagehide',hide);
+ hide();
+})();
+</script>

@@ -1,0 +1,14 @@
+{{define "title"}}{{if eq $.action "/admin/login"}}{{l8 "Node owner sign-in" "节点主人登录"}}{{else}}{{l8 "Sign in" "登录"}}{{end}}{{end}}{{define "auth_body"}}
+{{if eq $.action "/admin/login"}}
+<h1 class="ow-auth-title">{{l8 "Node owner sign-in" "节点主人登录"}}</h1>
+<p class="ow-auth-sub">{{l8 "The node owner signs in with their openwises.com account." "节点主人用 openwises.com 账号登录。"}}</p>
+{{if $.sso_login}}<a class="btn btn-primary ow-sso-btn" id="sso-login" href="/admin/sso/start">{{$.sso_login_label}}</a>
+{{else}}<div class="alert alert-warn" id="sso-not-ready">{{l8 "This node is not connected to OpenWises yet. Finish setting it up under My nodes on openwises.com, then sign in here." "这个节点还没有连上 OpenWises 主站。请先在主站「我的节点」完成设置，再回来登录。"}}</div>
+<a class="btn btn-secondary ow-sso-btn" href="{{$.ow_center}}/account/login">{{l8 "Go to openwises.com" "前往 openwises.com"}}</a>{{end}}
+<p class="ow-auth-foot"><a href="/portal/login">{{l8 "Not the node owner? User sign-in →" "不是节点主人？用户登录 →"}}</a></p>
+{{else}}
+<h1 class="ow-auth-title">{{l8 "Sign in" "登录"}}</h1>
+<p class="ow-auth-sub">{{l8 "Use your openwises.com account. One account works on every node." "用 openwises.com 账号登录，一个账号通用所有节点。"}}</p>
+{{template "_node_signin" $}}
+{{end}}
+{{end}}

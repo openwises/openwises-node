@@ -1,0 +1,213 @@
+/* Node page adapter for the OpenWises design system (redesign phase 3,
+   2026-12-11). Node-only, visual layer only: no layout, flow or copy.
+   Loaded right after design-system.css (nodesitekit.DesignHead). Uses
+   --ds-* tokens only; never raw colours. Rules: docs/design-system.md. */
+
+/* 1. The node's --ow-* names (customer-theme.css, site-components.css,
+   page styles) follow the system. Declared on <html>, next to the --ds-*
+   values, so light and dark both resolve there. */
+:root{
+ --ow-bg:var(--ds-bg);--ow-surface:var(--ds-surface);--ow-surface-muted:var(--ds-surface-2);
+ --ow-ink:var(--ds-ink);--ow-ink-strong:var(--ds-ink);--ow-muted:var(--ds-muted);--ow-muted-soft:var(--ds-muted);
+ --ow-border:var(--ds-border);--ow-warning-border:var(--ds-border-strong);
+ --ow-primary:var(--ds-accent);--ow-primary-hover:var(--ds-accent-hover);--ow-primary-soft:var(--ds-surface-2);--ow-primary-text:var(--ds-accent-ink);
+ --ow-accent:var(--ds-accent);--ow-accent-hover:var(--ds-accent-hover);--ow-accent-ink:var(--ds-accent-ink);
+ --ow-link:var(--ds-link);--ow-focus:var(--ds-focus);
+ --ow-success:var(--ds-good);--ow-success-bg:var(--ds-good-bg);--ow-warning:var(--ds-warn);--ow-warning-bg:var(--ds-warn-bg);
+ --ow-danger:var(--ds-bad);--ow-danger-bg:var(--ds-bad-bg);--ow-info:var(--ds-info);--ow-info-bg:var(--ds-info-bg);
+ --ow-disabled-bg:var(--ds-surface-2);--ow-disabled-ink:var(--ds-faint);
+ --ow-radius:var(--ds-r-card);--ow-radius-sm:var(--ds-r-sm);--ow-card-radius:var(--ds-r-card);--ow-btn-radius:var(--ds-r-sm);
+ --ow-shadow:var(--ds-shadow-1);
+ --ow-space-1:var(--ds-s1);--ow-space-2:var(--ds-s2);--ow-space-3:var(--ds-s3);--ow-space-4:var(--ds-s4);
+ --ow-space-5:var(--ds-s6);--ow-space-6:var(--ds-s7);--ow-space-7:var(--ds-s8);
+ --ow-card-pad:var(--ds-s6);--ow-card-gap:var(--ds-s3);--ow-grid-gap:var(--ds-s4);--ow-page-pad:var(--ds-s6);
+ --ow-btn-h:var(--ds-control-h);
+ --ow-font-small:var(--ds-t-small);--ow-font-size:var(--ds-t-body);
+ --ow-type-caption:var(--ds-t-small);--ow-type-body:var(--ds-t-body);--ow-type-nav:var(--ds-t-body);
+ --ow-type-subheading:var(--ds-t-body);--ow-type-section:var(--ds-t-section);--ow-type-page:var(--ds-t-section);--ow-heading-size:var(--ds-t-section);
+ --ow-line-height:var(--ds-leading);--ow-leading-body:var(--ds-leading);--ow-leading-caption:var(--ds-leading);--ow-leading-heading:var(--ds-leading-tight)
+}
+
+/* 2. Page and the signed-in shell (node 1.0.38): one OpenWises brand (the
+   site header), the six admin places (or the member places) as one row of
+   grey pills under it, the current one the dark pill (the centre's chip
+   row). Content shares the header's width, as on openwises.com. */
+:root body,:root body.ow-node-page{background:var(--ds-bg);background-image:none;color:var(--ds-ink);font-family:var(--openwises-font);font-size:var(--ds-t-body)}
+:root body ::selection{background:var(--ds-accent-soft)}
+:root body .ow-node-app{display:block;width:calc(100% - 48px);max-width:1160px;min-height:0;margin:0 auto}
+:root body .ow-node-tabs{margin:var(--ds-s6) 0 0;padding:0 0 var(--ds-s4);border-bottom:var(--ds-bw) solid var(--ds-border)}
+:root body .ow-node-tabs .nav{display:flex;flex-wrap:wrap;gap:var(--ds-s2);padding:0;overflow:visible}
+:root body .ow-node-tabs .nav-link{display:inline-flex;align-items:center;gap:var(--ds-s2);margin:0;padding:6px 16px;border:var(--ds-bw) solid var(--ds-border);border-radius:var(--ds-r-pill);background:var(--ds-surface);color:var(--ds-ink-2);font-size:var(--ds-t-small);font-weight:var(--ds-w-medium);line-height:20px;box-shadow:none;transform:none;white-space:nowrap}
+:root body .ow-node-tabs .nav-link svg{width:16px;height:16px;opacity:.7}
+:root body .ow-node-tabs .nav-link:hover{background:var(--ds-surface-2);color:var(--ds-ink);text-decoration:none;transform:none}
+:root body .ow-node-tabs .nav-link.active{background:var(--ds-pill-strong-bg);border-color:var(--ds-pill-strong-bg);color:var(--ds-pill-strong-ink);box-shadow:none;font-weight:var(--ds-w-medium)}
+:root body .ow-node-tabs .nav-link.active svg{opacity:1}
+:root body .ow-node-app .main{display:block}
+:root body .ow-node-app .content{max-width:none;padding:var(--ds-s6) 0 0;margin:0}
+:root body.ow-customer-admin .ow-page-head{display:none}
+:root body.ow-customer-portal .ow-page-head{margin:0 0 var(--ds-s5)}
+:root body.ow-customer-portal .page-head{padding:0;margin:0 0 var(--ds-s6)}
+:root body.ow-customer-portal .page-head h1{max-width:none;margin:0 0 var(--ds-s1)}
+:root body .ow-page-title{font-size:var(--openwises-type-page);font-weight:var(--ds-w-bold);line-height:1.25;letter-spacing:-.01em;color:var(--ds-ink)}
+:root body .page-head{align-items:flex-start;gap:var(--ds-s4);margin:0 0 var(--ds-s6)}
+:root body .page-head h1{margin:var(--ds-s2) 0 var(--ds-s1);font-size:var(--openwises-type-page);font-weight:var(--ds-w-bold);line-height:1.25;letter-spacing:-.01em;color:var(--ds-ink);overflow-wrap:anywhere}
+:root body .page-desc{margin:var(--ds-s1) 0 0;color:var(--ds-muted);font-size:var(--ds-t-body)}
+:root body .ow-admin-tabs{gap:var(--ds-s1);margin:0 0 var(--ds-s5);border-color:var(--ds-border)}
+:root body .ow-admin-tab{padding:var(--ds-s2) var(--ds-s4);color:var(--ds-muted);font-size:var(--ds-t-small)}
+:root body .ow-admin-tab:hover{color:var(--ds-ink)}
+:root body .ow-admin-tab.active{border-bottom-color:var(--ds-ink);color:var(--ds-ink);font-weight:var(--ds-w-medium)}
+@media(max-width:680px){
+ :root body .ow-node-app{width:calc(100% - 32px)}
+ :root body .ow-node-tabs{margin-top:var(--ds-s4);padding-bottom:var(--ds-s3)}
+ :root body .ow-node-tabs .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+ :root body .ow-node-tabs .nav::-webkit-scrollbar{display:none}
+ :root body .ow-node-app .content{padding-top:var(--ds-s5)}
+ :root body .content form .btn:not(.btn-block){flex-shrink:0;white-space:nowrap}
+ :root body .content form :is(select.input,input.input)[style*="max-width"]{min-width:0;flex:1 1 120px}
+ :root body .content .card table.grid td input.input{min-width:88px}
+ :root body .card .table-wrap{margin:0}
+ :root body table.grid :is(th,td){padding:var(--ds-s3) var(--ds-s2)}
+}
+
+/* 3. Cards: one family, 1px subtle border, 14px radius, near-flat shadow */
+:root body :is(.card,.stat,.table-wrap,.ch-card,.plan-card,.landing-login-card,.auth-card,.ow-node-card,.ow-node-signin,.ow-auth-card){background:var(--ds-surface);border:var(--ds-bw) solid var(--ds-border);border-radius:var(--ds-r-card);box-shadow:var(--ds-shadow-1);color:var(--ds-ink)}
+:root body :is(.card-hover,.plan-card,.stat,.ch-card):hover{box-shadow:var(--ds-shadow-1);border-color:var(--ds-border-strong);transform:none}
+:root body .card{padding:var(--ds-s5);margin:0 0 var(--ds-s6)}
+:root body[data-ow-theme] .card-title{margin:0 0 var(--ds-s4);gap:var(--ds-s2);font-size:var(--ds-t-section);font-weight:var(--ds-w-bold);line-height:var(--ds-leading-tight);color:var(--ds-ink)}
+:root body .card-title::before{display:none}
+:root body .card>strong:first-child{display:inline-block;font-size:var(--ds-t-section);font-weight:var(--ds-w-bold);line-height:var(--ds-leading-tight)}
+:root body[data-ow-theme] :is(.content,.ow-node-main) h2{font-size:var(--ds-t-section);font-weight:var(--ds-w-bold);line-height:var(--ds-leading-tight)}
+:root body :is(.content,.ow-node-main) h1{font-weight:var(--ds-w-bold)}
+:root body :is(.content,.ow-node-main) h3{margin:var(--ds-s6) 0 var(--ds-s3);font-size:var(--ds-t-body);font-weight:var(--ds-w-bold)}
+:root body :is(.content,.ow-node-main) :is(p,li,label,dd,dt,summary){line-height:var(--ds-leading)}
+:root body .muted{font-size:var(--ds-t-small)}
+
+:root body :is(.profile-dropdown-menu,.site-language-list){background:var(--ds-surface);border-color:var(--ds-border);box-shadow:var(--ds-shadow-2)}
+:root body .profile-dropdown-menu>a:hover{background:var(--ds-surface-2)}
+:root body .site-language-list a[aria-current="true"]{background:var(--ds-surface-2)}
+:root body .plan-card-cat{color:var(--ds-muted)}
+:root body :is(.plan-card-name,.plan-card-price){color:var(--ds-ink)}
+:root body .ow-node-eyebrow{color:var(--ds-muted)}
+:root body :is(.ow-node-meta,.ow-node-lead,.ow-auth-sub,.ow-remember,.ow-auth-foot){color:var(--ds-muted)}
+:root body :is(.ow-node-title,.ow-auth-title,.auth-title){color:var(--ds-ink)}
+:root body.ow-node-page main a:not(.btn),:root body .ow-auth-foot a{color:var(--ds-link)}
+
+/* 4. Summary cards (.stats > .stat) = the centre's .ds-stat: label, big
+   figure, note; no icon tiles. */
+:root body .stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--ds-s3);margin:0 0 var(--ds-s4)}
+:root body .stats+p.muted{margin:calc(-1 * var(--ds-s1)) 0 var(--ds-s4)}
+:root body .stat{flex-direction:column;gap:6px;padding:var(--ds-s5);border-radius:var(--ds-r-lg)}
+:root body .stat-label{margin:0;color:var(--ds-muted);font-size:var(--ds-t-small)}
+:root body .stat-body{min-width:0;flex:1}
+:root body .stat-num{color:var(--ds-ink);font-weight:var(--ds-w-bold);font-size:var(--ds-t-title);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+:root body .stat-num .muted{font-size:var(--ds-t-body)!important}
+:root body .stat-sub{margin-top:var(--ds-s1);color:var(--ds-muted);font-size:var(--ds-t-small)}
+@media(max-width:680px){:root body .stat-num{font-size:var(--ds-t-section)}}
+
+/* 5. Table grid = the centre's .ds-table: no header fill, 14px muted
+   header, 1px row dividers, hover fill. Inside a card the table is flat
+   (no second frame); a table on its own keeps the card frame. */
+:root body .table-wrap{border-radius:var(--ds-r-md)}
+:root body .card .table-wrap{border:0;border-radius:0;box-shadow:none;background:transparent;margin:0 calc(-1 * var(--ds-s2))}
+:root body table.grid{font-size:var(--ds-t-small)}
+:root body table.grid th{padding:var(--ds-s3) var(--ds-s4);background:var(--ds-surface);color:var(--ds-muted);font-size:var(--ds-t-small);font-weight:var(--ds-w-medium);border-bottom:var(--ds-bw) solid var(--ds-border);letter-spacing:.02em}
+:root body .card table.grid th{background:transparent}
+:root body table.grid td{padding:var(--ds-s3) var(--ds-s4);color:var(--ds-ink);border-bottom:var(--ds-bw) solid var(--ds-divider)}
+:root body table.grid tr>th:first-child:not(:only-child)~td{color:var(--ds-ink)}
+:root body table.grid tbody tr:hover{background:var(--ds-surface-2)}
+:root body table.grid tr.empty td{color:var(--ds-muted)}
+:root body table.grid td a:not(.btn){font-weight:var(--ds-w-medium)}
+
+/* 6. Status pills: neutral by default, colour only for meaning */
+:root body .badge{border:0;border-radius:var(--ds-r-pill);background:var(--ds-pill-bg);color:var(--ds-pill-ink);font-weight:var(--ds-w-medium)}
+:root body .badge-green{background:var(--ds-good-bg);color:var(--ds-good)}
+:root body .badge-amber{background:var(--ds-warn-bg);color:var(--ds-warn)}
+:root body .badge-red{background:var(--ds-bad-bg);color:var(--ds-bad)}
+:root body :is(.badge-blue,.badge-teal){background:var(--ds-info-bg);color:var(--ds-info)}
+:root body .badge-gray{background:var(--ds-pill-bg);color:var(--ds-pill-ink)}
+:root body .ow-node-state{background:var(--ds-good-bg);color:var(--ds-good);border-radius:var(--ds-r-pill)}
+:root body .ow-node-state[data-state="pending"]{background:var(--ds-warn-bg);color:var(--ds-warn)}
+
+/* 7. Buttons and fields: the centre's controls (50px buttons and inputs,
+   20px side padding, 16px text), 36px small buttons, 10px radius; yellow = the one main action, white = the rest,
+   red only for the destructive one (soft, as the centre's 删除). */
+:root body .btn{min-height:50px;padding:0 var(--ds-s5);border-radius:var(--ds-r-sm);box-shadow:none;font-size:var(--ds-t-body);font-weight:var(--ds-w-medium);line-height:1.3}
+:root body .btn:active{transform:none}
+:root body .btn-sm{min-height:36px;padding:0 var(--ds-s3);font-size:var(--ds-t-small);border-radius:var(--ds-r-sm)}
+:root body .btn-primary{background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-accent-ink)!important;box-shadow:none;filter:none}
+:root body .btn-primary:hover{background:var(--ds-accent-hover);box-shadow:none;filter:none;transform:none}
+:root body .btn-secondary{background:var(--ds-surface);border-color:var(--ds-border-strong);color:var(--ds-ink)!important;box-shadow:none}
+:root body .btn-secondary:hover{background:var(--ds-surface-2);border-color:var(--ds-border-strong)}
+:root body .btn-danger{background:var(--ds-bad-bg);border-color:transparent;color:var(--ds-bad)!important;box-shadow:none}
+:root body .btn-danger:hover{background:var(--ds-bad);color:var(--ds-surface)!important;box-shadow:none;filter:none}
+:root body .btn-ghost{color:var(--ds-ink-2)}
+:root body .btn-ghost:hover{background:var(--ds-surface-2);color:var(--ds-ink)}
+:root body .btn:disabled{opacity:.45}
+:root body :is(.input,select.input,textarea.input){min-height:50px;padding:var(--ds-s2) var(--ds-s4);border:var(--ds-bw) solid var(--ds-border-strong);border-radius:var(--ds-r-sm);background:var(--ds-surface);color:var(--ds-ink);font-size:var(--ds-t-body)}
+:root body table.grid :is(.input,select.input){min-height:40px;font-size:var(--ds-t-small)}
+:root body textarea.input{font-size:var(--ds-t-small)}
+:root body .input:hover{border-color:var(--ds-border-strong)}
+:root body .input:focus{border-color:var(--ds-focus);background:var(--ds-surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--ds-focus) 18%,transparent)}
+:root body .input::placeholder{color:var(--ds-faint)}
+:root body :is(.content,.ow-node-main) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not(.input),select:not(.input)){min-height:50px;padding:var(--ds-s2) var(--ds-s4);border:var(--ds-bw) solid var(--ds-border-strong);border-radius:var(--ds-r-sm);background:var(--ds-surface);color:var(--ds-ink);font:inherit;font-size:var(--ds-t-body)}
+:root body .check{font-size:var(--ds-t-small)}
+:root body .check input,:root body input:is([type=checkbox],[type=radio]){accent-color:var(--ds-ink)}
+:root body .field{margin-bottom:var(--ds-s4)}
+:root body .field label{margin-bottom:6px;color:var(--ds-ink-2);font-size:var(--ds-t-small);font-weight:var(--ds-w-medium)}
+:root body .form-grid{gap:var(--ds-s4)}
+
+/* 8. Notices, key box, bars, timeline, empty states */
+:root body .alert{border:var(--ds-bw) solid var(--ds-border);border-radius:var(--ds-r-md)}
+:root body .alert-info{background:var(--ds-info-bg);color:var(--ds-info);border-color:transparent}
+:root body .alert-ok{background:var(--ds-good-bg);color:var(--ds-good);border-color:transparent}
+:root body .alert-warn,:root body .alert-warn .muted{background:var(--ds-warn-bg);color:var(--ds-warn);border-color:transparent}
+:root body .alert-error,:root body .alert-error .muted,:root body .notice-danger{color:var(--ds-bad)}
+:root body .alert-error{background:var(--ds-bad-bg);border-color:transparent}
+:root body .alert-warn .muted,:root body .alert-error .muted{background:none}
+:root body .keybox{background:var(--ds-surface-2);border:var(--ds-bw) dashed var(--ds-border-strong);border-radius:var(--ds-r-md);color:var(--ds-ink)}
+:root body .bar-track{background:var(--ds-surface-2)}
+:root body .bar-fill{background:var(--ds-feat-1)}
+:root body :is(.bar-day,.bar-val,.tl-time,.ch-meta,.ch-kv .k,.empty,.muted){color:var(--ds-muted)}
+:root body .timeline::before{background:var(--ds-border)}
+:root body .tl-item::before{background:var(--ds-ink-2);border-color:var(--ds-surface);box-shadow:0 0 0 2px var(--ds-border)}
+:root body .ch-kv{border-color:var(--ds-divider)}
+:root body code{background:var(--ds-surface-2);color:var(--ds-ink)}
+:root body .auth-wrap{background:var(--ds-bg);background-image:none}
+:root body :is(h1,h2,h3,.topbar-title,.stat-num,.ch-name){color:var(--ds-ink)}
+:root body :is(.content,.ow-node-main,.landing-main) a:not(.btn):not(.nav-link):not(.ow-admin-tab){color:var(--ds-link)}
+
+/* 9. Segmented tabs (settings simple / advanced): grey track, current = surface */
+:root body .config-tabs{background:var(--ds-surface-2);border:var(--ds-bw) solid var(--ds-border);border-radius:var(--ds-r-md)}
+:root body .config-tab{background:transparent;color:var(--ds-muted);border-radius:var(--ds-r-sm)}
+:root body .config-tab[aria-selected="true"]{background:var(--ds-surface);color:var(--ds-ink);box-shadow:var(--ds-shadow-1)}
+/* Mode chips (upstreams preset / custom): grey chips, current = the dark pill */
+:root body .mode-tab{background:var(--ds-surface);border-color:var(--ds-border);color:var(--ds-ink-2)}
+:root body .mode-tab.active{background:var(--ds-pill-strong-bg);border-color:var(--ds-pill-strong-bg);color:var(--ds-pill-strong-ink)}
+:root body .mode-tab.active *{color:inherit}
+:root body .usage-empty{background:var(--ds-surface-2);color:var(--ds-muted)}
+:root body .usage-head-note{background:var(--ds-pill-bg);color:var(--ds-pill-ink);border-color:transparent}
+:root body .usage-avatar{background:var(--ds-av-1);color:var(--ds-av-1-ink)}
+
+/* 10. Help 「?」 tips: the site tip (.ow-tip) and the older guide tip
+   (.guide-help) look the same, inline right after their text. */
+:root body .guide-help{position:relative;display:inline-flex;vertical-align:middle;margin-left:4px}
+:root body .guide-help-trigger{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;padding:0;border:var(--ds-bw) solid var(--ds-border-strong);border-radius:50%;background:transparent;color:var(--ds-muted);font-size:12px;font-weight:var(--ds-w-bold);line-height:1;cursor:help;box-shadow:none}
+:root body :is(.guide-help-trigger,.ow-tip .ow-tip-btn):hover{border-color:var(--ds-ink-2);color:var(--ds-ink)}
+:root body .ow-tip .ow-tip-btn{border-color:var(--ds-border-strong)!important;color:var(--ds-muted)!important}
+:root body :is(.ow-tip-text,.guide-help-content){background:var(--ds-ink);color:var(--ds-bg);border-radius:var(--ds-r-xs);font-size:var(--ds-t-small);box-shadow:var(--ds-shadow-2)}
+:root body :is(.card-title,h1,h2,h3,strong,label) :is(.ow-tip,.guide-help){margin-left:6px}
+
+/* 11. Type scale: the four sizes only (32 / 20 / 16 / 14). Page text that
+   still carries an old inline size follows the nearest step. */
+:root body :is(.content,.ow-node-main) :is([style*="font-size:11px"],[style*="font-size:12px"],[style*="font-size:13px"],[style*="font-size: 13px"]){font-size:var(--ds-t-small)!important}
+:root body :is(.content,.ow-node-main) :is([style*="font-size:15px"],[style*="font-size:17px"]){font-size:var(--ds-t-body)!important}
+:root body :is(.content,.ow-node-main) :is(small,.small,.badge,code){font-size:var(--ds-t-small)}
+:root body .badge{padding:2px 10px;line-height:20px}
+:root body :is(.content,.ow-node-main) pre{border-radius:var(--ds-r-md);font-size:var(--ds-t-small)}
+:root body :is(.content,.ow-node-main) pre code{background:transparent;padding:0;color:inherit;font-size:inherit}
+:root body .empty{padding:var(--ds-s5)}
+:root body .empty p{margin:0}
+
+/* 12. Footer inside the signed-in shell: the full page column, as the centre's
+   (the chrome footer's own width is for pages without a column). */
+html body .ow-node-app footer.ow-chrome.ow-chrome.ow-chrome[data-ow-chrome]{width:100%!important;max-width:none!important;margin-top:var(--ds-s8)!important}

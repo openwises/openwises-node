@@ -1,0 +1,21 @@
+{{define "title"}}{{l8 "Deployment initialization" "部署初始化"}}{{end}}{{define "page_title"}}{{l8 "Deployment initialization" "部署初始化"}}{{end}}{{define "body"}}
+{{template "_settings_tabs_start" $}}
+<div class="page-head"><div><h1>{{l8 "Deployment initialization" "部署初始化"}}</h1><p class="page-desc">{{l8 "For deployment owners. Existing instances use official updates; do not initialize again." "供部署所有者使用。已有实例请使用官方更新，无需再次初始化。"}}</p></div></div>
+<div class="card"><div class="card-title">{{l8 "Current instance" "当前实例"}}</div><div class="alert alert-ok">{{l8 "This administration service is running. No preparation script is needed for this instance." "当前管理服务已运行，本实例无需再次执行准备脚本。"}}</div>
+<p>{{l8 "Configured SSH endpoint (not a reachability test)" "已配置 SSH 地址（不代表连通性检测结果）"}}：<code>{{$.ssh_host}}:{{$.ssh_port}}</code> · {{cond $.ssh_enabled (l8 "Enabled" "已启用") (l8 "Disabled" "未启用")}}</p>
+<p><a href="/admin/status">{{l8 "Gateway health" "网关健康检查"}}</a> · <a href="/admin/upstreams">{{l8 "Upstream accounts" "上游配置与自检"}}</a> · <a href="/admin/software">{{l8 "Official updates" "官方更新"}}</a></p></div>
+<div class="card"><div class="card-title">{{l8 "User login and email setup" "用户登录与邮件配置"}}</div><p>{{l8 "Administrators configure user login here; administrator login remains password-based." "由管理员配置用户侧登录；管理员本身继续使用密码登录。"}}</p>
+<p><a class="btn btn-secondary" href="/admin/settings/login">Google / GitHub · {{l8 "User Passkey / Turnstile" "用户 Passkey / Turnstile"}}</a> <a class="btn btn-secondary" href="/admin/settings/smtp">SMTP / Resend / OpenWises Mail</a> <a class="btn btn-secondary" href="/admin/settings/payments">Stripe / NOWPayments · {{l8 "Advanced" "高级支付"}}</a></p>
+<p class="muted">{{l8 "Google/GitHub require provider credentials and exact callbacks. User Passkey has an independent switch. Turnstile is off by default and requires both keys before enabling." "Google/GitHub 需配置服务商凭据及准确回调地址；用户 Passkey 提供独立开关；Turnstile 默认关闭，启用前必须配置两项密钥。"}}</p></div>
+<details class="card"><summary style="font-weight:600;cursor:pointer">{{l8 "Prepare SSH prerequisites on a verified fresh Linux server" "全新 Linux 服务器：可选 SSH 前置准备"}}</summary>
+<p>{{l8 "This is not a platform installer. It only checks, optionally installs OpenSSH and enables its existing service. No users, credentials, application files, SSH port/authentication or firewall rules are rewritten." "这不是完整平台安装器，仅检查、按需安装 OpenSSH 并启用已有服务；不改写用户、凭据、应用文件、SSH 端口、登录方式或防火墙规则。"}}</p>
+<ol><li>{{l8 "Download and inspect the script before execution." "先下载并查看脚本，再决定是否执行。"}}<pre>curl -fL '{{$.script_url}}' -o server-setup.sh
+less server-setup.sh</pre></li>
+<li>{{l8 "Read-only check (default); no root needed." "先执行只读检查（默认模式），不需要 root。"}}<pre>bash server-setup.sh --check</pre></li>
+<li>{{l8 "Only on a verified fresh server, the owner may explicitly apply prerequisites." "仅在确认全新服务器后，由所有者显式安装前置依赖。"}}<pre>sudo bash server-setup.sh --apply</pre></li></ol>
+<p class="muted">{{l8 "Existing platform files/services or a preparation marker cause an immediate ALREADY_DEPLOYED stop before package or service changes. There is no force option. Custom deployment paths/service names may not be detected: set the original PLATFORM_DATA_DIR and PLATFORM_CONFIG_DIR for checking, and inspect the service yourself. Never use this script to migrate or repair an existing instance." "检测到平台文件、服务或准备标记时，输出 ALREADY_DEPLOYED 并在安装、服务操作前停止；没有强制覆盖选项。自定义目录或服务名可能无法自动识别，请在检查前指定原 PLATFORM_DATA_DIR、PLATFORM_CONFIG_DIR，并核对现有服务；不要用它迁移或修复已有实例。"}}</p>
+<p>{{l8 "Linux with systemd only. macOS/Windows must not run this Bash script; use the installation procedure for that deployment. Containers/WSL without systemd are also unsupported by this script." "仅适用于使用 systemd 的 Linux。macOS/Windows 不可运行此 Bash 脚本，请按实际部署方式安装；没有 systemd 的容器或 WSL 也不适用。"}}</p>
+<p>{{l8 "Keep the original SSH session open and test a second connection using the server actual port. Cloud security groups, router forwarding, CGNAT and DDNS require separate owner configuration. Distributed instances use their own DNS/provider settings." "保留原 SSH 会话，用服务器实际端口新开一个连接验证。云安全组、路由器转发、CGNAT 和 DDNS 需另行配置；分发实例使用自己的 DNS 服务商设置。"}}</p></details>
+{{template "_ddns_help" $}}
+{{template "_settings_tabs_end" $}}
+{{end}}

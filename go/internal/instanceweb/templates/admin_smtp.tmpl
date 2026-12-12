@@ -1,0 +1,38 @@
+{{define "title"}}{{l8 "Mail settings - OpenWises" "邮件设置 - OpenWises"}}{{end}}{{define "page_title"}}{{l8 "Mail settings" "邮件设置"}}{{end}}{{define "body"}}
+{{template "_settings_tabs_start" $}}
+<div class="page-head"><div><h1>{{l8 "Mail settings" "邮件设置"}}</h1><p class="page-desc">{{l8 "Choose a provider for welcome, delivery and notification emails." "选择服务商，发送欢迎邮件、交付邮件和通知。"}}</p></div></div>
+<div class="card"><div class="card-title">{{l8 "Optional mail delivery" "可选邮件通知"}}</div><form method="post" action="/admin/settings/smtp"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="section" value="delivery"><label><input type="checkbox" name="enabled" value="1" {{if $.mail.enabled}}checked{{end}}> {{l8 "Send email notifications using the configured provider" "使用已配置的服务商发送邮件通知"}}</label> <button class="btn btn-secondary">{{t "保存"}}</button></form><p class="muted">{{l8 "Off: no email is sent, including tests and recovery. Invitations and administrator-generated reset links can still be shared manually. Saved provider credentials are kept." "关闭后不发送邮件（含测试与找回邮件）；仍可手动分享邀请及管理员生成的重置链接，原服务商凭据保留。"}}</p></div>
+<div class="card">
+<div class="card-title">{{l8 "Active provider" "当前服务商"}}: {{$.mail.provider}}</div>
+<p>{{cond $.mail.configured (l8 "Configuration saved; send a test to verify delivery." "配置已保存，请发送测试邮件验证送达。") (l8 "Not configured. Email notifications are skipped." "尚未配置，邮件通知将跳过。")}}</p>
+<form method="post" action="/admin/settings/smtp">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<fieldset style="border:0;padding:0;margin:0 0 18px"><legend style="font-weight:600;margin-bottom:10px">{{l8 "Mail provider" "邮件服务商"}}</legend><div class="form-grid">
+{{range $loop_index, $row := list (list "smtp" "SMTP" (l8 "Standard email protocol · default for new deployments" "通用邮箱协议 · 新部署默认")) (list "resend" "Resend" (l8 "Send using the Resend API" "Resend API 发信")) (list "openwises-mail" "OpenWises Mail" (l8 "Self-hosted mail integration API" "自建邮件服务集成接口"))}}{{$p := at $row 0}}{{$label := at $row 1}}{{$label8 := at $row 2}}
+<label style="border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer"><input type="radio" name="provider" value="{{$p}}" {{if eq $.mail.provider $p}}checked{{end}}> <strong>{{$label}}</strong><span class="muted" style="display:block;margin-top:6px">{{$label8}}</span></label>
+{{end}}</div></fieldset>
+<section data-mail-provider="smtp"><div class="form-grid">
+<div class="field"><label>{{l8 "SMTP host" "SMTP 服务器"}}</label><input class="input" name="host" value="{{$.mail.smtp.host}}" placeholder="smtp.example.com"></div>
+<div class="field"><label>{{l8 "Port" "端口"}}</label><input class="input" name="port" type="number" min="1" max="65535" value="{{$.mail.smtp.port}}"></div>
+<div class="field"><label>{{l8 "Username" "用户名"}}</label><input class="input" name="user" value="{{$.mail.smtp.user}}" autocomplete="off"></div>
+<div class="field"><label>{{l8 "Password" "密码"}} {{if $.mail.smtp.pass_set}}✓{{end}}</label><input class="input" type="password" name="password" autocomplete="new-password" placeholder="{{l8 "Leave blank to keep saved password" "留空保留原密码"}}"></div>
+<div class="field"><label>{{l8 "Sender" "发件人"}}</label><input class="input" name="from" value="{{at $.mail.smtp "from"}}" placeholder="{{t "OpenWises"}} &lt;hello@openwises.com&gt;"></div>
+<div class="field"><label>TLS</label><select class="input" name="tls"><option value="1" {{if $.mail.smtp.starttls}}selected{{end}}>STARTTLS · 587</option><option value="0" {{if not $.mail.smtp.starttls}}selected{{end}}>TLS · 465</option></select></div>
+</div></section>
+{{range $loop_index, $row := list (list "resend" "resend" "Resend") (list "openwises-mail" "openwises_mail" "OpenWises Mail")}}{{$p := at $row 0}}{{$prefix := at $row 1}}{{$label := at $row 2}}
+<section data-mail-provider="{{$p}}"><div class="form-grid">
+{{if eq $p "openwises-mail"}}<div class="field"><label>{{l8 "Send endpoint" "发送接口"}}</label><input class="input" name="{{$prefix}}_url" type="url" value="{{at (at $.mail $p) "url"}}" placeholder="https://mail.example.com/api/integration/send"></div>{{end}}
+<div class="field"><label>{{$label}} API Key {{if at (at $.mail $p) "key_set"}}✓{{end}}</label><input class="input" name="{{$prefix}}_api_key" type="password" autocomplete="new-password" placeholder="{{l8 "Leave blank to keep saved key" "留空保留原密钥"}}"></div>
+<div class="field"><label>{{l8 "Verified sender" "已验证的发件人"}}</label><input class="input" name="{{$prefix}}_from" value="{{at (at $.mail $p) "from"}}" placeholder="{{t "OpenWises"}} &lt;hello@openwises.com&gt;"></div>
+</div><p class="muted">{{l8 "Verify the sending domain with your provider first. OpenWises Mail requires a dedicated integration key." "请先在服务商验证发件域名。OpenWises Mail 使用独立的集成密钥。"}}</p></section>
+{{end}}
+<button class="btn btn-primary" type="submit">{{l8 "Save and use" "保存并使用"}}</button>
+<p class="muted">{{l8 "Credentials are encrypted. Switching providers preserves the others. No automatic fallback or resend." "凭据加密保存，切换服务商保留其他配置；不自动切换或重发。"}}</p>
+</form></div>
+{{template "_mail_setup_help" $}}
+<div class="card"><div class="card-title">{{l8 "Send a test email" "发送测试邮件"}}</div>
+<form method="post" action="/admin/settings/smtp/test" class="form-grid"><input type="hidden" name="csrf" value="{{$.csrf}}"><div class="field"><label>{{l8 "Recipient" "收件人"}}</label><input class="input" type="email" name="to" required placeholder="test@example.com"></div><div><button class="btn" type="submit">{{l8 "Send test" "发送测试"}}</button></div></form>
+<p class="muted">{{l8 "A provider acceptance confirms submission, not inbox arrival." "接口接受仅代表已提交，请在收件箱确认送达。"}}</p></div>
+<script>const choices=document.querySelectorAll('input[name=provider]');function showProvider(){const active=document.querySelector('input[name=provider]:checked');document.querySelectorAll('[data-mail-provider]').forEach(s=>{s.hidden=!!active && s.dataset.mailProvider!==active.value;});}choices.forEach(choice=>choice.addEventListener('change',showProvider));showProvider();</script>
+{{template "_settings_tabs_end" $}}
+{{end}}

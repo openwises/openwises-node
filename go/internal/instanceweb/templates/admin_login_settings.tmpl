@@ -1,0 +1,51 @@
+{{define "page_title"}}{{l8 "Login and registration" "登录与注册"}}{{end}}{{define "body"}}
+{{template "_settings_tabs_start" $}}
+{{$login_security := default $.login_security (dict "passkey_enabled" true "enabled" false "site_key" "" "secret_set" false)}}
+<div class="page-head"><div><h1>{{l8 "Third-party account login" "第三方账号配置"}}</h1><p class="page-desc">{{l8 "Google/GitHub sign-in to this portal. Model-provider account authorization is configured under Upstreams." "用于登录本站用户面板。模型上游账号授权请在「上游配置」中管理。"}}</p></div></div>
+<div class="alert alert-info">{{l8 "Login buttons appear only when enabled with both Client ID and Secret. Each card saves independently. Blank secret preserves the saved value." "同时启用并填写 Client ID、Secret 后，登录页才显示对应按钮。每张卡片独立保存；Secret 留空保留原值。"}}</div>
+<div class="form-grid">
+{{range $loop_index, $provider := list "google" "github"}}
+<div class="card"><div class="card-title">{{cond (eq $provider "google") "Google" "GitHub"}}</div>
+{{if eq $provider "google"}}
+<ol class="muted"><li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Google Cloud Console</a> → {{l8 "Create an OAuth client: Web application." "创建 OAuth 客户端，类型选 Web 应用。"}}</li>
+<li>{{l8 "Add the exact callback URL below as an authorized redirect URI." "在授权重定向 URI 中登记下方完整回调地址。"}}</li>
+<li>{{l8 "Copy Client ID and Secret here. For testing-mode apps, add the test user in Google first." "将 Client ID、Secret 填入本页。应用处于测试状态时，先在 Google 添加测试用户。"}}</li></ol>
+{{else}}
+<ol class="muted"><li><a href="https://github.com/settings/developers" target="_blank" rel="noopener noreferrer">GitHub Developer settings</a> → OAuth Apps → New OAuth App.</li>
+<li>{{l8 "Set Homepage URL to this site. Register the exact callback URL below." "Homepage URL 填本站地址，Authorization callback URL 登记下方完整地址。"}}</li>
+<li>{{l8 "Generate a client secret and save it here with the Client ID." "生成 Client Secret，与 Client ID 一起填入本页并保存。"}}</li></ol>
+{{end}}
+<div class="field"><label>{{l8 "Callback URL" "回调地址"}}</label><input class="input" readonly value="{{at (at $.login_config $provider) "callback"}}" onclick="this.select()"></div>
+{{template "_oauth_setup_help" (scope $ "login_security" $login_security "provider" $provider)}}
+<form method="post" action="/admin/settings/login"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="provider" value="{{$provider}}">
+<label><input type="checkbox" name="enabled" value="1" {{if at (at $.login_config $provider) "enabled"}}checked{{end}}>{{l8 "Enable sign-in" "启用登录"}}</label>
+<div class="field"><label>Client ID</label><input class="input" name="client_id" value="{{at (at $.login_config $provider) "client_id"}}" autocomplete="off"></div>
+<div class="field"><label>Client Secret · {{cond (at (at $.login_config $provider) "secret_set") (l8 "Saved" "已保存") (l8 "Not configured" "待配置")}}</label><input class="input" type="password" name="client_secret" autocomplete="new-password"></div>
+<button class="btn btn-primary">{{add (l8 "Save " "保存 ") (cond (eq $provider "google") "Google" "GitHub")}}</button>
+</form></div>
+{{end}}
+</div>
+<div class="card"><div class="card-title">{{l8 "Verify setup" "验证配置"}}</div>
+<ol><li>{{l8 "Save the provider and open the portal login page in a new private window." "保存供应商配置，另开无痕窗口进入用户登录页。"}} <a href="/portal/login" target="_blank" rel="noopener noreferrer">{{t "登录"}}</a></li>
+<li>{{l8 "Sign in with the same verified email uniquely assigned to an activated portal user." "使用与本站已开通用户联系邮箱一致的已验证邮箱登录；同一邮箱不能对应多个本站账号。"}}</li>
+<li>{{l8 "A redirect mismatch means the provider callback differs. Missing buttons mean credentials or the enable switch are incomplete." "提示 redirect mismatch 时核对回调地址；没有按钮时检查启用开关、Client ID 和 Secret 是否齐全。"}}</li></ol>
+<p class="muted">{{l8 "Third-party sign-in does not create subscriptions or grant administrator access." "第三方登录不会自动分配套餐或授予管理员权限。"}}</p>
+<p><a href="/admin/settings/smtp">{{l8 "Email / Resend configuration" "邮件 / Resend 配置"}}</a> · <a href="/admin/registrations">{{l8 "Registration requests" "注册申请"}}</a></p></div>
+<div class="card"><div class="card-title">{{l8 "Registration and support" "注册与跨时区支持"}}</div>
+<form method="post" action="/admin/settings/login"><input type="hidden" name="csrf" value="{{$.csrf}}">
+<label><input type="checkbox" name="registration_enabled" value="1" {{if $.login_config.registration_enabled}}checked{{end}}>{{l8 "Accept registration requests (administrator approval)" "接受注册申请（管理员审核开通）"}}</label>
+<div class="field"><label>{{l8 "Support timezone (IANA)" "客服时区（IANA）"}}</label><input class="input" name="support_timezone" value="{{$.login_config.support_timezone}}"></div>
+<div class="field"><label>{{l8 "Service hours" "服务时间"}}</label><input class="input" name="support_hours" value="{{$.login_config.support_hours}}"></div>
+<div class="field"><label>{{l8 "Expected response within (hours)" "预计回复时间（小时）"}}</label><input class="input" type="number" min="1" max="720" name="support_response_hours" value="{{$.login_config.support_response_hours}}"></div>
+<button class="btn btn-primary">{{t "保存"}}</button></form>
+<p class="muted">{{l8 "Users manage Passkeys under Personal profile. Email/password and recovery remain available." "用户在右上角个人资料管理 Passkey；邮箱/密码及找回功能继续保留。"}}</p></div>
+<div class="card"><div class="card-title">{{l8 "User Passkey and bot protection" "用户 Passkey 与人机验证"}}</div>
+<form method="post" action="/admin/settings/login"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="section" value="security">
+<p><label><input type="checkbox" name="turnstile_enabled" value="1" {{if $login_security.enabled}}checked{{end}}> {{l8 "Enable Cloudflare Turnstile (off by default)" "开启 Cloudflare Turnstile（默认关闭）"}}</label></p>
+<div class="form-grid"><div class="field"><label>Site Key</label><input class="input" name="site_key" value="{{$login_security.site_key}}" autocomplete="off"></div><div class="field"><label>Secret Key {{if $login_security.secret_set}}✓{{end}}</label><input class="input" type="password" name="secret_key" autocomplete="new-password" placeholder="{{l8 "Blank keeps existing secret" "留空保留原密钥"}}"></div></div>
+<p class="muted">{{l8 "Create a widget for this site hostname in Cloudflare. Protects administrator/user password login, user OAuth starts, Passkey login, registration and recovery. Verification runs server-side; failures stop the request. No widget is loaded while disabled. Keep server-owner recovery access before enabling." "在 Cloudflare 创建此站点域名的组件。保护管理员/用户密码登录、用户第三方登录发起、Passkey 登录、注册与找回密码；服务端校验失败即拒绝。关闭时不加载验证组件。启用前保留服务器所有者恢复通道。"}}</p>
+<p class="muted">{{l8 "If verification is misconfigured, the server owner can use the existing service environment locally:" "若验证配置错误导致无法登录，服务器所有者可在原服务环境本机执行："}} <code>python -m app.admin turnstile-disable</code></p>
+<p><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare Dashboard</a></p><button class="btn btn-primary">{{t "保存"}}</button></form></div>
+{{template "_security_setup_help" (scope $ "login_security" $login_security)}}
+{{template "_settings_tabs_end" (scope $ "login_security" $login_security)}}
+{{end}}

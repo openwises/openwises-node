@@ -1,0 +1,44 @@
+{{define "title"}}{{l8 "Files - OpenWises" "文件 - OpenWises"}}{{end}}{{define "portal_title"}}{{l8 "Files" "文件"}}{{end}}{{define "portal_body"}}
+<style>
+.wf-crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:15px}
+.wf-up{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.wf-up input[type=file]{max-width:100%}
+.wf-table .num{white-space:nowrap;text-align:right}
+.wf-table .act{white-space:nowrap;text-align:right}
+.wf-table a.wf-dir{font-weight:600}
+</style>
+<div class="page-head">
+  <div><p class="page-desc">{{l8 "The files in your workspace on this server. Upload from your computer or download to it here, without opening the workspace." "这里是你在服务器工作区里的文件。不用打开工作台，也能在这里上传和下载。"}}</p></div>
+  <div><a class="btn btn-secondary" href="/portal#ide-card">{{l8 "Back" "返回"}}</a></div>
+</div>
+{{if not $.files_on}}
+<section class="card"><p>{{l8 "Files are available once your workspace is set up and your plan is active." "开通工作台、套餐有效时可以使用文件功能。"}}</p></section>
+{{else}}
+<section class="card" id="files-upload">
+  <div class="card-title">{{l8 "Upload" "上传"}}</div>
+  <form class="wf-up" method="post" enctype="multipart/form-data" action="{{$.upload_action}}">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <input type="file" name="files" multiple required aria-label="{{l8 "Choose files" "选择文件"}}">
+    <button type="submit" class="btn btn-primary">{{l8 "Upload" "上传"}}</button>
+  </form>
+  <p class="muted">{{l8 "Up to 100 MB per file. Files go into the folder shown below; a file with the same name is kept and the new one gets “(1)” added. Bigger files or whole folders: open the workspace and drag them into the file list." "每个文件最大 100 MB，上传到下面显示的文件夹；同名文件不会被覆盖，新文件名后加“(1)”。更大的文件或整个文件夹：打开工作台，拖进左侧文件列表。"}}</p>
+</section>
+<section class="card" id="files-list">
+  <nav class="wf-crumbs" aria-label="{{l8 "Folder" "文件夹"}}"><a href="/portal/files">workspace</a>{{range $c := $.crumbs}}<span aria-hidden="true">/</span><a href="{{$c.url}}">{{$c.name}}</a>{{end}}</nav>
+  {{if $.list_error}}<div class="alert alert-warn">{{$.list_error}}</div>{{end}}
+  <p><a class="btn btn-secondary" href="{{$.zip_all}}">{{l8 "Download this folder (.zip)" "下载这个文件夹（zip）"}}</a></p>
+  <div class="table-wrap"><table class="grid wf-table">
+    <thead><tr><th scope="col">{{l8 "Name" "名称"}}</th><th scope="col" class="num">{{l8 "Size" "大小"}}</th><th scope="col">{{l8 "Changed" "修改时间"}}</th><th scope="col" class="act">{{l8 "Download" "下载"}}</th></tr></thead>
+    <tbody>
+    {{if $.parent}}<tr><td colspan="4"><a href="{{$.parent}}">↑ {{l8 "Up one folder" "上一级"}}</a></td></tr>{{end}}
+    {{range $e := $.entries}}<tr>
+      <td>{{if $e.dir}}<a class="wf-dir" href="{{$e.open}}">{{$e.name}}/</a>{{else}}{{$e.name}}{{end}}</td>
+      <td class="num">{{if not $e.dir}}{{$e.size}}{{end}}</td>
+      <td>{{ts $e.mtime}}</td>
+      <td class="act"><a class="guide-link" href="{{$e.download}}">{{if $e.dir}}{{l8 "Download .zip" "下载 zip"}}{{else}}{{l8 "Download" "下载"}}{{end}}</a></td>
+    </tr>{{end}}
+    {{if not $.entries}}<tr><td colspan="4" class="muted">{{l8 "This folder is empty." "这个文件夹是空的。"}}</td></tr>{{end}}
+    </tbody></table></div>
+</section>
+{{end}}
+{{end}}

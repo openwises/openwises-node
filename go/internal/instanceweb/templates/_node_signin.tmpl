@@ -1,0 +1,6 @@
+<form class="ow-sso-form" method="post" action="/portal/sso/start">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<button class="btn btn-primary ow-sso-btn" id="buyer-sso" type="submit">{{$.buyer_sso_label}}</button>
+<label class="ow-remember"><input type="checkbox" name="remember" value="1"> {{l8 "Remember me (stay signed in for 60 days)" "记住我（60 天内免登录）"}}</label>
+</form>
+<p class="ow-auth-foot">{{l8 "No account yet?" "还没有账号？"}} <a href="{{$.ow_center}}/account/register">{{l8 "Create one on openwises.com" "在 openwises.com 注册"}}</a></p>

@@ -1,0 +1,46 @@
+{{define "title"}}{{t "联系客服 - OpenWises"}}{{end}}{{define "portal_title"}}{{t "联系客服"}}{{end}}{{define "portal_body"}}
+<style>
+.im-list{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow:auto;padding:6px 2px}
+.im-msg{max-width:78%;padding:9px 13px;border-radius:14px;background:#eef2f7;align-self:flex-start}
+.im-msg.im-mine{align-self:flex-end;background:#dbeafe}
+.im-msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.im-msg time{display:block;font-size:11px;color:#7c8698;margin-top:4px}
+.im-form{display:flex;gap:10px;margin-top:14px}
+.im-form textarea{flex:1;min-height:44px}
+</style>
+<div class="page-head">
+  <div><h1>{{l8 "Contact support" "联系客服"}}</h1>
+  <p class="page-desc">{{l8 "Questions about your account or plan? Message the operator here." "账号或套餐有问题，在这里给运营方留言。"}}</p></div>
+</div>
+<section class="card">
+  <div class="im-list" id="im-list">
+    {{range $loop_index, $m := $.rows}}
+    <div class="im-msg {{cond (eq $m.sender "user") "im-mine" ""}}"><p>{{$m.body}}</p><time>{{ts $m.created_at}}</time></div>
+    {{end}}
+    {{if not $.rows}}<p class="muted">{{l8 "No messages yet. Say hello below." "暂无消息，在下方打个招呼吧。"}}</p>{{end}}
+  </div>
+  <form class="im-form" id="im-form" method="post" action="/portal/messages/send">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <textarea name="body" required maxlength="4000" placeholder="{{l8 "Type your message…" "输入消息…"}}"></textarea>
+    <button type="submit">{{l8 "Send" "发送"}}</button>
+  </form>
+</section>
+<script>
+(function(){
+  var list=document.getElementById('im-list'), form=document.getElementById('im-form'), last={{$.last_id}};
+  list.scrollTop=list.scrollHeight;
+  function add(m){ if(m.id<=last) return; last=m.id;
+    var d=document.createElement('div'); d.className='im-msg'+(m.sender==='user'?' im-mine':'');
+    var p=document.createElement('p'); p.textContent=m.body;
+    var t=document.createElement('time'); t.textContent=new Date(m.at*1000).toLocaleString();
+    d.appendChild(p); d.appendChild(t); list.appendChild(d); list.scrollTop=list.scrollHeight; }
+  function poll(){ fetch('/portal/messages/poll?after='+last).then(function(r){ return r.json(); })
+    .then(function(j){ (j.messages||[]).forEach(add); }).catch(function(){}); }
+  setInterval(poll, 5000);
+  form.addEventListener('submit', function(ev){ ev.preventDefault();
+    var fd=new FormData(form); fd.set('ajax','1'); var ta=form.querySelector('textarea');
+    fetch(form.action, {method:'POST', body:fd}).then(function(r){ return r.json(); })
+    .then(function(j){ if(j.ok){ ta.value=''; poll(); } }); });
+})();
+</script>
+{{end}}

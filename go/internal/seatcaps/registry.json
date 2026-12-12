@@ -1,0 +1,471 @@
+{
+ "schema_version": 1,
+ "roles": [
+  "owner",
+  "seat",
+  "gift",
+  "gate"
+ ],
+ "capabilities": [
+  {
+   "id": "host.info",
+   "title": {
+    "en": "See the host machine's hardware and load",
+    "zh": "查看主机硬件与负载",
+    "vi": "Xem phần cứng và tải của máy chủ",
+    "fr": "Voir le matériel et la charge de l'hôte",
+    "de": "Hardware und Last des Hosts sehen",
+    "es": "Ver el hardware y la carga del host",
+    "id": "Melihat perangkat keras dan beban host",
+    "th": "ดูฮาร์ดแวร์และโหลดของเครื่องโฮสต์",
+    "lo": "ເບິ່ງຮາດແວ ແລະ ພາລະຂອງເຄື່ອງໂຮສ"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "enforce": [
+    "lxcfs /proc (meminfo stat cpuinfo loadavg diskstats swaps)",
+    "empty /proc/partitions",
+    "/sys masks (thermal hwmon power_supply drm dmi block net firmware)",
+    "seat mount-namespace filter (boot, media, mnt, srv, container layers, other seats)",
+    "IDE unit sandbox"
+   ],
+   "guard": "seat_view",
+   "check": "host_info",
+   "status": "enforced"
+  },
+  {
+   "id": "host.processes",
+   "title": {
+    "en": "See other users' processes",
+    "zh": "查看其他用户的进程",
+    "vi": "Xem tiến trình của người dùng khác",
+    "fr": "Voir les processus des autres utilisateurs",
+    "de": "Prozesse anderer Benutzer sehen",
+    "es": "Ver los procesos de otros usuarios",
+    "id": "Melihat proses pengguna lain",
+    "th": "ดูโปรเซสของผู้ใช้อื่น",
+    "lo": "ເບິ່ງໂປຣເຊສຂອງຜູ້ໃຊ້ອື່ນ"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "enforce": [
+    "private /proc hidepid=invisible (seat mount namespace)",
+    "host /proc hidepid (headless)",
+    "IDE ProtectProc=invisible",
+    "kernel.yama.ptrace_scope=1"
+   ],
+   "guard": "private_proc",
+   "check": "host_processes",
+   "status": "enforced"
+  },
+  {
+   "id": "net.lan",
+   "title": {
+    "en": "Reach the owner's local network",
+    "zh": "访问节点主人的局域网",
+    "vi": "Truy cập mạng nội bộ của chủ máy",
+    "fr": "Accéder au réseau local du propriétaire",
+    "de": "Das lokale Netz des Besitzers erreichen",
+    "es": "Acceder a la red local del propietario",
+    "id": "Mengakses jaringan lokal pemilik",
+    "th": "เข้าถึงเครือข่ายภายในของเจ้าของ",
+    "lo": "ເຂົ້າເຖິງເຄືອຂ່າຍພາຍໃນຂອງເຈົ້າຂອງ"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "enforce": [
+    "nftables inet openwises_seat seat_egress (private, CGNAT, link-local, metadata, multicast)"
+   ],
+   "guard": "nft_table",
+   "check": "net_lan",
+   "status": "enforced"
+  },
+  {
+   "id": "net.lan_view",
+   "title": {
+    "en": "See the host's network interfaces and addresses",
+    "zh": "查看主机的网卡与地址",
+    "vi": "Xem giao diện mạng và địa chỉ của máy chủ",
+    "fr": "Voir les interfaces et adresses réseau de l'hôte",
+    "de": "Netzwerkschnittstellen und Adressen des Hosts sehen",
+    "es": "Ver las interfaces y direcciones de red del host",
+    "id": "Melihat antarmuka dan alamat jaringan host",
+    "th": "ดูอินเทอร์เฟซและที่อยู่เครือข่ายของโฮสต์",
+    "lo": "ເບິ່ງອິນເຕີເຟດ ແລະ ທີ່ຢູ່ເຄືອຂ່າຍຂອງໂຮສ"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "enforce": [
+    "/sys/class/net mask (counters)",
+    "per-seat network namespace: sshd sessions (pam_owseat_netns.so), IDE and user manager (NetworkNamespacePath), veth + NAT (docs/seat-netns-plan.md, node 1.0.43)"
+   ],
+   "guard": "seat_netns",
+   "check": "lan_ip_hidden",
+   "status": "enforced"
+  },
+  {
+   "id": "net.egress",
+   "title": {
+    "en": "Use the internet",
+    "zh": "访问互联网",
+    "vi": "Dùng Internet",
+    "fr": "Accéder à Internet",
+    "de": "Das Internet nutzen",
+    "es": "Usar Internet",
+    "id": "Menggunakan internet",
+    "th": "ใช้อินเทอร์เน็ต",
+    "lo": "ໃຊ້ອິນເຕີເນັດ"
+   },
+   "default": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "grantable": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "enforce": [
+    "nftables: public addresses open, DNS only to the host's resolvers",
+    "gateway / moderation proxy port 3427"
+   ],
+   "guard": "nft_table",
+   "check": "net_egress",
+   "status": "enforced"
+  },
+  {
+   "id": "fs.workspace",
+   "title": {
+    "en": "Own workspace folder",
+    "zh": "自己的工作区文件夹",
+    "vi": "Thư mục làm việc riêng",
+    "fr": "Dossier de travail personnel",
+    "de": "Eigener Arbeitsordner",
+    "es": "Carpeta de trabajo propia",
+    "id": "Folder kerja sendiri",
+    "th": "โฟลเดอร์งานของตนเอง",
+    "lo": "ໂຟນເດີວຽກຂອງຕົນເອງ"
+   },
+   "default": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "grantable": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "enforce": [
+    "home 0700",
+    "workspace bind mount"
+   ],
+   "guard": "seat_homes",
+   "check": "fs_workspace",
+   "status": "enforced"
+  },
+  {
+   "id": "fs.scratch",
+   "title": {
+    "en": "Private temporary folders",
+    "zh": "私有临时文件夹",
+    "vi": "Thư mục tạm riêng",
+    "fr": "Dossiers temporaires privés",
+    "de": "Private temporäre Ordner",
+    "es": "Carpetas temporales privadas",
+    "id": "Folder sementara pribadi",
+    "th": "โฟลเดอร์ชั่วคราวส่วนตัว",
+    "lo": "ໂຟນເດີຊົ່ວຄາວສ່ວນຕົວ"
+   },
+   "default": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "grantable": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "enforce": [
+    "pam_namespace per-seat /tmp /var/tmp /dev/shm",
+    "IDE PrivateTmp"
+   ],
+   "guard": "apply",
+   "check": "fs_scratch",
+   "status": "enforced"
+  },
+  {
+   "id": "fs.node",
+   "title": {
+    "en": "Read node files and other seats' folders",
+    "zh": "读取节点文件和其他席位的目录",
+    "vi": "Đọc tệp của nút và thư mục của chỗ khác",
+    "fr": "Lire les fichiers du nœud et les dossiers des autres places",
+    "de": "Knotendateien und Ordner anderer Plätze lesen",
+    "es": "Leer archivos del nodo y carpetas de otros puestos",
+    "id": "Membaca file node dan folder kursi lain",
+    "th": "อ่านไฟล์ของโหนดและโฟลเดอร์ของที่นั่งอื่น",
+    "lo": "ອ່ານໄຟລ໌ຂອງໂນດ ແລະ ໂຟນເດີຂອງບ່ອນນັ່ງອື່ນ"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "enforce": [
+    "node file modes and ACLs repaired",
+    "IDE InaccessiblePaths"
+   ],
+   "guard": "repair_files",
+   "check": "fs_node",
+   "status": "enforced"
+  },
+  {
+   "id": "ports.listen",
+   "title": {
+    "en": "Run own servers and IDE",
+    "zh": "运行自己的服务和 IDE",
+    "vi": "Chạy máy chủ và IDE riêng",
+    "fr": "Lancer ses propres serveurs et IDE",
+    "de": "Eigene Server und IDE betreiben",
+    "es": "Ejecutar servidores e IDE propios",
+    "id": "Menjalankan server dan IDE sendiri",
+    "th": "รันเซิร์ฟเวอร์และ IDE ของตนเอง",
+    "lo": "ແລ່ນເຊີບເວີ ແລະ IDE ຂອງຕົນເອງ"
+   },
+   "default": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "grantable": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "enforce": [
+    "nftables own_ports (owner in, other seats reset)"
+   ],
+   "guard": "nft_sets",
+   "check": "ports_listen",
+   "status": "enforced"
+  },
+  {
+   "id": "ports.node",
+   "title": {
+    "en": "Reach the node's own services",
+    "zh": "访问节点自身的服务",
+    "vi": "Truy cập dịch vụ của nút",
+    "fr": "Accéder aux services du nœud",
+    "de": "Dienste des Knotens erreichen",
+    "es": "Acceder a los servicios del nodo",
+    "id": "Mengakses layanan node",
+    "th": "เข้าถึงบริการของโหนด",
+    "lo": "ເຂົ້າເຖິງບໍລິການຂອງໂນດ"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "enforce": [
+    "nftables node_ports reject"
+   ],
+   "guard": "nft_sets",
+   "check": "ports_node",
+   "status": "enforced"
+  },
+  {
+   "id": "docker",
+   "title": {
+    "en": "Use Docker",
+    "zh": "使用 Docker",
+    "vi": "Dùng Docker",
+    "fr": "Utiliser Docker",
+    "de": "Docker nutzen",
+    "es": "Usar Docker",
+    "id": "Menggunakan Docker",
+    "th": "ใช้ Docker",
+    "lo": "ໃຊ້ Docker"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "enforce": [
+    "no docker group membership"
+   ],
+   "guard": "",
+   "check": "",
+   "status": "planned"
+  },
+  {
+   "id": "gpu",
+   "title": {
+    "en": "Use the GPU",
+    "zh": "使用 GPU",
+    "vi": "Dùng GPU",
+    "fr": "Utiliser le GPU",
+    "de": "Die GPU nutzen",
+    "es": "Usar la GPU",
+    "id": "Menggunakan GPU",
+    "th": "ใช้ GPU",
+    "lo": "ໃຊ້ GPU"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "enforce": [
+    "no render/video group membership"
+   ],
+   "guard": "",
+   "check": "",
+   "status": "planned"
+  },
+  {
+   "id": "computer_use",
+   "title": {
+    "en": "Operate the host's desktop",
+    "zh": "操作主机桌面",
+    "vi": "Điều khiển màn hình máy chủ",
+    "fr": "Piloter le bureau de l'hôte",
+    "de": "Den Desktop des Hosts bedienen",
+    "es": "Manejar el escritorio del host",
+    "id": "Mengoperasikan desktop host",
+    "th": "ควบคุมเดสก์ท็อปของโฮสต์",
+    "lo": "ຄວບຄຸມໜ້າຈໍຂອງໂຮສ"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "enforce": [
+    "no display access"
+   ],
+   "guard": "",
+   "check": "",
+   "status": "planned"
+  },
+  {
+   "id": "res.unlimited_memory",
+   "title": {
+    "en": "Use all of the host's memory",
+    "zh": "使用主机全部内存",
+    "vi": "Dùng toàn bộ bộ nhớ máy chủ",
+    "fr": "Utiliser toute la mémoire de l'hôte",
+    "de": "Den gesamten Speicher des Hosts nutzen",
+    "es": "Usar toda la memoria del host",
+    "id": "Menggunakan seluruh memori host",
+    "th": "ใช้หน่วยความจำทั้งหมดของโฮสต์",
+    "lo": "ໃຊ້ໜ່ວຍຄວາມຈຳທັງໝົດຂອງໂຮສ"
+   },
+   "default": {
+    "owner": true,
+    "seat": false,
+    "gift": false,
+    "gate": false
+   },
+   "grantable": {
+    "owner": true,
+    "seat": true,
+    "gift": true,
+    "gate": true
+   },
+   "enforce": [
+    "systemd user-<uid>.slice MemoryMax = 75% of host memory (a ceiling, no CPU quota)"
+   ],
+   "guard": "seat_slices",
+   "check": "res_allowance",
+   "status": "enforced"
+  }
+ ]
+}

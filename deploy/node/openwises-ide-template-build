@@ -1,0 +1,101 @@
+#!/bin/bash
+# OpenWises node: build the IDE extension template (1.0.13).
+#
+# A new seat used to install every default extension itself: about 190 s
+# per seat, mostly Open VSX downloads. This builds the same set once, as
+# an unprivileged user, into /var/lib/openwises-ide-template; the seat's
+# extensions worker copies it (~2 s) when the seat has no extensions yet
+# and still checks and installs anything missing afterwards, exactly as
+# before. Started by install-node.sh in the background (systemd-run), so
+# an install or update never waits for it.
+#
+# Never fatal: on any failure or timeout the previous template stays in
+# use (or, with none, seats install as before) and the status file says
+# why. A template is used only with the code-server it was built with.
+#
+# Usage: openwises-ide-template-build <release share dir> <extension cache dir>
+set -uo pipefail
+umask 022
+SHARE="${1:?share dir}"; CACHE="${2:?cache dir}"
+T=/var/lib/openwises-ide-template
+STATUS="$T/status"
+# Same lists as go/internal/ideextensions (TestTemplateBuildLists keeps them equal).
+CODEX_VSIX=openai.chatgpt-26.1007.21434-linux-x64.vsix
+CODEX_SHA256=906e5732c4ef39360afca08342b819678b684214cebec09386fce223fd2f3656
+PLAIN_IDS="MS-CEINTL.vscode-language-pack-zh-hans"
+COMMON_IDS="dbaeumer.vscode-eslint esbenp.prettier-vscode redhat.vscode-yaml shd101wyy.markdown-preview-enhanced golang.go"
+EACH_TIMEOUT=180
+TOTAL_TIMEOUT=900
+
+[[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
+install -d -m 0755 -o root -g root "$T"
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+B="$T/build-$STAMP"
+status() { printf '%s %s %s\n' "$1" "$STAMP" "$2" > "$STATUS.new" && mv -f "$STATUS.new" "$STATUS"; }
+fail() {
+  local keep="none (seats install extensions themselves)"
+  [[ -L "$T/current" && -d "$T/current/" ]] && keep="$(readlink "$T/current")"
+  rm -rf "$B"
+  status failed "$1; kept: $keep"
+  echo "IDE extension template not updated: $1 (kept: $keep)" >&2
+  exit 0
+}
+command -v code-server >/dev/null || fail "code-server missing"
+CS="$(readlink -f /usr/bin/code-server)"
+CS_SHA="$(sha256sum "$CS" | cut -d' ' -f1)"
+BUILDER=nobody
+id "$BUILDER" >/dev/null 2>&1 || fail "no unprivileged build user"
+status building "$B"
+rm -rf "$B"; install -d -m 0755 -o "$BUILDER" "$B" "$B/extensions" "$B/home" "$B/data" "$B/vsix" || fail "cannot create $B"
+DEADLINE=$(( $(date +%s) + TOTAL_TIMEOUT ))
+run() { # run <seconds> code-server args… (as the build user)
+  local left=$(( DEADLINE - $(date +%s) )); (( left > 0 )) || return 124
+  (( left < $1 )) || left=$1
+  timeout -k 5 "$left" setpriv --reuid="$BUILDER" --regid="$(id -g "$BUILDER")" --clear-groups --inh-caps=-all \
+    env -i HOME="$B/home" PATH=/usr/bin:/bin LANG=C.UTF-8 \
+    /usr/bin/code-server --extensions-dir "$B/extensions" --user-data-dir "$B/data" "${@:2}" >/dev/null 2>&1
+}
+vsix() { # vsix <file> <sha256>: a checked private copy the build user can read
+  local f="$1" want="$2" out="$B/vsix/$(basename "$1")"
+  [[ -f "$f" && ! -L "$f" ]] || return 1
+  install -m 0444 -o root -g root "$f" "$out" || return 1
+  [[ "$(sha256sum "$out" | cut -d' ' -f1)" == "$want" ]] || { rm -f "$out"; return 1; }
+  printf '%s' "$out"
+}
+INSTALLED=() MISSING=()
+add() { if run "$EACH_TIMEOUT" "${@:2}"; then INSTALLED+=("$1"); else MISSING+=("$1"); fi; }
+for id in $PLAIN_IDS; do add "$id" --install-extension "$id"; done
+# Codex: the approved VSIX the node fetched (none yet on a fresh node: seats install it as before)
+CODEX=""
+if p="$(vsix "$CACHE/$CODEX_VSIX" "$CODEX_SHA256")"; then add openai.chatgpt --install-extension "$p" --force && CODEX=26.1007.21434; fi
+# Claude Code and the startup extension: the files this release ships (signed release)
+CLAUDE=""
+for f in "$SHARE"/anthropic.claude-code-*.vsix; do
+  [[ -f "$f" ]] || continue
+  if p="$(vsix "$f" "$(sha256sum "$f" | cut -d' ' -f1)")"; then add Anthropic.claude-code --install-extension "$p" --force; CLAUDE="$(basename "$f")"; fi
+done
+STARTUP_SHA=""
+for f in "$SHARE"/claude-startup-*.vsix; do
+  [[ -f "$f" ]] || continue
+  STARTUP_SHA="$(sha256sum "$f" | cut -d' ' -f1)"
+  if p="$(vsix "$f" "$STARTUP_SHA")"; then add startup --install-extension "$p" --force; fi
+done
+for id in $COMMON_IDS; do add "$id" --install-extension "$id"; done
+(( $(date +%s) < DEADLINE )) || fail "timed out after ${TOTAL_TIMEOUT}s"
+[[ ${#INSTALLED[@]} -gt 0 && -f "$B/extensions/extensions.json" ]] || fail "nothing installed (${MISSING[*]:-})"
+# A partial build never replaces an existing template; with none it is
+# still better than nothing (the worker installs what is missing).
+if (( ${#MISSING[@]} > 0 )) && [[ -L "$T/current" && -d "$T/current/" ]]; then
+  fail "could not install: ${MISSING[*]}"
+fi
+rm -rf "$B/home" "$B/data" "$B/vsix"
+chown -R root:root "$B" && chmod -R u+rwX,go+rX,go-w "$B" || fail "cannot seal $B"
+json_list() { local s="" x; for x in "$@"; do s+="${s:+, }\"$x\""; done; printf '[%s]' "$s"; }
+cat > "$B/template.json" <<JSON
+{"built": "$STAMP", "code_server_sha256": "$CS_SHA", "codex": "$CODEX", "claude_code_vsix": "$CLAUDE", "startup_sha256": "$STARTUP_SHA", "extensions_dir": "$B/extensions", "installed": $(json_list "${INSTALLED[@]}"), "missing": $(json_list "${MISSING[@]}")}
+JSON
+chmod 0644 "$B/template.json"
+ln -sfn "build-$STAMP" "$T/current.new" && mv -T "$T/current.new" "$T/current" || fail "cannot switch to $B"
+for old in "$T"/build-*; do [[ "$old" == "$B" ]] || rm -rf "$old"; done
+status ok "${#INSTALLED[@]} installed${MISSING[*]:+, missing: ${MISSING[*]}}"
+echo "IDE extension template ready: ${#INSTALLED[@]} extensions${MISSING[*]:+ (missing: ${MISSING[*]})}"

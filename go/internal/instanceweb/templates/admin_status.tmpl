@@ -1,0 +1,154 @@
+{{define "title"}}{{t (l8 "Overview - OpenWises" "概览 - OpenWises")}}{{end}}{{define "page_title"}}{{l8 "Overview" "概览"}}{{end}}{{define "body"}}
+
+<style>
+.ow-ov-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:10px 14px;border:1px solid var(--border,#e5e0d4);border-radius:12px;background:var(--surface-muted,#f8f7f3)}
+.ow-ov-nav a{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--border,#e5e0d4);background:var(--surface,#fff);color:var(--ink,#1e293b);text-decoration:none;transition:background .15s,color .15s,border-color .15s}
+.ow-ov-nav a:hover{background:#2d4e73;color:#fff;border-color:#2d4e73}
+.ow-ov-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:0 0 18px}
+.ow-ov-stats .stat{border:1px solid var(--border,#e5e0d4);border-top:3px solid #2d4e73;border-radius:14px;background:var(--surface,#fff);padding:16px 18px;box-shadow:0 2px 10px rgba(15,23,42,.035)}
+.ow-ov-stats .stat-label{font-size:13px;color:var(--muted,#64748b);margin-bottom:6px}
+.ow-ov-stats .stat-num{font-size:24px;font-weight:700;line-height:1.25;margin-bottom:6px}
+.ow-ov-stats .stat-sub{font-size:12.5px;color:var(--muted,#64748b);line-height:1.5}
+.ow-ov-card{border:1px solid var(--border,#e5e0d4);border-radius:16px;background:var(--surface,#fff);padding:20px 22px;margin:0 0 16px;box-shadow:0 2px 10px rgba(15,23,42,.035)}
+.ow-ov-fold{border:1px solid var(--border,#e5e0d4);border-radius:16px;background:var(--surface,#fff);margin:0 0 14px;box-shadow:0 2px 10px rgba(15,23,42,.035);overflow:hidden}
+.ow-ov-fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;font-size:15.5px;font-weight:600;border-left:3px solid #2d4e73;background:rgba(45,78,115,.045);user-select:none;transition:background .15s}
+.ow-ov-fold > summary::-webkit-details-marker{display:none}
+.ow-ov-fold > summary:hover{background:rgba(45,78,115,.09)}
+.ow-ov-fold > summary::after{content:"展开 ▾";font-size:12.5px;font-weight:500;color:#2d4e73;flex-shrink:0}
+.ow-ov-fold[open] > summary::after{content:"收起 ▴"}
+.ow-ov-fold-body{padding:16px 20px 20px;border-top:1px solid var(--border,#e5e0d4)}
+.ow-ov-table td,.ow-ov-table th{word-break:normal;overflow-wrap:normal;padding:9px 12px}
+.ow-nowrap{white-space:nowrap}
+</style>
+
+<div class="page-head">
+  <div><h1>{{l8 "Overview" "概览"}}</h1><p class="page-desc">{{t "平台整体运行状态一目了然"}}</p></div>
+  <div><span class="badge {{if $.gw_ok}}badge-green{{else}}badge-red{{end}}"><span class="dot"></span>{{if $.gw_ok}}{{t "网关正常"}}{{else}}{{t "网关异常"}}{{end}}</span>{{if not $.gw_ok}} <span class="guide-help"><button type="button" class="guide-help-trigger" aria-label="{{t "错误代码"}}" aria-describedby="gw-status-code">?</button><span id="gw-status-code" class="guide-help-content" role="tooltip">{{t "错误代码"}}: GatewayError</span></span>{{end}}</div>
+</div>
+
+<nav class="ow-ov-nav" aria-label="Quick navigation">
+  <a href="#overview-upstreams">{{l8 "Upstream accounts" "上游账号"}} ({{length $.up_accounts}})</a>
+  <a href="#overview-trend">{{t "近 7 日用量趋势"}}</a>
+  <a href="#overview-limits">{{l8 "Allowances and usage" "额度与用量"}}</a>
+  <a href="#overview-node">{{l8 "Node" "节点配置"}}</a>
+  <a href="/admin/users">{{t "用户管理"}} →</a>
+  <a href="/admin/upstreams">{{l8 "Upstream accounts" "上游账号"}} →</a>
+  <a href="/admin/plans">{{l8 "Plans" "套餐定价"}} →</a>
+</nav>
+
+{{range $w := $.job_warnings}}<div class="alert alert-warn" data-job-config-warning>{{l8 "IDE job configuration mismatch (extensions are not installed until fixed): " "IDE 任务配置不一致（修好之前不会安装扩展）："}}{{$w}}</div>{{end}}{{if $.market_ide_hint}}<div class="alert alert-warn" data-market-ide-hint>{{$.market_ide_hint}}</div>{{end}}
+
+<!-- 顶部数字{{t "卡片"}} -->
+<div class="stats ow-ov-stats">
+  <div class="stat">
+    <div class="stat-body"><div class="stat-label">{{t "今日请求"}}</div><div class="stat-num">{{cond (default $.today.available false) (strformat "{:,}" $.today.requests) (t "暂不可用")}}</div><div class="stat-sub">{{t "近 7 天"}} {{cond (default $.w7.available false) (strformat "{:,}" $.w7.requests) (t "暂不可用")}} · {{t "近 30 天"}} {{cond (default $.d30.available false) (strformat "{:,}" $.d30.requests) (t "暂不可用")}}</div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-body"><div class="stat-label">{{t "今日 Token"}}</div><div class="stat-num">{{cond (default $.today.available false) (strformat "{:,}" $.today.tokens) (t "暂不可用")}}</div><div class="stat-sub">{{t "近 7 天"}} {{cond (default $.w7.available false) (strformat "{:,}" $.w7.tokens) (t "暂不可用")}} · {{t "近 30 天"}} {{cond (default $.d30.available false) (strformat "{:,}" $.d30.tokens) (t "暂不可用")}}</div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-body"><div class="stat-label">{{t "今日费用估算"}} (USD)</div><div class="stat-num">{{if not (default $.today.available false)}}{{t "暂不可用"}}{{else}}{{if default $.today.unknown_cost_requests 0}}≥{{end}}${{pyformat "%.4f" $.today.cost}}{{if default $.today.unknown_cost_requests 0}}<span class="muted"> · {{default $.today.unknown_cost_requests 0}} {{t "条费用未知"}}</span>{{end}}{{end}}</div><div class="stat-sub">{{t "近 7 天"}} {{if not (default $.w7.available false)}}{{t "暂不可用"}}{{else}}{{if default $.w7.unknown_cost_requests 0}}≥{{end}}${{pyformat "%.2f" $.w7.cost}}{{if default $.w7.unknown_cost_requests 0}}<span class="muted"> · {{default $.w7.unknown_cost_requests 0}} {{t "条费用未知"}}</span>{{end}}{{end}} · {{t "近 30 天"}} {{if not (default $.d30.available false)}}{{t "暂不可用"}}{{else}}{{if default $.d30.unknown_cost_requests 0}}≥{{end}}${{pyformat "%.2f" $.d30.cost}}{{if default $.d30.unknown_cost_requests 0}}<span class="muted"> · {{default $.d30.unknown_cost_requests 0}} {{t "条费用未知"}}</span>{{end}}{{end}}</div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-body"><div class="stat-label">{{t "用户"}}</div><div class="stat-num">{{$.user_active}}<span class="muted" style="font-size:15px;font-weight:400"> / {{$.user_total}}</span></div><div class="stat-sub">{{t "活跃 / 全部 · 网关 Key"}} {{cond (default $.keys_usage_available false) (length $.keys_usage) (t "暂不可用")}}</div></div>
+  </div>
+</div>
+
+{{if $.reserve}}{{if $.reserve.bars}}<div class="card ow-ov-card" id="status-reserve">
+  <strong>{{l8 "Shared Claude subscription" "共享 Claude 订阅额度"}}</strong>
+  {{if $.reserve.warn}}<div class="alert alert-warn" style="margin:8px 0">{{l8 "Over 90% used. Buyers may soon be told the node is busy; ease off your own use or add an account." "已用超过 90%。使用者可能很快会看到“节点繁忙”；请减少自用，或添加账号。"}}</div>{{end}}
+  {{range $b := $.reserve.bars}}<div class="reserve-bar" style="margin-top:10px">
+    <div style="display:flex;justify-content:space-between;font-size:13px"><span>{{$b.label}} · {{$b.account}}</span><span>{{$b.used}}%{{if $b.reset}} · {{l8 "resets" "重置"}} {{$b.reset}}{{end}}</span></div>
+    <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--border,#e5e7eb)" role="img" aria-label="{{l8 "owner" "自用"}} {{$b.owner}}%, {{l8 "buyers" "使用者"}} {{$b.buyer}}%">
+      <span style="width:{{$b.owner_pct}}%;background:#d97706"></span><span style="width:{{$b.buyer_pct}}%;background:#0d9488"></span>
+    </div>
+    <div class="muted" style="font-size:12px">{{l8 "Owner" "自用"}} {{$b.owner}}% · {{l8 "Buyers" "使用者"}} {{$b.buyer}}%{{if $b.hot}} · <strong style="color:#b42318">{{l8 "over 90%" "超过 90%"}}</strong>{{end}}</div>
+  </div>{{end}}
+  <p class="muted" style="font-size:12px;margin:8px 0 0">{{if $.reserve.off}}{{l8 "Owner use limit is off." "自用额度上限已关闭。"}}{{else}}{{l8 "Your own keys stop at" "自用 Key 用到"}} {{$.reserve.percent}}% {{l8 "of each window." "即停。"}}{{end}}</p>
+</div>{{end}}{{end}}
+<p class="muted" style="margin:0 0 14px;font-size:13px">{{t "Token 用量含缓存；额度扣减以各窗口记录为准。"}}</p>
+
+<!-- upstream accounts (expanded by default) -->
+<details class="ow-ov-fold" id="overview-upstreams" open>
+  <summary>{{l8 "Upstream accounts" "上游账号"}} ({{length $.up_accounts}})</summary>
+  <div class="ow-ov-fold-body">
+    {{if $.up_accounts_err}}<p class="muted">{{l8 "The gateway's accounts can't be read right now." "暂时读不到网关的账号。"}}</p>
+    {{else if $.up_accounts}}<div class="table-wrap"><table class="grid ow-ov-table">
+    <tr><th>{{l8 "Account" "账号"}}</th><th>{{l8 "Plan" "套餐"}}</th><th>{{l8 "Status" "状态"}}</th></tr>
+    {{range $loop_index, $ac := $.up_accounts}}<tr><td class="ow-nowrap">{{$ac.label}}</td><td>{{or $ac.plan "—"}}</td><td>{{if $ac.lapsed}}<span class="badge badge-red"><span class="dot"></span>{{$ac.state}}</span>{{else}}<span class="badge badge-green"><span class="dot"></span>{{$ac.state}}</span>{{end}}</td></tr>{{end}}
+    </table></div>
+    {{else}}<div class="empty"><p>{{l8 "No upstream accounts yet. " "还没有上游账号，"}}<a href="/admin/upstreams">{{l8 "Add one" "去添加"}}</a></p></div>{{end}}
+    {{if $.up_providers}}<div class="table-wrap" style="margin-top:14px"><table class="grid ow-ov-table">
+    <tr><th>{{l8 "Service" "服务"}}</th><th>{{l8 "Signed-in accounts" "已登录账号"}}</th><th>{{l8 "Models" "可用模型"}}</th></tr>
+    {{range $loop_index, $pv := $.up_providers}}<tr><td class="ow-nowrap">{{$pv.name}}</td><td>{{if $pv.signed_in}}<span class="badge badge-green"><span class="dot"></span>{{$pv.accounts}}</span>{{else}}<span class="badge badge-gray">{{$pv.accounts}}</span>{{end}}</td><td>{{$pv.models}}</td></tr>{{end}}
+    </table></div>{{end}}
+  </div>
+</details>
+
+<!-- 7 日趋势 (collapsed by default) -->
+<details class="ow-ov-fold" id="overview-trend">
+  <summary>{{t "近 7 日用量趋势"}}</summary>
+  <div class="ow-ov-fold-body">
+    {{$max_req := or (adm_colmax $.trend 1) 1}}{{if $.trend}}
+    {{range $loop_index, $row := $.trend}}{{$ds := at $row 0}}{{$req := at $row 1}}{{$tok := at $row 2}}{{$cost := at $row 3}}
+    <div class="bar-row">
+      <span class="bar-day">{{adm_from $ds 5}}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:{{round (mul (div $req $max_req) 100) 1}}%"></div></div>
+      <span class="bar-val">{{$req}} {{t "次 ·"}} {{strformat "{:,}" $tok}}{{if and (defined $.trend_unknown) (dictget $.trend_unknown $ds 0)}} · {{at $.trend_unknown $ds}} {{t "条费用未知"}}{{end}}</span>
+    </div>
+    {{end}}
+    <p class="muted" style="margin-top:10px">{{t "条形长度按请求数比例；明细见"}} <a href="/admin/usage">{{t "用量"}}</a> {{t "页。"}}</p>
+    {{else}}
+    <div class="empty"><p>{{t "暂不可用"}}</p></div>
+    {{end}}
+  </div>
+</details>
+
+<!-- per-AI allowances (collapsed by default to prevent crowding) -->
+<details class="ow-ov-fold" id="overview-limits">
+  <summary>{{l8 "Allowances and usage" "额度与用量"}}{{if $.limits_rows}} ({{length $.limits_rows}}){{end}}</summary>
+  <div class="ow-ov-fold-body">
+    <p class="muted" style="margin-top:0">{{l8 "Each user's 5-hour, 7-day and 30-day allowance per AI; requests beyond it are refused." "每个用户每种 AI 的 5 小时、7 天和 30 天额度，超出后请求会被拒绝。"}}</p>
+    {{if $.limits_err}}<p class="muted">{{l8 "Unavailable" "暂不可用"}}</p>
+    {{else if $.limits_rows}}<div class="table-wrap"><table class="grid ow-ov-table">
+    <tr><th>{{l8 "User" "用户"}}</th><th>{{l8 "Plan" "套餐"}}</th><th>AI</th><th>{{l8 "Window" "窗口"}}</th><th>{{l8 "Used / limit" "已用 / 上限"}}</th><th>{{l8 "Resets" "重置"}}</th></tr>
+    {{range $loop_index, $lr := $.limits_rows}}<tr><td class="ow-nowrap"><code>{{$lr.user}}</code></td><td class="ow-nowrap">{{or $lr.plan "—"}}</td><td>{{$lr.family}}</td><td class="ow-nowrap">{{$lr.window}}</td><td class="ow-nowrap">{{if $lr.cap}}{{if $lr.full}}<span class="badge badge-red">{{$lr.used}} / {{$lr.cap}}</span>{{else}}{{$lr.used}} <span class="muted">/ {{$lr.cap}}</span>{{end}}{{else}}—{{end}}</td><td class="ow-nowrap muted">{{or $lr.reset "—"}}</td></tr>{{end}}
+    </table></div>
+    {{else}}<div class="empty"><p>{{l8 "No users yet" "还没有用户"}}</p></div>{{end}}
+  </div>
+</details>
+
+<!-- {{t "平台配置"}} (collapsed by default) -->
+<details class="ow-ov-fold" id="overview-node">
+  <summary>{{l8 "Node" "节点配置"}}</summary>
+  <div class="ow-ov-fold-body">
+    <div class="table-wrap"><table class="grid ow-ov-table">
+    <tr><th style="width:160px">{{l8 "Node address" "节点地址"}}</th><td><code>{{$.gw_url}}</code></td></tr>
+    <tr><th>{{l8 "Email" "邮件"}}</th><td>{{if $.smtp}}<span class="badge badge-green"><span class="dot"></span>{{l8 "Own email settings" "使用自己的邮件设置"}}</span>{{else}}<span class="badge badge-gray">{{l8 "Not set: this node sends no email of its own" "未设置，本节点不单独发邮件"}}</span>{{end}}</td></tr>
+    {{if or $.hook_cmd $.pending}}<tr><th>Hook {{t "命令"}}</th><td><code>{{$.hook_cmd}}</code></td></tr>
+    <tr><th>{{t "待处理 Hook 任务"}}</th><td>{{if $.pending}}<span class="badge badge-amber">{{$.pending}}</span>{{else}}0{{end}}</td></tr>{{end}}
+    </table></div>
+  </div>
+</details>
+
+<!-- Hook 告警 -->
+{{if $.alerts}}
+<details class="ow-ov-fold" open>
+  <summary>{{t "失败的 Hook 任务（"}}{{length $.alerts}}）</summary>
+  <div class="ow-ov-fold-body">
+    <div class="table-wrap"><table class="grid ow-ov-table">
+    <tr><th>ID</th><th>{{t "事件"}}</th><th>{{t "用户"}}</th><th>{{t "错误"}}</th><th>{{t "尝试"}}</th><th>{{t "操作"}}</th></tr>
+    {{range $loop_index, $a := $.alerts}}
+    <tr>
+    <td>{{$a.id}}</td><td>{{$a.event}}</td><td>{{or $a.user_id "—"}}</td>
+    <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis">{{$a.last_error}}</td><td>{{$a.attempts}}</td>
+    <td><form class="inline" method="post" action="/admin/hooks/{{$a.id}}/retry">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <button type="submit" class="btn btn-secondary btn-sm">{{t "重试"}}</button></form></td>
+    </tr>
+    {{end}}
+    </table></div>
+  </div>
+</details>
+{{end}}
+{{end}}

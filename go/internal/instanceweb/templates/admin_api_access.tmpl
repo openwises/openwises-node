@@ -1,0 +1,32 @@
+{{define "title"}}{{l8 "API access - OpenWises" "API 调用来源 - OpenWises"}}{{end}}{{define "page_title"}}{{l8 "API access" "API 调用来源"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{l8 "API access" "API 调用来源"}}</h1><p class="page-desc">{{l8 "Users call the API from inside their cloud workspace. Only their editor and AI requests go through the workspace; the rest of their internet use is unaffected." "用户在自己的云端工作区内调用 API。只有编辑器和 AI 请求经过工作区，其他上网不受影响。"}}</p></div>
+</div>
+
+<div class="card">
+  <div class="card-title">{{l8 "Only allow API calls from inside the workspace" "只允许在工作区内调用 API"}}</div>
+  <form method="post" action="/admin/api-access"><input type="hidden" name="csrf" value="{{$.csrf}}">
+    <label style="display:block;margin:6px 0"><input type="radio" name="mode" value="report" {{if eq $.mode "report"}}checked{{end}}> {{l8 "On, record only: outside calls still work and are counted below" "开启（仅记录）：外部调用仍可用，在下方计数"}}</label>
+    <label style="display:block;margin:6px 0"><input type="radio" name="mode" value="enforce" {{if eq $.mode "enforce"}}checked{{end}}> {{l8 "On, block: outside calls are refused with \"Please call the API from inside your cloud workspace\"" "开启（拦截）：外部调用被拒绝，提示「请在你的云端工作区内调用 API」"}}</label>
+    <label style="display:block;margin:6px 0"><input type="radio" name="mode" value="off" {{if eq $.mode "off"}}checked{{end}}> {{l8 "Off" "关闭"}}</label>
+    <button class="btn btn-primary">{{t "保存"}}</button>
+  </form>
+  <p class="muted">{{l8 "Switch to block only after the users listed below have been told or no longer appear." "请先通知下方列出的用户，或确认列表为空后，再切换到拦截。"}}</p>
+</div>
+
+<div class="card">
+  <div class="card-title">{{printf (l8 "Keys used from outside a workspace (last %v days): %v" "近 %v 天在工作区外使用的 Key：%v 个") $.days $.user_count}}</div>
+  {{if $.rows}}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{{l8 "User" "用户"}}</th><th>{{l8 "From" "来源"}}</th><th>{{l8 "Calls" "次数"}}</th><th>{{l8 "Refused" "已拒绝"}}</th><th>{{l8 "Country" "国家/地区"}}</th><th>{{l8 "Last" "最近"}}</th></tr></thead>
+    <tbody>
+    {{range $loop_index, $o := $.rows}}
+    <tr><td><a href="/admin/users/{{$o.user_id}}">{{or $o.username $o.user_id}}</a></td>
+      <td>{{if eq $o.origin "external"}}{{l8 "Own computer / elsewhere" "用户自己的电脑或其他地方"}}{{else if eq $o.origin "server_public"}}{{l8 "This server, via the public address" "本服务器（经公网地址）"}}{{else}}{{l8 "Another account on this server" "本服务器上的其他账号"}}{{end}}</td>
+      <td>{{$o.requests}}</td><td>{{$o.refused}}</td><td>{{or $o.country "-"}}</td><td>{{$o.last}}</td></tr>
+    {{end}}
+    </tbody>
+  </table></div>
+  {{else}}<p class="muted">{{l8 "None so far." "暂无。"}}</p>{{end}}
+</div>
+{{end}}

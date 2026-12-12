@@ -1,0 +1,29 @@
+{{define "title"}}{{$.desktop_labels.title}}{{end}}{{define "portal_body"}}
+<div class="page-head"><h1>{{$.desktop_labels.title}}</h1><p class="page-desc">{{$.desktop_labels.intro}}</p></div>
+{{if not $.desktop_configured}}<div class="alert alert-warn">{{$.desktop_labels.not_configured}}</div>{{end}}
+{{if $.desktop_admin}}
+<div class="card">
+<p><strong>{{cond $.desktop_allowed $.desktop_labels.allowed $.desktop_labels.blocked}}</strong></p>
+{{if not $.desktop_operator}}<p class="alert alert-warn">{{$.desktop_labels.operator_off}}</p>{{end}}
+{{if not $.desktop_recent}}<p class="alert alert-warn">{{$.desktop_labels.reverify}}</p>{{end}}
+<p>{{$.desktop_labels.warning}}</p>
+<form method="post" action="/admin/settings/desktop/policy">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<button class="btn btn-primary" name="allowed" value="1" {{if or (or (not $.desktop_configured) (not $.desktop_operator)) (not $.desktop_recent)}}disabled{{end}}>{{$.desktop_labels.enable}}</button>
+<button class="btn btn-danger" name="allowed" value="0" {{if or (not $.desktop_configured) (not $.desktop_recent)}}disabled{{end}}>{{$.desktop_labels.disable}}</button>
+</form>
+</div>
+{{end}}
+{{if $.desktop_configured}}
+<div class="table-wrap"><table class="grid"><thead><tr><th>{{$.desktop_labels.device}}</th>{{if $.desktop_admin}}<th>{{$.desktop_labels.owner}}</th>{{end}}<th>{{$.desktop_labels.state}}</th><th>{{$.desktop_labels.scopes}}</th><th>{{$.desktop_labels.created}}</th><th>{{$.desktop_labels.expires}}</th><th></th></tr></thead>
+<tbody>{{range $loop_index, $device := $.desktop_devices}}<tr>
+<td>OpenWises Desktop</td>{{if $.desktop_admin}}<td><a href="/admin/users/{{$device.user_id}}">{{l8 "View user" "查看用户"}}</a></td>{{end}}
+<td>{{at $.desktop_labels $device.status}}</td><td>{{join $device.scopes ", "}}</td>
+<td>{{$device.created_at_display}}</td><td>{{$device.expires_at_display}}</td>
+<td>{{if ne $device.status "revoked"}}<form method="post" action="{{cond $.desktop_admin "/admin/settings/desktop/devices/" "/portal/desktop/devices/"}}{{$device.id}}/revoke">
+<input type="hidden" name="csrf" value="{{$.csrf}}"><button class="btn btn-danger btn-sm" {{if and $.desktop_admin (not $.desktop_recent)}}disabled{{end}}>{{$.desktop_labels.revoke}}</button></form>{{end}}</td>
+</tr>{{else}}<tr><td colspan="{{cond $.desktop_admin 7 6}}">{{$.desktop_labels.empty}}</td></tr>{{end}}</tbody></table></div>
+{{if $.desktop_next}}<p><a class="btn btn-secondary" href="{{$.desktop_next}}">{{$.desktop_labels.next}}</a></p>{{end}}
+{{end}}
+<p><a href="{{cond $.desktop_admin "/admin" "/portal"}}">{{$.desktop_labels.back}}</a></p>
+{{end}}

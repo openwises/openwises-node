@@ -1,0 +1,298 @@
+{{define "title"}}{{t "我的面板 - OpenWises"}}{{end}}{{define "portal_title"}}{{t "我的面板"}}{{end}}{{define "portal_body"}}
+
+<div class="page-head">
+  <div><p class="portal-eyebrow">{{t "OpenWises"}} / {{l8 "YOUR WORKSPACE" "你的工作空间"}}</p><h1>{{l8 "Your ideas, in motion." "把想法，交给你的 AI 工作台。"}}</h1><p class="page-desc">{{l8 "Code, create and connect your applications. Choose the way that works for you." "编写代码、处理项目，或接入自己的应用。选一个顺手的方式，就可以开始。"}}</p></div>
+  <div><span class="badge {{if eq $.u.status "active"}}badge-green{{else}}badge-amber{{end}}"><span class="dot"></span>{{cond (eq $.u.status "active") (l8 "Activated" "已激活") (t (dictget $.STATUS $.u.status $.u.status))}}</span></div>
+</div>
+
+<section class="card compact-overview" id="account-overview" aria-label="{{l8 "Account overview" "账户概览"}}">
+<div class="overview-section account-profile"><dl class="account-fields">
+  <div><dt>{{l8 "Username" "登录账号"}}</dt><dd>{{if startswith $.u.username "mk_"}}{{if and $.profile_meta $.profile_meta.display_name}}{{$.profile_meta.display_name}}{{else if $.u.email}}{{$.u.email}}{{else}}{{l8 "OpenWises account" "OpenWises 账号"}}{{end}}{{else}}{{$.u.username}}{{end}}</dd></div>
+  <div><dt>{{l8 "Email" "邮箱"}}</dt><dd>{{or $.u.email (l8 "Not provided" "尚未填写")}}</dd></div>
+  <div><dt>{{l8 "Account created" "账号创建时间"}}</dt><dd>{{ts $.u.created_at}}</dd></div>
+</dl></div>
+
+<div class="overview-section">
+  <div class="card-title">{{l8 "My plan" "套餐情况"}}</div>
+  <p class="table-mobile-hint plan-table-hint">{{l8 "Swipe sideways to see all columns." "左右滑动表格，查看完整内容。"}}</p><div class="table-wrap"><table class="grid plan-summary"><tbody><tr><th scope="row">{{t "套餐"}}</th><td>{{cond $.plan $.plan.name (l8 "Not assigned" "暂未分配")}}</td></tr><tr><th scope="row">{{l8 "Activated on" "激活时间"}}</th><td>{{cond $.activated_at (ts $.activated_at) (l8 "No historical record" "暂无历史记录")}}</td></tr><tr><th scope="row">{{t "到期时间"}}</th><td>{{ts $.u.expires_at}}</td></tr><tr><th scope="row">{{l8 "Status" "当前状态"}}</th><td>{{if eq $.u.status "active"}}{{cond (not $.u.expires_at) (l8 "Expiry not set" "尚未设置有效期") (cond (gt $.u.expires_at $.now) (l8 "Available" "可用") (l8 "Expired" "已到期"))}}{{else}}{{t (dictget $.STATUS $.u.status $.u.status)}}{{end}}</td></tr></tbody></table></div>
+</div>
+
+{{if $.live}}
+<div class="overview-section">
+  <div class="card-title">{{l8 "My plan usage" "我的套餐用量"}}</div>
+  <p class="table-mobile-hint">{{l8 "Swipe sideways to see all columns." "左右滑动表格，查看完整内容。"}}</p><div class="table-wrap"><table class="grid">
+  <tr><th>{{l8 "Billing period" "统计时间"}}</th><th>{{l8 "Usage" "已用量"}}</th><th>{{l8 "Usage limit" "用量上限"}}</th><th>{{t "已用费用"}}</th><th>{{t "费用上限"}}</th></tr>
+  {{range $loop_index, $l := $.live}}
+  <tr>
+  {{$cycle := usage_period $l.window $l.period $.lang}}
+  <td><strong>{{$cycle.label}}</strong>{{if $cycle.start}}<div class="billing-dates"><span>{{l8 "From" "开始"}}：{{$cycle.start}}</span><span>{{l8 "Until" "结束"}}：{{$cycle.end}}</span></div>{{else}}<div>{{l8 "Dates unavailable" "暂未取得起止时间"}}</div>{{end}}</td>
+  <td>{{strformat "{:,}" $l.tokens_used}}</td>
+  <td>{{portal_token_cap $l.tokens_cap $.lang}}</td>
+  <td>{{portal_cost $l.cost_used $.lang}}</td>
+  <td>{{portal_cost $l.cost_cap $.lang}}</td>
+  </tr>
+  {{end}}
+  </table></div>
+  <p class="notice-danger">{{l8 "No limit set refers only to that allowance. Plan expiry and other restrictions still apply." "“未设置上限”只指这一项额度；套餐有效期和其他使用限制仍然有效。"}}</p>
+</div>
+{{else if $.live_err}}
+<div class="alert alert-warn">{{$.live_err}}</div>
+{{end}}
+</section>
+<style>.table-mobile-hint{display:none;color:#404040;font-size:14px;margin-bottom:8px}.account-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:0}.account-fields dt{font-size:14px;color:var(--muted-foreground,#525252);font-weight:500;margin-bottom:6px}.account-fields dd{margin:0;font-weight:600;overflow-wrap:anywhere}.billing-dates{display:grid;gap:4px;margin-top:8px;font-size:14px;white-space:nowrap}@media(max-width:600px){.table-mobile-hint{display:block} #account-overview .stats{grid-template-columns:1fr} #account-overview table{min-width:580px}}</style>
+
+{{if and $.u.expires_at (lt (sub $.u.expires_at $.now) (mul $.notice_days 86400))}}
+<div class="alert alert-warn">{{t "你的账户将于"}} {{ts $.u.expires_at}} {{t "到期，请及时联系管理员续费。"}}</div>
+{{end}}
+
+{{if eq $.u.status "invited"}}
+<div class="alert alert-warn">{{l8 "Not activated yet: open the invitation link from your administrator, set your account password, then return here." "尚未激活：打开管理员发给你的邀请链接，按提示设置账号密码，再返回这里登录。"}}</div>
+{{else if ne $.u.status "active"}}
+<div class="alert alert-warn">{{l8 "Account unavailable. " "账号暂不可用，请"}}<a class="guide-link" href="mailto:Hello@openwises.com">{{l8 "contact support" "联系官方"}}（Hello@openwises.com）</a>。</div>
+{{end}}
+{{if and $.desktop_launch (eq $.u.status "active")}}<section class="card desktop-open" id="desktop-open" aria-label="OpenWises Desktop"><div class="card-title">OpenWises Desktop</div><p>{{l8 "Use this site in the desktop app: click the button, the app opens, then approve the connection in your browser." "在桌面端使用本站：点下面的按钮，桌面端会打开，再回到浏览器确认连接。"}}</p><p class="desktop-open-actions"><a class="btn btn-primary" id="desktop-open-btn" href="{{$.desktop_launch}}">{{l8 "Open in OpenWises Desktop" "在 OpenWises Desktop 中打开"}}</a><a class="guide-link desktop-download" href="https://openwises.com/desktop/" target="_blank" rel="noopener">{{l8 "Not installed yet? Download the desktop app" "还没安装？下载桌面端"}}</a></p><p class="muted">{{l8 "Newer desktop app: after it opens, sign in with your openwises.com account and pick this node under Connect." "新版桌面端：打开后用 openwises.com 账号登录，在「连接」里选本节点。"}}</p></section>
+<style>.desktop-open-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}</style>
+{{end}}{{if $.desktop_only}}{{if not (and $.desktop_launch (eq $.u.status "active"))}}<section class="card desktop-open" id="desktop-guide" aria-label="OpenWises Desktop"><div class="card-title">OpenWises Desktop</div><p>{{l8 "Use your seat in OpenWises Desktop: sign in with your openwises.com account and your seat appears by itself." "在 OpenWises 桌面端使用席位：用 openwises.com 账号登录后，席位会自动出现。"}}</p><p><a class="btn btn-primary" href="https://openwises.com/help/desktop?lang={{$ul := or $.ui_lang $.lang}}{{if eq $.lang "en"}}{{if and $ul (ne $ul "zh")}}{{$ul}}{{else}}en{{end}}{{else}}zh{{end}}" target="_blank" rel="noopener">{{l8 "Get OpenWises Desktop" "下载 OpenWises 桌面端"}} ↗</a></p></section>{{end}}{{else}}<div class="usage-intro" id="usage-choice"><h2>{{l8 "Get started" "开始使用"}}</h2></div>
+<style>.ow-tabrow{display:flex;flex-wrap:wrap;gap:2px 4px;margin:4px 0 18px;border-bottom:1px solid var(--border,#e5e7eb)}.ow-tabrow [role=tab]{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px;font:inherit;font-weight:600;color:var(--text-2,#374151);cursor:pointer;white-space:normal}.ow-tabrow [role=tab] strong{font-weight:700}.ow-tab-desc{font-size:12px;font-weight:400;color:var(--text-3,#6b7280);max-width:220px}.ow-tabrow [role=tab][aria-selected=true]{border-bottom-color:#5b8def;color:var(--text,#111827)}.ow-tabrow [role=tab]:focus-visible{outline:2px solid #5b8def;outline-offset:2px}@media(max-width:480px){.ow-tabrow [role=tab]{padding:8px 10px}}html[data-ow-color-scheme=dark] .ow-tabrow [role=tab]{color:#b4c5d8}html[data-ow-color-scheme=dark] .ow-tabrow [role=tab][aria-selected=true]{color:#edf4ff}</style>
+<div class="ow-tabrow" role="tablist" aria-label="{{l8 "Usage method" "使用方式"}}">
+<button type="button" id="tab-web" role="tab" aria-controls="panel-web" aria-selected="true" onclick="selectUsageTab('web')"><strong>{{l8 "Browser IDE" "浏览器 IDE"}}</strong><span class="ow-tab-desc">{{l8 "Code and use AI in your browser; files stay on the server" "在网页里写代码和用 AI，文件在服务器上"}}</span></button>
+<button type="button" id="tab-desktop" role="tab" aria-controls="panel-desktop" aria-selected="false" tabindex="-1" onclick="selectUsageTab('desktop')"><strong>{{l8 "Desktop" "桌面端"}}</strong><span class="ow-tab-desc">{{l8 "The OpenWises Desktop app" "OpenWises Desktop 应用"}}</span></button>
+<button type="button" id="tab-local" role="tab" aria-controls="panel-local" aria-selected="false" tabindex="-1" onclick="selectUsageTab('local')"><strong>{{l8 "VS Code on your computer" "本机 VS Code"}}</strong><span class="ow-tab-desc">{{l8 "Connects to the server remotely" "远程连接到服务器"}}</span></button>
+{{if $.api_access}}<button type="button" id="tab-api" role="tab" aria-controls="panel-api" aria-selected="false" tabindex="-1" onclick="selectUsageTab('api')"><strong>{{l8 "API" "API 接口"}}</strong><span class="ow-tab-desc">{{l8 "Connect your own tools with your key" "用密钥接入你自己的工具"}}</span></button>{{end}}</div>
+<section class="usage-panel" role="tabpanel" id="panel-web" aria-labelledby="tab-web"><div id="web-guide"></div><p class="method-scene">{{l8 "For opening a server editor quickly in a browser, without installing an editor. Files and programs run on the server." "适合不想安装编辑器、需要直接在浏览器编写和运行代码的场景。文件和程序都在服务器上。"}}</p><p class="claude-mode-note" role="note" style="margin:8px 0 14px;padding:10px 12px;border-radius:10px;border:1px solid #c9d7ee;background:#f2f7fe">{{l8 "Auto mode is not available on this service (it refuses to run commands and searches). Use Edit automatically (edits files without asking) or Manual (asks at each step). Switch by clicking the mode name at the bottom right of the input box or pressing Shift+Tab." "Auto 模式在本服务中不可用（会拒绝运行命令和搜索）。请用 Edit automatically（改文件不再询问）或 Manual（每步询问）。在输入框右下角点模式名或按 Shift+Tab 切换。"}}</p>{{if $.ide}}
+<div class="card" id="ide-card">
+  <div class="card-title">{{t "我的工作台（网页版 VS Code）"}}</div>
+
+{{if $.ide_sso}}  <p class="muted">{{l8 "The workspace opens with your account sign-in; no separate IDE password is needed. Plan expiry pauses access." "工作台用你的账号登录，不再需要单独的 IDE 密码。套餐到期后暂停访问。"}}</p>
+{{else}}  <p class="muted">{{l8 "You choose your IDE password here. It can differ from your portal password. Plan expiry controls access; renewal keeps your IDE password." "设置 IDE 密码后打开工作台。套餐到期后暂停访问。"}}</p>
+{{end}}  <details class="ide-connection-help"><summary>{{l8 "How long can I stay connected?" "IDE 可以连续连接多久？"}}</summary>
+    <p>{{l8 "The IDE WebSocket bridge has no fixed total connection limit. This does not guarantee uninterrupted access: sleep, network changes, edge maintenance or service restarts can disconnect it." "IDE 的 WebSocket 转发没有设置固定的总连接时长，但不保证一直不断线。电脑休眠、切换网络、网络中断、网络入口维护或服务重启，都可能断开。"}}</p>
+    <p>{{l8 "Verified: one real ide-2 session ran for over 60 seconds without error 1006. This was a test duration, not a connection limit; an hours-long maximum has not been verified." "已验证：ide-2 的一次真实会话连续运行超过 60 秒，未再出现 1006。这是测试时长，不是使用上限；尚未验证连续数小时的最长时长。"}}</p>
+    <p class="notice-danger">{{l8 "Save files regularly. If disconnected, wait for IDE reconnection; if it fails, refresh and sign in again. Plan expiry still pauses access." "请及时保存文件。断线后先等待 IDE 重连；仍进不去时刷新页面并重新登录。套餐到期仍会暂停访问。"}}</p>
+  </details>
+  {{if or (or (ne $.u.status "active") (not $.u.expires_at)) (le $.u.expires_at $.now)}}
+  <div class="alert alert-warn">{{l8 "Your account is unavailable or expired. Renew or contact support before using the IDE." "账号当前不可用或套餐已到期，请先续费或联系官方处理。"}}</div>
+  {{else}}
+  {{if or $.ide_sso (not $.ide.temp)}}<a class="btn btn-primary" href="{{$.ide.url}}" target="_blank" rel="noopener">{{t "打开工作台"}} ↗</a>{{if $.ide_files}} <a class="btn btn-secondary" id="ide-files-btn" href="/portal/files">{{l8 "Files" "文件"}}</a>{{end}}{{if $.desktop_launch}} <a class="btn btn-secondary" href="{{$.desktop_launch}}">{{l8 "Open in OpenWises Desktop" "在 OpenWises Desktop 中打开"}}</a>{{end}}<span class="completion-note">{{l8 "Ready: editor and file list are visible." "完成标志：看到编辑器和文件列表。"}}</span>{{end}}
+{{if not $.ide_sso}}  <div id="ide-password" data-openwises-ide-password="{{forceescape (tojson (dict "csrf" $.csrf "temp" $.ide.temp "lang" $.lang))}}">
+  <details {{if $.ide.temp}}open{{end}} style="margin-top:12px">
+    <summary>{{cond $.ide.temp (l8 "Set my IDE password" "首次使用：设置我的 IDE 密码") (l8 "Change / reset IDE password" "修改 / 忘记密码后重新设置")}}</summary>
+    <p>{{l8 "Verify with your portal login password, then choose an IDE password. Your previous IDE password is not required." "先输入你登录用户面板时使用的密码验证身份，再设置新的 IDE 密码。不需要临时密码，也不需要旧 IDE 密码。"}}</p>
+    <form method="post" action="/portal/ide/password" style="max-width:440px">
+      <input type="hidden" name="csrf" value="{{$.csrf}}">
+      <div class="field"><label>{{l8 "Portal login password" "用户面板登录密码（验证身份）"}}</label><input class="input" type="password" name="account_password" required autocomplete="current-password"></div>
+      <div class="field"><label>{{l8 "New IDE password (8+ characters, letters and digits)" "新 IDE 密码（至少 8 位，含字母和数字）"}}</label><input class="input" type="password" name="new" required minlength="8" autocomplete="new-password"></div>
+      <div class="field"><label>{{l8 "Confirm new IDE password" "再次输入新 IDE 密码"}}</label><input class="input" type="password" name="new_confirm" required minlength="8" autocomplete="new-password"></div>
+      <p class="notice-danger">{{l8 "Saving reconnects only your IDE. Save your open files first." "保存后会重连你自己的 IDE，请先保存打开的文件。"}}</p>
+      <button type="submit" class="btn btn-primary">{{l8 "Save IDE password" "保存 IDE 密码"}}</button>
+    </form>
+  </details>
+  </div>
+{{end}}  {{end}}
+</div>
+{{end}}
+
+{{if not $.ide}}<div class="card"><p>{{l8 "Ask your administrator to provision your web IDE after account activation and server access approval." "尚未开通网页 IDE。账号激活且具有服务器权限后，请联系管理员检查开通状态。"}}</p></div>{{end}}
+{{if $.ide}}{{template "_codex_ide_guide" $}}{{end}}{{if and (and $.ide $.g.ssh) (in $.ugroup (list "all" "claude"))}}<details class="card"><summary>{{l8 "Use Claude in the IDE" "在 IDE 中使用 Claude"}}</summary>{{template "_claude_ide_guide" $}}</details>{{end}}<section class="card" id="web-files-guide" aria-label="{{l8 "File upload and download" "文件上传与下载"}}">{{template "_web_files" $}}</section><details class="card" id="web-computer-guide"><summary>{{l8 "Computer control" "电脑控制"}}</summary>{{template "_web_computer_sync" $}}</details>{{$usage_mode := "web"}}{{template "_usage_issues" (scope $ "usage_mode" $usage_mode)}}</section>
+<section class="usage-panel" role="tabpanel" id="panel-desktop" aria-labelledby="tab-desktop" hidden>
+<div class="card" id="desktop-guide">
+  <div class="card-title">OpenWises Desktop</div>
+  <p>{{l8 "The OpenWises desktop app for AI chat and your service sites on your computer." "OpenWises 桌面端：在自己电脑上进行 AI 对话、切换已连接的服务站点。"}}</p>
+  {{if $.desktop_launch}}<p class="desktop-open-actions"><a class="btn btn-primary" href="{{$.desktop_launch}}">{{l8 "Open in OpenWises Desktop" "在 OpenWises Desktop 中打开"}}</a><a class="guide-link desktop-download" href="https://openwises.com/desktop/" target="_blank" rel="noopener">{{l8 "Not installed yet? Download the desktop app" "还没安装？下载桌面端"}}</a></p>
+  <p>{{l8 "The app opens; then approve the connection in your browser. Newer desktop app: sign in with your openwises.com account and pick this node under Connect." "桌面端打开后，回到浏览器确认连接。新版桌面端：用 openwises.com 账号登录，在「连接」里选本节点。"}}</p>{{else}}<p>{{l8 "This site has not turned on desktop connections yet. Ask the site administrator." "本站还没开启桌面端连接，请联系站点管理员。"}} <a class="guide-link desktop-download" href="https://openwises.com/desktop/" target="_blank" rel="noopener">{{l8 "Not installed yet? Download the desktop app" "还没安装？下载桌面端"}}</a></p>{{end}}
+  <p>{{l8 "AI chat does not require SSH. For remote server files, use the shared SSH setup below; an existing setup on this computer/site does not need repeating." "AI 对话不依赖 SSH；访问服务器文件时，再使用下方独立 SSH 设置。同一电脑、同一站点已配置好时无需重复。"}} <a class="guide-link" href="#step0" onclick="showSshSetup()">{{l8 "Shared SSH setup" "查看 SSH 设置"}}</a></p>
+</div>
+</section>
+<section class="usage-panel" role="tabpanel" id="panel-local" aria-labelledby="tab-local" hidden><p class="method-scene">{{l8 "Choose this if you already use VS Code on your computer and want to edit your server project from it." "使用电脑上的 VS Code 编辑服务器项目，文件和运行环境仍在服务器。"}}</p>{{if $.g.ssh}}{{template "_vscode_oneclick" $}}<div class="card" id="local-guide"><div class="card-title">{{l8 "Local VS Code via Remote-SSH" "使用本机 VS Code 开发"}}</div><p><a class="guide-link" href="#step0" onclick="showSshSetup()">{{l8 "Shared SSH setup — configure once" "独立 SSH 设置：配置一次，两边复用"}}</a></p>
+<ol class="portal-instruction-steps"><li>{{l8 "Install VS Code, then install the Microsoft " "在电脑安装 VS Code，然后安装微软的"}}<a class="guide-link" href="https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack" target="_blank" rel="noopener noreferrer">{{l8 "Remote Development extension pack" "Remote Development（远程开发）扩展包"}}</a>{{l8 ". It includes Remote - SSH, which is used to connect to the server in the steps below." "，内含 Remote - SSH。下方步骤使用其中的 Remote - SSH 连接服务器。"}}</li>
+{{if $.u.ssh_pubkey}}<li>{{l8 "Complete the shared SSH setup below, then use its saved host in VS Code. If this computer/site is already set up for the desktop app, reuse it." "先完成下方独立 SSH 设置，再在 VS Code 使用已保存的主机。同一电脑、同一站点已为桌面端配置好时，直接复用。"}}</li><li>{{printf (l8 "In VS Code press F1, choose Remote-SSH: Connect to Host, select %s, then open ~/workspace." "在 VS Code 按 F1，选择 Remote-SSH: Connect to Host，再选 %s，连接后打开 ~/workspace 文件夹。") $.g.ssh_alias}}</li>{{else}}<li>{{l8 "Complete the shared SSH setup below before connecting." "连接前先完成下方独立 SSH 设置。"}}</li>{{end}}
+<li>{{l8 "For Claude, run the extension on the remote server. Never copy another account’s key." "Claude 套餐在远程服务器中运行 Claude 插件，不在本机独立运行官方 Claude 客户端；每人仅使用自己的账号。"}}</li></ol>
+</div></details></div>{{else}}<div class="card"><p>{{l8 "This subscription does not include a connection from VS Code on your computer. You can use the browser workspace or OpenWises Desktop." "这个订阅暂不包含从电脑上的 VS Code 连接。可以用浏览器工作台或 OpenWises 桌面端。"}}</p></div>{{end}}
+
+<p class="completion-note">{{printf (l8 "Ready: VS Code shows SSH: %s at bottom left and workspace is open." "完成标志：VS Code 左下角显示「SSH: %s」，已打开 workspace。") $.g.ssh_alias}}</p>{{$usage_mode = "local"}}{{template "_usage_issues" (scope $ "usage_mode" $usage_mode)}}</section>
+{{if $.api_access}}<section class="usage-panel" role="tabpanel" id="panel-api" aria-labelledby="tab-api" hidden><p class="api-region-notice" role="note" style="margin:0 0 16px;padding:12px 14px;border-radius:10px;border:1px solid #e0a106;background:#fff6dc;color:#5a3e00;font-weight:600">{{l8 "The API may only be used in countries and regions supported by Anthropic. Do not use it from unsupported regions (including mainland China); doing so may lead to service termination." "接口仅限 Anthropic 支持的国家和地区使用。不支持地区（包括中国大陆）请勿使用，否则可能导致服务中止。"}}</p>
+<div class="card api-connection"><div class="card-title">{{l8 "Connect to OpenWises" "OpenWises 接口模型"}}</div>
+<p class="method-scene">{{l8 "For connecting your existing AI software or scripts through a compatible API. Model access follows your plan; this is independent of the editor you choose." "适合将已有 AI 软件或自己的脚本接入兼容接口。模型权限以套餐为准，与选择哪种编辑器无关。"}}</p>
+<div class="table-wrap"><table class="grid"><tbody>
+<tr><th scope="row">{{l8 "Service" "服务地址"}}</th><td><code>{{$.g.gw}}</code></td></tr>
+<tr><th scope="row">{{l8 "OpenAI-compatible Base URL" "OpenAI 兼容地址"}}</th><td><code>{{$.g.gw}}/v1</code></td></tr>
+<tr><th scope="row">API Key</th><td>{{l8 "Use your OpenWises key below, not a vendor account key." "使用下方 OpenWises Key，不是 OpenAI 或 Anthropic 官方 Key。"}}</td></tr>
+</tbody></table></div><p>{{l8 "Model availability follows your plan. Web IDE users can skip this setup." "可用模型以套餐为准。仅使用网页工作台时，无需配置此项。"}}</p></div>
+<div class="card" id="claude-cli-setup"><div class="card-title">{{l8 "Use your key with Claude Code (CLI)" "在 Claude Code（命令行）中使用密钥"}}</div>
+<p>{{l8 "Claude Code reads two settings: the address and your OpenWises key. Set them in your terminal, or once in ~/.claude/settings.json. Replace the key placeholder with your own key (shown above)." "Claude Code 只需要两项：地址和你的 OpenWises Key。可以在终端里设置，也可以一次写进 ~/.claude/settings.json。把示例里的 Key 换成你自己的（见上方）。"}}</p>
+<p class="muted">{{l8 "Terminal (macOS / Linux):" "终端（macOS / Linux）："}}</p>
+<pre class="code-block" id="cli-env">export ANTHROPIC_BASE_URL={{$.g.gw}}
+export ANTHROPIC_AUTH_TOKEN=sk-ow-••••••••
+claude</pre>
+<p class="muted">{{l8 "Or in ~/.claude/settings.json:" "或写进 ~/.claude/settings.json："}}</p>
+<pre class="code-block" id="cli-settings">{
+  "env": {
+    "ANTHROPIC_BASE_URL": "{{$.g.gw}}",
+    "ANTHROPIC_AUTH_TOKEN": "sk-ow-••••••••"
+  }
+}</pre>
+<p class="muted">{{l8 "Other OpenAI-compatible tools: base URL" "其他 OpenAI 兼容工具：接口地址"}} <code>{{$.g.gw}}/v1</code>{{l8 ", API key = your OpenWises key." "，API Key 填你的 OpenWises Key。"}}</p>
+<p class="muted">{{l8 "Supported: Claude Code (CLI) and tools that accept a custom API address. The official Claude desktop app cannot use this key." "支持：Claude Code（命令行）和可以填写自定义接口地址的工具。Claude 官方桌面应用不能使用这个 Key。"}}</p></div>
+{{if $.needs_pubkey}}<div class="alert alert-warn">{{l8 "This account requires a public key before API setup." "这个账号需要先设置这台电脑的服务器登录凭证（SSH 公钥），才可读取 OpenWises Key 和配置接口。"}} <button type="button" class="btn btn-secondary btn-sm" onclick="showSshSetup()">{{l8 "Set up server login" "去设置服务器登录"}}</button></div>{{end}}
+{{if $.api_unavailable}}<div class="notice-danger">{{$.api_unavailable}}</div>{{else}}<div class="api-key-layout">{{template "_portal_key" (scope $ "usage_mode" $usage_mode)}}</div><div class="card{{if $.needs_pubkey}} card-blocked{{end}}">
+  <div class="card-title">{{l8 "OpenAI-compatible setup examples" "OpenWises 的 OpenAI 兼容接口：填写示例"}}</div>
+  {{if $.needs_pubkey}}<div class="blocked-hint">{{t "先完成第 0 步（提交 SSH 公钥）"}}</div>{{end}}
+  <div class="alert alert-warn" style="margin-bottom:14px">
+    <div><strong>{{l8 "Claude uses the server environment" "Claude 套餐请使用服务器环境"}}</strong></div>
+    <div class="muted">{{l8 "Use the Web IDE or Remote-SSH tab for Claude. API examples do not expand your plan permissions." "使用 Claude 请切换到网页 IDE 或 Remote-SSH。下面的 API 示例不会增加套餐模型权限。"}}</div>
+  </div>{{template "_api_tools" $}}</div>
+
+{{end}}<p class="completion-note">{{l8 "Ready: your software lists models or returns an AI response." "完成标志：软件能显示可用模型或收到 AI 回复。"}}</p>{{$usage_mode = "api"}}{{template "_usage_issues" (scope $ "usage_mode" $usage_mode)}}</section>{{end}}
+{{if $.g.ssh}}
+<details class="card" id="ssh-setup"><summary>{{l8 "Shared SSH server access settings" "独立 SSH 服务器连接设置"}}</summary><p>{{l8 "Desktop remote files and local VS Code share this account/public-key setup on the same computer and site. Configure it once; a different computer needs its own key. Never share private keys." "桌面端远程文件与本机 VS Code 共用本站账号和公钥设置。同一电脑、同一站点配置一次即可；换电脑时使用该电脑自己的密钥，私钥不外传。"}}</p><div id="step0">
+  <div class="card-title">{{l8 "Server login access" "服务器登录设置"}}</div><details {{if not $.u.ssh_pubkey}}open{{end}}><summary>{{cond $.u.ssh_pubkey (l8 "Public key saved · expand only to replace it" "已绑定公钥 · 换电脑或更换密钥时再展开") (l8 "Set up this computer first" "第一次使用：先让这台电脑获得登录权限")}}</summary>
+  <p class="muted">{{t "先按下方步骤在自己电脑生成两个文件：公钥（.pub）用于登记这台电脑，私钥用于登录。这里只提交公钥，私钥留在自己电脑。"}}</p>
+  <div style="border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;background:var(--bg)">
+    <div style="font-weight:600;margin-bottom:8px">{{t "提交你的 SSH 公钥"}}</div>
+    {{if $.u.ssh_pubkey}}
+    <div class="alert alert-ok" style="margin-bottom:10px">
+      <div>{{t "已绑定公钥"}}</div>
+      <div class="muted" style="font-size:12px;margin-top:4px"><code>{{or $.pubkey_fp (t "（指纹计算失败）")}}</code></div>
+      <div class="muted" style="font-size:12px">{{t "换电脑/换密钥后可重新提交，会覆盖旧公钥。"}}</div>
+    </div>
+    {{else}}
+    <p class="muted" style="margin-bottom:10px">{{t "尚未绑定公钥，提交后才能用 SSH 连接服务器。"}}</p>
+    {{end}}
+    <form method="post" action="/portal/ssh-key" id="pubkey-form">
+      <input type="hidden" name="csrf" value="{{$.csrf}}">
+      <textarea class="input" name="pubkey" id="pubkey-input" rows="3" style="width:100%;font-family:monospace;font-size:13px" placeholder="ssh-ed25519 AAAA..."></textarea>
+      <div id="pubkey-err" style="display:none;color:#dc2626;font-size:13px;margin-top:6px"></div>
+      <button type="submit" class="btn btn-primary btn-sm" style="margin-top:8px">{{t "提交公钥"}}</button>
+    </form>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
+    <div class="tool-card" onclick="toggleTool('ssh-mac')" style="cursor:pointer;border:1px solid var(--border);border-radius:12px;padding:16px">
+      <div style="font-weight:600">Mac / Linux</div>
+      <div class="muted" style="font-size:13px">{{t "终端里运行"}}</div>
+    </div>
+    <div class="tool-card" onclick="toggleTool('ssh-win')" style="cursor:pointer;border:1px solid var(--border);border-radius:12px;padding:16px">
+      <div style="font-weight:600">{{t "Windows（PowerShell）"}}</div>
+      <div class="muted" style="font-size:13px">{{t "蓝色 PowerShell 窗口里运行"}}</div>
+    </div>
+    <div class="tool-card" onclick="toggleTool('ssh-gitbash')" style="cursor:pointer;border:1px solid var(--border);border-radius:12px;padding:16px">
+      <div style="font-weight:600">{{t "Windows（Git Bash）"}}</div>
+      <div class="muted" style="font-size:13px">{{t "Git Bash 窗口里运行"}}</div>
+    </div>
+  </div>
+
+  <div id="ssh-mac" class="tool-detail" style="display:none;margin-top:12px">
+    <div class="muted" style="margin-bottom:6px">{{t "第 1 条：生成密钥对（提示都直接回车）"}}</div>
+    <pre id="cfg-ssh-mac">ssh-keygen -t ed25519 -C "{{or $.u.email (t "你的邮箱")}}" -f ~/.ssh/id_gateway</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-ssh-mac', this)">{{t "复制"}}</button>
+    <div class="muted" style="margin:10px 0 6px">{{l8 "Show the public key and paste the entire line into the form above." "显示公钥，把输出的整行粘贴到上面的输入框，再点「提交公钥」。"}}</div>
+    <pre id="cfg-ssh-mac-pub">cat ~/.ssh/id_gateway.pub</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-ssh-mac-pub', this)">{{t "复制"}}</button>
+  </div>
+  <div id="ssh-win" class="tool-detail" style="display:none;margin-top:12px">
+    <div class="muted" style="margin-bottom:6px">{{t "第 1 条：生成密钥对（提示都直接回车）"}}</div>
+    <pre id="cfg-ssh-win">ssh-keygen -t ed25519 -C "{{or $.u.email (t "你的邮箱")}}" -f $HOME\.ssh\id_gateway</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-ssh-win', this)">{{t "复制"}}</button>
+    <div class="muted" style="margin:10px 0 6px">{{l8 "Show the public key and paste the entire line into the form above." "显示公钥，把输出的整行粘贴到上面的输入框，再点「提交公钥」。"}}</div>
+    <pre id="cfg-ssh-win-pub">type $HOME\.ssh\id_gateway.pub</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-ssh-win-pub', this)">{{t "复制"}}</button>
+  </div>
+  <div id="ssh-gitbash" class="tool-detail" style="display:none;margin-top:12px">
+    <div class="muted" style="margin-bottom:6px">{{t "第 1 条：生成密钥对（提示都直接回车）"}}</div>
+    <pre id="cfg-ssh-gitbash">ssh-keygen -t ed25519 -C "{{or $.u.email (t "你的邮箱")}}" -f ~/.ssh/id_gateway</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-ssh-gitbash', this)">{{t "复制"}}</button>
+    <div class="muted" style="margin:10px 0 6px">{{l8 "Show the public key and paste the entire line into the form above." "显示公钥，把输出的整行粘贴到上面的输入框，再点「提交公钥」。"}}</div>
+    <pre id="cfg-ssh-gitbash-pub">cat ~/.ssh/id_gateway.pub</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-ssh-gitbash-pub', this)">{{t "复制"}}</button>
+  </div>
+
+  <div class="alert alert-warn" style="margin-top:14px">
+    <div><strong>{{t "只发 .pub 公钥！"}}</strong></div>
+    <div class="muted">{{t "发给管理员的是 id_gateway.pub 的内容（一行 ssh-ed25519 开头的）。私钥文件 id_gateway（没有 .pub）是你自己的，绝不发给任何人。"}}</div>
+  </div>
+  </details>
+  {{if and $.u.ssh_pubkey $.g.local_setup_sh}}<div class="local-setup" id="local-setup"><p style="margin-top:12px"><strong>{{l8 "Set up this computer" "本机设置"}}</strong> {{l8 "Run one line in a terminal on this computer; it writes the SSH connection for you." "在本机终端运行一行命令，自动写好 SSH 连接。"}}</p>
+<p class="muted">Mac / Linux / Git Bash</p><pre id="cfg-local-setup-sh">{{$.g.local_setup_sh}}</pre>
+<button class="btn btn-secondary btn-sm" onclick="copyText('cfg-local-setup-sh', this)">{{t "复制"}}</button>
+<p class="muted" style="margin-top:8px">Windows PowerShell</p><pre id="cfg-local-setup-ps">{{$.g.local_setup_ps}}</pre>
+<button class="btn btn-secondary btn-sm" onclick="copyText('cfg-local-setup-ps', this)">{{t "复制"}}</button>
+<p style="margin-top:8px">{{l8 "Folder sync: installed automatically, ready to use. If you don't see it, run the local setup again." "文件夹同步：已自动安装，可直接使用。没看到的话，重新运行一次本机设置即可。"}}</p></div>
+{{end}}{{if $.u.ssh_pubkey}}<p class="muted" style="margin-top:8px">{{l8 "Optional: terminal connection (use your actual private key path):" "也可以在本机终端连接；-i 后填本机实际私钥路径："}}</p>
+  <pre id="cfg-ssh-conn">ssh -i ~/.ssh/id_gateway {{$.g.ssh_user}}@{{$.g.ssh_host}}{{if ne $.g.ssh_port 22}} -p {{$.g.ssh_port}}{{end}}</pre>
+  <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-ssh-conn', this)">{{t "复制"}}</button>{{end}}
+{{if $.u.ssh_pubkey}}<p>{{l8 "SSH client configuration; IdentityFile must point to your own private key, never the .pub file." "SSH 客户端配置：IdentityFile 填本机实际私钥路径，不是 .pub 公钥。"}}</p><pre>{{$.g.ssh_config}}</pre>{{end}}
+  <details><summary>{{l8 "Diagnostic connection settings" "排障用连接配置"}}</summary>
+    <p>{{l8 "The file contains connection metadata only, not passwords, API Keys, private keys or login sessions. It does not enable a connection by itself." "配置文件只含连接信息，不含密码、Key、私钥或登录会话；导出不代表客户端已经能连接。"}}</p>
+    {{if or (ne $.u.status "active") (and $.u.expires_at (le $.u.expires_at $.now))}}
+    <p class="notice-danger">{{l8 "Your account is unavailable. Check your plan status first." "账号当前不可用，请先核对套餐状态。"}}</p>
+    {{else if and (defined $.desktop) $.desktop.readiness.ready}}
+    <p class="completion-note">{{l8 "SSH settings and a public key are available." "已配置 SSH 地址并绑定公钥。"}}</p>
+    {{else if not $.g.ssh}}
+    <p class="notice-danger">{{l8 "This account has no SSH access. Ask your administrator." "当前账号没有 SSH 权限，请联系管理员。"}}</p>
+    {{else}}
+    <p class="notice-danger">{{l8 "SSH setup is incomplete. Save your public key and check the server address before use." "SSH 配置尚未完成。请先绑定公钥，并确认管理员已设置服务器地址。"}}</p>
+    {{end}}
+    {{if and (and $.g.ssh (eq $.u.status "active")) (or (not $.u.expires_at) (gt $.u.expires_at $.now))}}<p><a class="guide-link" href="/portal#step0" target="_blank" rel="noopener">{{l8 "Set up or replace your public key" "设置或更换公钥"}} ↗</a></p>
+    <form method="post" action="/portal/desktop/config"><input type="hidden" name="csrf" value="{{$.csrf}}"><button class="btn btn-secondary" type="submit">{{l8 "Export connection settings" "导出连接配置"}}</button></form>{{end}}
+    <p class="notice-danger">{{l8 "After the SSH address or your public key changes, export again and confirm the change in the client. A server host-key change must be verified; never accept it automatically." "SSH 地址或公钥变更后，请重新导出并在客户端确认。遇到服务器主机密钥变化，请先核实，勿直接接受。"}}</p>
+  </details>
+</div></details>
+{{end}}{{end}}
+<style>.usage-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.usage-tabs button{padding:10px 16px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:inherit;cursor:pointer}.usage-tabs button[aria-selected="true"]{background:#0f766e;color:#fff;border-color:#0f766e}.usage-tabs button:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}</style>
+<noscript><style>.usage-panel[hidden]{display:block!important}</style></noscript>
+<script>
+function showSshSetup(){var section=document.getElementById('ssh-setup');if(section){section.open=true;section.scrollIntoView({block:'start'});}}
+function selectUsageTab(name,focus){
+ if(typeof window!=='undefined'&&typeof CustomEvent!=='undefined')window.dispatchEvent(new CustomEvent('openwises-usage-tab',{detail:name}));
+ if(typeof window!=='undefined'&&name!=='api'&&window.hidePortalKey)window.hidePortalKey();
+ document.querySelectorAll('.ow-tabrow [role="tab"]').forEach(function(tab){var chosen=tab.id==='tab-'+name;tab.setAttribute('aria-selected',String(chosen));tab.tabIndex=chosen?0:-1;if(chosen&&focus)tab.focus();});
+ document.querySelectorAll('.usage-panel').forEach(function(panel){panel.hidden=panel.id!=='panel-'+name;});
+}
+document.querySelectorAll('.ow-tabrow [role="tab"]').forEach(function(tab){tab.addEventListener('keydown',function(event){var names=['web','desktop','local','api'],i=names.indexOf(tab.id.slice(4));if(['ArrowRight','ArrowLeft','Home','End'].indexOf(event.key)<0)return;event.preventDefault();selectUsageTab(names[event.key==='Home'?0:event.key==='End'?names.length-1:(i+(event.key==='ArrowRight'?1:names.length-1))%names.length],true);});});
+if(['#local-guide'].indexOf(location.hash)>=0)selectUsageTab('local');else if(location.hash==='#desktop-guide')selectUsageTab('desktop');else if(location.hash==='#web-guide')selectUsageTab('web');else selectUsageTab({{tojson (cond $.ide "web" (cond $.api_access "api" "local"))}});
+if(typeof window!=='undefined' && ['#step0','#local-guide','#claude-ide-guide','#ide-password','#desktop-guide','#web-guide'].indexOf(location.hash)>=0){window.setTimeout(function(){var target=document.getElementById(location.hash.slice(1));if(target){for(var parent=target.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}target.scrollIntoView({block:'start'});}},0);}
+</script>
+<style>
+.card-blocked{position:relative;opacity:.45;pointer-events:none;filter:grayscale(.4)}
+.card-blocked .blocked-hint{pointer-events:none;position:absolute;top:14px;right:16px;font-size:13px;color:#96650f;font-weight:600;background:#f7ecd2;border:1px solid #d9a83f;border-radius:8px;padding:4px 10px}
+</style>
+<script>
+function copyText(id, btn) {
+  var el = document.getElementById(id);
+  var txt = el.innerText || el.textContent;
+  navigator.clipboard.writeText(txt).then(function() {
+    var old = btn.innerText; btn.innerText = "{{t "已复制"}}";
+    setTimeout(function(){ btn.innerText = old; }, 1500);
+  });
+}
+function toggleTool(id) {
+  document.querySelectorAll('.tool-detail').forEach(function(d) {
+    if (d.id === id) { d.style.display = d.style.display === 'none' ? 'block' : 'none'; }
+    else { d.style.display = 'none'; }
+  });
+}
+// SSH 公钥前端校验（与后端规则对齐）
+function validatePubkey(v){
+  v = (v || '').trim().replace(/\s+/g, ' ');
+  if(!v) return "{{t "请粘贴公钥内容"}}";
+  if(/PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA PRIVATE/.test(v)) return "{{t "这是私钥！绝不能提交私钥，只提交 .pub 公钥文件的内容"}}";
+  var m = v.match(/^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(?:256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)\s+([A-Za-z0-9+/=]+)/);
+  if(!m) return "{{t "公钥格式不正确，应该以 ssh-ed25519 开头，你是不是贴成了私钥？"}}";
+  try { var raw = atob(m[2]); } catch(e){ return "{{t "公钥内容损坏，请重新复制"}}"; }
+  var minLen = {'ssh-ed25519':51,'ssh-rsa':100}[m[1]] || 40;
+  if(m[1].indexOf('sk-') === 0) minLen = 51;
+  if(raw.length < minLen) return "{{t "公钥内容损坏，请重新复制"}}";
+  return "";
+}
+(function(){
+  var form = document.getElementById('pubkey-form');
+  if(form){ form.addEventListener('submit', function(e){
+    var input = document.getElementById('pubkey-input');
+    var errBox = document.getElementById('pubkey-err');
+    var msg = validatePubkey(input.value);
+    if(msg){ e.preventDefault(); errBox.textContent = msg; errBox.style.display = 'block'; input.focus(); }
+    else { errBox.style.display = 'none'; }
+  });}
+})();
+</script>
+
+{{end}}

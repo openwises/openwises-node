@@ -1,0 +1,79 @@
+{{define "title"}}{{t "上游账号认证 - OpenWises"}}{{end}}{{define "page_title"}}{{t "上游账号认证"}}{{end}}{{define "body"}}
+<div class="page-head"><div><h1>{{t "上游账号认证"}}</h1>
+<p class="page-desc">{{t "API Key、网页登录、设备码及插件认证分别保留；授权由网关原生处理。"}}</p></div>
+<a class="btn btn-secondary" href="/admin/upstreams">{{t "返回上游配置"}}</a></div>
+{{if not $.flow}}{{if $.again_method}}<div class="card"><p>{{t "上一个授权链接已过期。"}}</p><form method="post" action="/admin/upstream-auth/begin"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="method" value="{{$.again_method}}"><input type="hidden" name="confirm" value="yes"><button class="btn btn-primary">{{t "重新生成链接"}}</button></form></div>{{end}}
+<div class="card">
+<p>{{t "现有 OAuth 账号无需重新登录。这里用于添加账号，或按厂商流程更新授权。"}}</p>
+<a href="/admin/upstreams" class="btn btn-secondary">{{t "配置 API Key / 导入已有登录"}}</a>
+{{if not $.ready}}
+<p class="muted">{{t "点击后加载当前网关和已安装插件声明的认证方式，不会自动开始账号登录。"}}</p>
+<form method="post" action="/admin/upstream-auth/connect">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<button class="btn btn-primary">{{t "加载认证方式"}}</button>
+</form>
+{{else}}
+<div class="table-wrap"><table class="grid">
+<tr><th>{{t "服务商"}}</th><th>{{t "认证方式"}}</th><th>{{t "操作"}}</th></tr>
+{{range $loop_index, $method := $.methods}}
+<tr><td>{{$method.name}}</td><td>{{t $method.label}} <span class="muted">{{$method.type}}</span></td><td>
+{{if dictget $method "supported" true}}
+<form method="post" action="/admin/upstream-auth/begin">
+<input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="method" value="{{$method.id}}">
+<input type="hidden" name="confirm" value="yes">
+<button class="btn btn-primary btn-sm">{{t "开始认证"}}</button>
+</form>
+{{else}}<span class="muted">{{t "当前适配器不支持此方法，未隐藏厂商声明。"}}</span>{{end}}
+</td></tr>
+{{end}}
+</table></div>
+<p class="muted">{{t "部分方式会按网关原生流程准备或安装所需 CLI；请核对后再开始。现有 OAuth 账号无需重复授权。"}}</p>
+{{end}}
+</div>
+{{else}}
+<div class="card">
+<h2>{{$.flow.name}}</h2>
+<p>{{t "当前状态"}}：{{t $.flow.state_label}}</p>
+{{if $.flow.url}}
+<a class="btn btn-primary" href="{{$.flow.url}}" target="_blank" rel="noopener noreferrer">{{t "打开厂商授权页面"}}</a>
+{{end}}
+{{if $.flow.code}}<p>{{t "设备码"}}：<code>{{$.flow.code}}</code></p>{{end}}
+{{if $.flow.instructions}}<p class="muted">{{$.flow.instructions}}</p>{{end}}
+{{if eq $.flow.state "failed"}}<p class="alert alert-error">{{t "认证失败。请检查厂商页面和网关运行条件，未显示可能包含凭据的原始错误。"}}</p>{{end}}
+{{if eq $.flow.state "done"}}<p class="alert alert-ok">{{t "网关已确认认证完成。请回到上游配置核对账号及额度。"}}</p>{{end}}
+{{if or (dictget $.flow "prompt" nil) (eq $.flow.state "key")}}
+<form method="post" action="/admin/upstream-auth/flow/{{$.flow.id}}" autocomplete="off">
+<input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="action" value="answer">
+{{if dictget $.flow "prompt" nil}}
+<label>{{$.flow.prompt.message}}</label>
+{{if eq $.flow.prompt.type "select"}}
+<select name="answer">{{range $loop_index, $option := or $.flow.prompt.options (list )}}<option value="{{$option.value}}">{{$option.label}}</option>{{end}}</select>
+{{else}}<input name="answer" type="{{cond (eq $.flow.prompt.type "password") "password" "text"}}" placeholder="{{or $.flow.prompt.placeholder ""}}" required autocomplete="off">{{end}}
+{{else}}<label>{{t "API Key"}}</label><input name="api_key" type="password" required autocomplete="off">{{end}}
+<button class="btn btn-primary">{{t "继续"}}</button>
+</form>
+{{end}}
+{{if and $.flow.paste_callback (eq $.flow.state "waiting")}}
+<form method="post" action="/admin/upstream-auth/flow/{{$.flow.id}}" autocomplete="off">
+<input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="action" value="callback">
+<label>{{t "粘贴厂商页面返回的完整地址、授权码或该方式要求的内容"}}</label>
+<input name="callback" type="password" required autocomplete="off">
+<button class="btn btn-primary">{{t "提交授权结果"}}</button>
+</form>
+{{end}}
+<div style="display:flex;gap:8px;margin-top:12px">
+<form method="post" action="/admin/upstream-auth/flow/{{$.flow.id}}" id="auth-poll">
+<input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="action" value="poll">
+<button class="btn btn-secondary">{{t "刷新状态"}}</button>
+</form>
+<form method="post" action="/admin/upstream-auth/flow/{{$.flow.id}}">
+<input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="action" value="cancel">
+<button class="btn btn-secondary">{{t "关闭 / 取消授权"}}</button>
+</form>
+</div>
+{{if in $.flow.state (list "waiting" "installing")}}
+<script>setTimeout(function(){if(!document.querySelector('input[name="callback"]:focus'))document.getElementById('auth-poll').requestSubmit()},4000)</script>
+{{end}}
+</div>
+{{end}}
+{{end}}

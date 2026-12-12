@@ -1,0 +1,20 @@
+# Third-party inputs of the node release bundles: <name> <arch> <sha256>.
+# scripts/build_node_release.py --pins deploy/node/third-party.sha256 refuses
+# a --third-party DIR whose <arch>/<name> does not match.
+# openwises-gateway 2.0.1: OpenWises 网关 v2, our own clean-room program,
+#   OpenWises/openwises-gateway 2af30fc (on 768f9a8: an account lapses only on Claude Code's own
+#   sign-in refusal twice in 30 min; lapsed accounts re-checked automatically; sign-in clears
+#   lapsed/system; system accounts adopted at start; accounts probe),
+#   scripts/build.sh (toolchain go1.26.5, reproducible; no third-party code)
+# cloudflared 2026.10.7: github.com/cloudflare/cloudflared release asset
+#   cloudflared-linux-<arch>; cloudflared.version = 2026.10.7
+# code-server 4.141.0: github.com/coder/code-server release asset
+#   code-server_4.141.0_<arch>.deb; code-server.version = 4.141.0
+openwises-gateway amd64 1194dd84635b46616ef0c7a88be78e28d55ef95a3896fa40a9878b0cce839043
+openwises-gateway arm64 e3a7131034155c81bd90c5916d1e4f4d41a318d97d2f608cf6125b4ecda803c9
+cloudflared amd64 1f99fb518b83dec2ba8d870a7cc991d82a77e6196295a3d2754ba17ab9f91872
+cloudflared arm64 3df43aedc9ff291d1735b5cb576cb97e0b157488796db2e32b28aecabb445775
+code-server.deb amd64 f384beb4f3ba207e0bca27d0dbd36dd825d5aa909d78c6d4baa8703eaf6b77ba
+code-server.deb arm64 0bca33a9b01180ad88f0b8969a8e34ae1c76417df471697e7cd65c20ef5dd60d
+# Claude Code IDE extension 2.1.323 (Open VSX anthropic.claude-code, linux-x64; arm64 installs by id)
+anthropic.claude-code-2.1.323-linux-x64.vsix amd64 35f06a75721a9c19d57aaf7a39bcfd55c34b4aef4abd3825f639b5b62c689e7d

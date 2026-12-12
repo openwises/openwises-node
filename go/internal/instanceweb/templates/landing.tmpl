@@ -1,0 +1,20 @@
+{{define "title"}}{{if $.node_title}}{{$.node_title}}{{else}}{{l8 "Node" "节点"}}{{end}}{{end}}{{define "landing_body"}}
+<section class="ow-node-hero">
+  <div class="ow-node-card" id="node-card">
+    <p class="ow-node-eyebrow">{{l8 "OPENWISES NODE" "OPENWISES 节点"}}</p>
+    <h1 class="ow-node-title">{{if $.node_country}}<span class="ow-node-cc" aria-hidden="true">{{$.node_country}}</span>{{end}}<span>{{if $.node_title}}{{$.node_title}}{{else}}{{l8 "OpenWises node" "OpenWises 节点"}}{{end}}</span></h1>
+    <div class="ow-node-meta">
+      {{if $.node_region}}<span class="ow-node-region">{{$.node_region}}</span>{{end}}
+      {{if $.node_seats}}<span class="ow-node-seats" id="node-seats">{{$.node_seats}}</span>{{end}}
+      <span class="ow-node-state" data-state="{{$.node_status}}"><span class="ow-node-dot" aria-hidden="true"></span>{{if eq $.node_status "online"}}{{l8 "Online" "在线"}}{{else}}{{l8 "Status updating" "状态更新中"}}{{end}}</span>
+    </div>
+    <p class="ow-node-lead">{{l8 "Seats for this node are sold on openwises.com. Buy there, then sign in here with the same account." "本节点的席位在 openwises.com 购买。买好后，用同一个账号在这里登录。"}}</p>
+    <a class="btn btn-primary ow-node-buy" id="node-buy" href="{{$.node_plans_url}}">{{l8 "Buy a seat on openwises.com" "去 openwises.com 购买席位"}}</a>
+  </div>
+  <div class="ow-node-signin" id="node-signin">
+    <h2 class="ow-auth-title">{{l8 "Already bought?" "已经购买？"}}</h2>
+    <p class="ow-auth-sub">{{l8 "Sign in with your openwises.com account." "用 openwises.com 账号登录。"}}</p>
+    {{template "_node_signin" $}}
+  </div>
+</section>
+{{end}}

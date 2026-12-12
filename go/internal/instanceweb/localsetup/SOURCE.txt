@@ -1,0 +1,4 @@
+OpenWises Sync 0.1.0, served at /local-setup/openwises-sync.pkg
+source commit dc958cd tree 9dc94a556605be73b94ed0e1cd319f15a35b6588 (extensions/openwises-sync)
+built by scripts/build_sync_extension_package.sh (git archive, TZ=UTC, clock = commit time, build_vsix.py)
+sha256 9110d632433d8bad04c4bbc05ddd9477ac2424c94ad08eeb41461a39e349992f

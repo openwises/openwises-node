@@ -1,0 +1,30 @@
+{{define "title"}}{{t "审计日志 - OpenWises"}}{{end}}{{define "page_title"}}{{t "审计日志"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{t "审计日志"}}</h1><p class="page-desc">{{t "管理员操作记录，最多显示最近 500 条"}}</p></div>
+</div>
+
+<div class="card">
+  <form method="get" action="/admin/audit" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <div class="field" style="margin:0"><label>{{t "搜索"}}</label><input class="input" type="text" name="q" value="{{$.q}}" placeholder="{{t "操作人 / 动作 / 对象 / 详情"}}" style="min-width:280px"></div>
+  <button class="btn btn-primary btn-sm" type="submit">{{t "搜索"}}</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap"><table class="grid">
+  <tr><th>{{t "时间"}}</th><th>{{t "操作人"}}</th><th>{{t "动作"}}</th><th>{{t "对象"}}</th><th>{{t "详情"}}</th></tr>
+  {{range $loop_index, $r := $.rows}}
+  <tr>
+  <td style="white-space:nowrap">{{ts $r.created_at}}</td>
+  <td>{{$r.actor}}</td>
+  <td><span class="badge badge-teal">{{$r.action}}</span></td>
+  <td>{{or $r.target "—"}}</td>
+  <td>{{or $r.detail "—"}}</td>
+  </tr>
+  {{else}}
+  <tr class="empty"><td colspan="5">{{t "暂无记录"}}</td></tr>
+  {{end}}
+  </table></div>
+</div>
+{{end}}

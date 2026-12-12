@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="{{$ul := or $.ui_lang $.lang}}{{if eq $.lang "en"}}{{if and $ul (ne $ul "zh")}}{{$ul}}{{else}}en{{end}}{{else}}zh-CN{{end}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{{$rendered_page_title := render_block "title"}}{{$_nodepage := or (eq $.path "/") (not (or (and (startswith $.path "/admin") (not (startswith $.path "/admin/login"))) (and (startswith $.path "/portal") (not (or (startswith $.path "/portal/login") (startswith $.path "/portal/register") (startswith $.path "/portal/forgot") (startswith $.path "/portal/recovery/"))))))}}
+<title>{{$rendered_page_title}}{{if not (in (t "OpenWises") $rendered_page_title)}} - {{t "OpenWises"}}{{end}}</title>
+<meta name="application-name" content="{{t "OpenWises"}}">
+<meta property="og:site_name" content="{{t "OpenWises"}}">
+<style>
+/* ============ {{t "设计系统（内联版）"}} ============ */
+:root{
+  --teal-50:#f2f7fe; --teal-100:#e1ecfd; --teal-500:#7aa7ec; --teal-600:#5b8def; --teal-700:#3f74d6;
+  --bg:#f9fafb; --card:#ffffff;
+  --text:#111827; --text-2:#374151; --text-3:#6b7280;
+  --border:#e5e7eb; --border-light:#f3f4f6;
+  --red-500:#ef4444; --red-600:#dc2626; --red-100:#f9e3e0; --red-700:#a83c32;
+  --amber-100:#f7ecd2; --amber-700:#96650f;
+  --emerald-100:#e3f2e8; --emerald-700:#2e7d5f;
+  --blue-100:#e1ecfd; --blue-700:#3f74d6;
+  --radius:12px; --radius-lg:18px;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 32px -8px rgba(16,24,40,.14),0 4px 10px -4px rgba(16,24,40,.06);
+  --shadow-teal:0 8px 20px -6px rgba(198,62,45,.40);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;margin:0;background:#f6f8f9;background-image:radial-gradient(900px 480px at 85% -10%,rgba(122,167,236,.07),transparent 60%),radial-gradient(700px 420px at -10% 0%,rgba(59,130,246,.05),transparent 55%);background-attachment:fixed;color:var(--text);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(122,167,236,.25)}
+a{color:var(--teal-700);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 12px;font-weight:600}
+h3{font-size:14px;margin:16px 0 8px;font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;border-radius:6px;padding:2px 7px;font-size:13px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:var(--radius);padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+.muted{color:var(--text-3);font-size:13px}
+.inline{display:inline}
+
+/* ============ {{t "布局"}} ============ */
+.app{display:flex;min-height:100vh}
+.nav{flex:1;overflow-y:auto;padding:4px 12px 12px}
+.nav-sec{font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;padding:16px 12px 6px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;margin-bottom:2px;transition:all .18s}
+.nav-link:hover{background:#eef3fd;color:var(--text);text-decoration:none;transform:translateX(2px)}
+.nav-link.active{background:linear-gradient(135deg,#7aa7ec 0%,#5b8def 100%);color:#fff;font-weight:600;box-shadow:0 6px 14px -4px rgba(91,141,239,.5)}
+.nav-link.active svg{opacity:1}
+.nav-link svg{width:19px;height:19px;flex-shrink:0;opacity:.85}
+.ow-admin-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid var(--border,#e5e7eb)}.ow-admin-tab{padding:8px 14px;border-bottom:2px solid transparent;color:var(--text-2);font-weight:500;margin-bottom:-1px}.ow-admin-tab:hover{text-decoration:none;color:var(--text)}.ow-admin-tab.active{border-bottom-color:#5b8def;color:var(--text);font-weight:600}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #edf1f3;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30}
+.topbar-title{font-size:17px;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2)}
+.lang-switch{display:flex;align-items:center;gap:6px;font-size:13px}
+.site-language-menu{position:relative;display:inline-flex}
+.site-language-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 8px;border:1px solid #e9dfc0;border-radius:14px;font-size:13px;color:var(--openwises-ink,#17394d);background:#fff}
+.site-language-menu summary::-webkit-details-marker{display:none}
+.site-language-menu summary::after{content:"\25be";font-size:10px;color:var(--openwises-muted,#64748b)}
+.site-language-list{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;min-width:120px;background:#fff;border:1px solid #e9dfc0;border-radius:12px;box-shadow:0 12px 32px #15384a22;padding:6px;z-index:80}
+.site-language-list a{padding:6px 10px;border-radius:8px;font-size:13px;color:var(--openwises-ink,#17394d);text-decoration:none;white-space:nowrap}
+.site-language-list a[aria-current="true"],.site-language-list a[aria-current="page"]{background:#fff3c2;font-weight:650}
+html[data-ow-color-scheme="dark"] .lang-switch .site-language-menu :is(summary,.site-language-list){background:#192b3e;border-color:#40566c;color:#edf4ff}
+html[data-ow-color-scheme="dark"] .lang-switch .site-language-list a{color:#d7e3f0}
+html[data-ow-color-scheme="dark"] .lang-switch .site-language-list a[aria-current="true"]{background:#21364b;color:#a9ddff}
+.content{padding:24px 28px;max-width:1280px;width:100%;margin:0 auto}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-desc{color:var(--text-2);font-size:14px;margin:2px 0 0}
+
+/* ============ {{t "卡片"}} ============ */
+.card{background:var(--card);border:1px solid #edf1f3;border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:22px;margin-bottom:18px;transition:box-shadow .25s,transform .25s}
+.card-hover:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.card-title{font-size:15px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:9px}
+.card-title::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,#a9c7f8,#5b8def);flex-shrink:0}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:stretch;margin-bottom:18px}
+.plan-grid-single{grid-template-columns:1fr;margin-bottom:0}
+.plan-card{background:var(--card);border:1px solid var(--ow-border,#e9dfc0);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .25s,transform .25s}
+.plan-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.plan-card-name{font-size:16px;font-weight:700;color:var(--ow-ink,#12384e)}
+.plan-card-price{font-size:30px;font-weight:800;line-height:1.15;color:var(--ow-ink,#12384e);font-variant-numeric:tabular-nums}
+.plan-card-line{margin:0;color:var(--text-2);font-size:13px}
+.plan-card-cat{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--teal-700)}
+.plan-card-desc{margin:0;color:var(--text-2);font-size:13px}
+.plan-card-feats{margin:2px 0 0;padding-left:18px;color:var(--text-2);font-size:13px;line-height:1.7}
+.plan-card-actions{margin-top:auto;padding-top:10px}
+.plan-card-actions .btn{width:100%}
+.landing-shell{min-height:100vh;display:flex;flex-direction:column}
+.landing-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ow-ink,#12384e);white-space:nowrap}
+.landing-brand:hover{text-decoration:none}
+.landing-logo{width:36px;height:36px;border-radius:10px;background:#c63e2d;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-teal);flex-shrink:0}
+.landing-main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:36px 24px 10px}
+.landing-shell header.topbar{max-width:none;padding-left:max(24px,calc((100% - 1032px)/2));padding-right:max(24px,calc((100% - 1032px)/2))}
+.landing-hero{text-align:center;padding:18px 0 30px}
+.landing-hero h1{font-size:34px;line-height:1.25}
+.landing-hero p{color:var(--text-2);font-size:16px;max-width:940px;margin:10px auto 22px}
+.landing-login-card{max-width:420px;margin:0 auto;text-align:left;background:var(--card);border:1px solid var(--ow-border,#e9dfc0);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:22px 22px 18px}
+.landing-section-title{font-size:20px;font-weight:700;text-align:center;margin:6px 0 18px}
+.landing-login-hint{max-width:560px;margin:0 auto;text-align:center}
+.landing-login-hint .card-title{justify-content:center}
+.landing-login-hint .card-title::before{display:none}
+@media (max-width:640px){.landing-hero h1{font-size:27px}.landing-main{padding:26px 16px 6px}.landing-shell header.topbar{padding-left:16px;padding-right:16px;flex-wrap:wrap;row-gap:6px}.landing-shell .topbar-right{margin-left:auto}}
+
+/* ============ {{t "统计卡片"}} ============ */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid #edf1f3;border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:18px 20px;display:flex;gap:14px;align-items:flex-start;transition:all .25s}
+.stat:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.stat-body{min-width:0}
+.stat-label{font-size:13px;color:var(--text-2);margin-bottom:2px}
+.stat-num{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+
+/* ============ {{t "表格"}} ============ */
+.table-wrap{overflow-x:auto;border:1px solid #e8edef;border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+table.grid{width:100%;border-collapse:collapse;font-size:14px}
+table.grid th{padding:12px 14px;text-align:left;font-weight:600;color:var(--text-2);background:linear-gradient(180deg,#fbfcfc,#f4f7f7);border-bottom:1px solid #e8edef;white-space:nowrap;font-size:13px;letter-spacing:.01em}
+table.grid td{padding:12px 14px;color:var(--text);border-bottom:1px solid #f1f4f5;vertical-align:middle}
+table.grid tr:last-child td{border-bottom:0}
+table.grid tbody tr{transition:background .14s}
+table.grid tbody tr:hover{background:#f4f8fe}
+table.grid tr.empty td{text-align:center;color:var(--text-3);padding:28px}
+/* Tables fit their card: long cell text wraps at word boundaries, only .table-wrap scrolls (#36) */
+.table-wrap{max-width:100%}
+table.grid td{overflow-wrap:break-word}
+table.grid td .btn{white-space:normal;text-align:left}
+table.grid td .btn-sm{white-space:nowrap}
+table.plans-grid th small{display:block;font-weight:400;color:var(--text-3);font-size:11px}
+table.plans-grid{font-size:13px}
+table.plans-grid :is(th,td){padding:10px 8px}
+table.plans-grid th{white-space:normal}
+table.plans-grid .plan-name{min-width:9rem!important;max-width:16rem}
+table.plans-grid .plan-name :is(strong,.muted){overflow-wrap:anywhere}
+table.plans-grid td.plan-limit span{display:block;white-space:nowrap}
+table.plans-grid .plan-models{min-width:8rem;max-width:14rem}
+table.plans-grid .plan-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+table.plans-grid .plan-actions .btn{padding:4px 12px;font-size:12px;min-height:0;line-height:1.5}
+@media (max-width:640px){
+  table.plans-grid,table.plans-grid tbody{display:block;width:100%}
+  table.plans-grid tr:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  table.plans-grid tr:not(:first-child){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:14px;border-bottom:1px solid #f1f4f5}
+  table.plans-grid tr:not(:first-child)>td{display:block;min-width:0!important;max-width:none;padding:0;border:0;overflow-wrap:anywhere}
+  table.plans-grid tr:not(:first-child)>:is(td.plan-name,td.plan-models),table.plans-grid tr.empty>td{grid-column:1/-1}
+  table.plans-grid td[data-label]::before{content:attr(data-label);display:block;font-size:12px;line-height:1.4;color:var(--text-3)}
+  table.plans-grid td.plan-limit span{display:inline;margin-right:6px}
+  .content table:not(.grid){display:block;max-width:100%;overflow-x:auto}
+  .content .btn:not(table .btn){white-space:normal;max-width:100%;text-align:center}
+  .content .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content .stat{min-width:0}
+  .topbar{gap:8px}
+  .topbar>div:first-child{min-width:0}
+  .topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:420px){.content .stats{grid-template-columns:minmax(0,1fr)}}
+
+/* ============ {{t "按钮"}} ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:var(--radius);padding:9px 18px;font-size:14px;font-weight:500;border:1px solid transparent;cursor:pointer;transition:all .18s;text-decoration:none;white-space:nowrap}
+.btn:hover{text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(135deg,#a9c7f8 0%,#7aa7ec 45%,#5b8def 100%);color:#fff;box-shadow:0 6px 16px -4px rgba(91,141,239,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-primary:hover{box-shadow:0 10px 22px -6px rgba(91,141,239,.55),inset 0 1px 0 rgba(255,255,255,.25);filter:brightness(1.04);transform:translateY(-1px)}
+.btn-danger{background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);color:#fff;box-shadow:0 4px 12px rgba(239,68,68,.25)}
+.btn-danger:hover{box-shadow:0 6px 18px rgba(239,68,68,.35);filter:brightness(1.05)}
+.btn-secondary{background:#fff;color:var(--text);border-color:var(--border);box-shadow:var(--shadow)}
+.btn-secondary:hover{background:#f9fafb;border-color:#d1d5db}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.btn-ghost:hover{background:#f3f4f6;color:var(--text)}
+.btn-sm{padding:6px 13px;font-size:13px;border-radius:9px}
+
+/* ============ {{t "表单"}} ============ */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.input,select.input,textarea.input{width:100%;border-radius:11px;padding:10px 14px;font-size:14px;border:1px solid #dde4e7;background:#fcfdfe;color:var(--text);transition:all .18s;font-family:inherit}
+.input:hover{border-color:#c8d2d6}
+.input:focus{outline:none;border-color:var(--teal-500);background:#fff;box-shadow:0 0 0 4px rgba(122,167,236,.14)}
+.input::placeholder{color:var(--text-3)}
+textarea.input{font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:vertical}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--teal-600)}
+
+/* ============ {{t "徽章"}} ============ */
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:500;white-space:nowrap;border:1px solid rgba(16,24,40,.05)}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge-teal{background:var(--teal-100);color:var(--teal-700)}
+.badge-green{background:var(--emerald-100);color:var(--emerald-700)}
+.badge-amber{background:var(--amber-100);color:var(--amber-700)}
+.badge-red{background:var(--red-100);color:var(--red-700)}
+.badge-blue{background:var(--blue-100);color:var(--blue-700)}
+.badge-gray{background:#f3f4f6;color:var(--text-2)}
+
+/* ============ {{t "提示条"}} ============ */
+.alert{border-radius:var(--radius);padding:13px 16px;margin-bottom:16px;font-size:14px;display:block}
+.alert-error{background:#fbf1f0;border:1px solid #f2cfc9;color:#96423a}
+.alert-ok{background:#eef6f1;border:1px solid #c8e2d2;color:#2e7d5f}
+.alert-warn{background:#fbf7ea;border:1px solid #f3e3bb;color:#8a6414}
+.alert-info{background:#f0f5fe;border:1px solid #d7e5fc;color:#3f74d6}
+
+/* ============ {{t "空状态"}} ============ */
+.empty{text-align:center;padding:52px 20px;color:var(--text-3)}
+.empty-icon{font-size:44px;margin-bottom:10px;opacity:.7}
+.empty h2{font-size:16px;color:var(--text-2);margin-bottom:6px}
+
+/* ============ {{t "条形图"}} ============ */
+.bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bar-day{width:52px;color:var(--text-2);flex-shrink:0;font-variant-numeric:tabular-nums}
+.bar-track{flex:1;background:#f3f4f6;border-radius:6px;height:20px;overflow:hidden}
+.bar-fill{background:linear-gradient(90deg,#7aa7ec,#5b8def);border-radius:6px;height:100%;min-width:3px;transition:width .5s}
+.bar-val{width:130px;text-align:right;color:var(--text-2);flex-shrink:0;font-variant-numeric:tabular-nums}
+
+/* ============ key {{t "展示"}} ============ */
+.keybox{font-family:ui-monospace,Menlo,monospace;font-size:15px;background:#fbf7ea;border:2px dashed #c3a35f;padding:16px;border-radius:var(--radius);word-break:break-all;margin:12px 0;color:#8a6414}
+
+/* ============ {{t "认证页"}} ============ */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f0f5fe;background-image:radial-gradient(720px 480px at 15% 8%,rgba(169,199,248,.28),transparent 60%),radial-gradient(760px 520px at 88% 18%,rgba(96,165,250,.22),transparent 60%),radial-gradient(640px 640px at 55% 105%,rgba(122,167,236,.16),transparent 60%)}
+.auth-card{background:#fff;border-radius:22px;box-shadow:0 24px 48px -16px rgba(63,116,214,.22),0 4px 12px rgba(16,24,40,.06);padding:40px 38px 34px;width:100%;max-width:430px;border:1px solid rgba(255,255,255,.7);animation:authIn .45s ease both}
+@keyframes authIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.auth-logo{width:112px;height:112px;border-radius:22%;background:#c63e2d;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:26px;margin:0 auto 16px;box-shadow:var(--shadow-teal),inset 0 1px 0 rgba(255,255,255,.35)}
+.auth-title{text-align:center;font-size:22px;font-weight:700;margin-bottom:4px;letter-spacing:-.01em}
+.auth-sub{text-align:center;color:var(--text-2);font-size:14px;margin-bottom:22px}
+
+/* ============ {{t "时间线"}} ============ */
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.tl-item{position:relative;padding:0 0 16px}
+.tl-item::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--teal-500);border:2px solid #fff;box-shadow:0 0 0 2px var(--teal-100)}
+.tl-time{font-size:12px;color:var(--text-3)}
+.tl-action{font-weight:600;font-size:14px}
+
+/* ============ {{t "渠道卡片"}} ============ */
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ch-card{background:#fff;border:1px solid var(--border-light);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:18px;transition:all .2s}
+.ch-card:hover{box-shadow:var(--shadow-lg)}
+.ch-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.ch-name{font-size:15px;font-weight:600}
+.ch-meta{font-size:13px;color:var(--text-2);margin-bottom:10px}
+.ch-kv{display:flex;font-size:13px;padding:5px 0;border-top:1px solid var(--border-light)}
+.ch-kv .k{width:78px;color:var(--text-3);flex-shrink:0}
+details.ch-detail{margin:8px 0;font-size:13px}
+details.ch-detail summary{cursor:pointer;color:var(--text-2)}
+
+/* ============ {{t "响应式"}} ============ */
+@media (max-width:900px){
+  .content{padding:18px 16px}
+  .topbar{padding:12px 16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:14px}
+  .stat-num{font-size:22px}
+  .page-head{flex-direction:column;align-items:stretch}
+}
+
+.notice-danger,.alert-warn,.alert-error,.alert-warn .muted,.alert-error .muted{color:#b91c1c;font-size:14px;font-weight:500;line-height:1.7}
+.profile-dropdown{position:relative}.profile-dropdown>summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;max-width:180px}.profile-dropdown>summary>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-dropdown img,.profile-avatar-placeholder{border-radius:50%;object-fit:cover}.profile-avatar-placeholder{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#e2e8f0;font-weight:700}.profile-dropdown-menu{position:absolute;right:0;top:40px;width:190px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 8px 24px #0f172a18;padding:8px;z-index:60}.profile-dropdown-menu>a{display:block;padding:9px 10px;border-radius:6px}.profile-dropdown-menu>a:hover{background:#f1f5f9}.profile-dropdown-menu form{margin:0}
+.ow-page-head{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.ow-page-title{font-size:20px;font-weight:700;margin:0;min-width:0;overflow-wrap:anywhere}
+.ow-customer-admin .ow-page-title{display:none}
+.owc-user>summary{cursor:pointer;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<link rel="stylesheet" href="/static/ui/openwises-ui.css?v={{$.ui_version}}-ow">
+<link rel="stylesheet" href="/static/shared-auth.css?v={{$.ui_version}}-ow">
+{{if in $.path (list "/admin/settings/login" "/admin/settings/smtp")}}<link rel="stylesheet" href="/static/settings-help.css?v={{$.ui_version}}-ow"><script src="/static/settings-help.js?v={{$.ui_version}}-ow" defer></script>{{end}}
+<script type="module" src="/static/ui/openwises-ui.js?v={{$.ui_version}}-ow"></script>
+<link rel="stylesheet" href="/static/site-tokens.css?v={{$.ui_version}}-ow-typography-1">
+<link rel="stylesheet" href="/static/site-components.css?v={{$.ui_version}}-ow">
+<link rel="stylesheet" href="/static/customer-theme.css?v={{$.ui_version}}-ow-typography-1">
+<link rel="stylesheet" href="/static/color-mode.css?v=3">
+<script src="/static/color-mode.js?v=2"></script>
+{{if $_nodepage}}
+<style>
+/* Node public pages (/, sign-in). Header and footer: sitekit chrome only (site_chrome.go). */
+body.ow-node-page{background:var(--ow-bg,#fffdf4);background-image:none;color:var(--ow-ink-strong,#172143);display:flex;flex-direction:column;min-height:100vh}
+.ow-node-main{flex:1 0 auto;width:calc(100% - 48px);max-width:1160px;margin:0 auto;padding:40px 0 56px}
+.ow-node-main.ow-node-auth{max-width:520px}
+.ow-node-main>.alert{max-width:960px;margin:0 auto 18px}
+.ow-node-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:stretch;max-width:960px;margin:0 auto}
+.ow-node-card,.ow-node-signin,.ow-auth-card{background:var(--ow-surface,#fff);border:1px solid var(--ow-border,#e9dfc0);border-radius:16px;padding:32px;box-shadow:0 12px 45px rgba(23,33,67,.04);min-width:0}
+.ow-auth-card{max-width:none;width:100%;animation:none}
+.ow-node-eyebrow{margin:0 0 8px;font-size:11px;font-weight:750;letter-spacing:2px;color:#a97b00}
+.ow-node-title{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:34px;line-height:1.2;letter-spacing:-.5px;color:var(--ow-ink-strong,#172143);overflow-wrap:anywhere}
+.ow-node-cc{display:inline-block;padding:0 8px;border:1px solid var(--border);border-radius:6px;font-size:14px;line-height:1.6;font-weight:600;color:var(--text-3);vertical-align:middle;letter-spacing:.04em}
+.ow-node-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:15px;color:var(--ow-muted,#355970)}
+.ow-node-state{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:999px;background:#edf4ec;color:#2e6444;font-size:13px;font-weight:600}
+.ow-node-state[data-state="pending"]{background:#fdeeda;color:#9a4a06}
+.ow-node-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.ow-node-seats{font-weight:650;color:var(--ow-ink,#12384e)}
+html[data-ow-color-scheme="dark"] .ow-node-seats{color:#e8f0f8}
+.ow-node-lead{margin:22px 0;font-size:15px;line-height:1.7;color:var(--ow-muted,#355970)}
+.ow-node-buy,.ow-sso-btn{width:100%;min-height:46px;font-size:15px;font-weight:650}
+.btn.ow-node-buy,.btn.ow-sso-btn{display:flex;box-sizing:border-box;text-align:center;white-space:normal}
+.ow-node-page .btn-primary{background:var(--ow-primary,#ffdf3c);color:var(--ow-primary-text,#15384a);border:0;box-shadow:none;border-radius:8px;filter:none}
+.ow-node-page .btn-primary:hover{background:var(--ow-primary-hover,#f5d224);transform:none;box-shadow:none}
+.ow-node-page .btn-secondary{border-radius:8px}
+.ow-auth-title{margin:0 0 6px;font-size:24px;line-height:1.3;font-weight:750;color:var(--ow-ink-strong,#172143);text-align:left}
+.ow-node-signin .ow-auth-title{font-size:20px}
+.ow-auth-sub{margin:0 0 20px;font-size:15px;color:var(--ow-muted,#355970)}
+.ow-sso-form{margin:0}
+.ow-remember{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:14px;color:var(--ow-muted,#355970);cursor:pointer}
+.ow-remember input{width:16px;height:16px;margin:0}
+.ow-auth-foot{margin:18px 0 0;font-size:14px;color:var(--ow-muted-soft,#667087)}
+.ow-auth-foot a,.ow-node-page main a:not(.btn){color:var(--ow-link,#0871b2)}
+@media(max-width:820px){.ow-node-hero{grid-template-columns:1fr}}
+@media(max-width:680px){.ow-node-main{width:calc(100% - 32px);padding:22px 0 40px}.ow-node-card,.ow-node-signin,.ow-auth-card{padding:22px 20px}.ow-node-title{font-size:28px}}
+html[data-ow-color-scheme="dark"] body.ow-node-page{background:#101c2a;color:#edf4ff}
+html[data-ow-color-scheme="dark"] :is(.ow-node-card,.ow-node-signin,.ow-auth-card){background:#192b3e;border-color:#40566c;box-shadow:none}
+html[data-ow-color-scheme="dark"] :is(.ow-node-title,.ow-auth-title){color:#edf4ff}
+html[data-ow-color-scheme="dark"] :is(.ow-node-meta,.ow-node-lead,.ow-auth-sub,.ow-remember,.ow-auth-foot){color:#b4c5d8}
+html[data-ow-color-scheme="dark"] .ow-node-eyebrow{color:#f5d224}
+html[data-ow-color-scheme="dark"] .ow-node-state{background:#1f3b2c;color:#9fdcb4}
+html[data-ow-color-scheme="dark"] .ow-node-state[data-state="pending"]{background:#3b2a12;color:#f3c58a}
+html[data-ow-color-scheme="dark"] :is(.ow-auth-foot a,.ow-node-page main a:not(.btn)){color:#8cc8ff}
+</style>{{end}}
+{{chrome_head}}
+</head>
+<body data-ow-theme="syntetica" class="{{if startswith $.path "/portal"}}ow-customer-portal{{else}}ow-customer-admin{{end}}{{if $_nodepage}} ow-node-page{{end}}">
+{{$_path := $.path}}
+{{if and (and (startswith $_path "/admin") (not (startswith $_path "/admin/login"))) (ne $_path "/admin/init-password")}}
+{{template "_node_header" $}}
+<div class="app ow-node-app">
+  <div class="ow-node-tabs">
+    <nav class="nav">
+      {{/* Node admin, simple (owner rule 节点管理侧越简洁越好): six places; the rest is under 设置 */}}
+      <a class="nav-link {{if startswith $_path "/admin/status"}}active{{end}}" href="/admin/status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>{{l8 "Overview" "概览"}}</a>
+      <a class="nav-link {{if or (eq $_path "/admin") (startswith $_path "/admin/users")}}active{{end}}" href="/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>{{l8 "Users" "用户"}}</a>
+      <a class="nav-link {{if startswith $_path "/admin/upstreams"}}active{{end}}" href="/admin/upstreams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>{{l8 "Upstream accounts" "上游账号"}}</a>
+      <a class="nav-link {{if or (startswith $_path "/admin/usage") (or (startswith $_path "/admin/requests") (startswith $_path "/admin/api-access"))}}active{{end}}" href="/admin/usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>{{l8 "Usage" "用量"}}</a>
+      <a class="nav-link {{if startswith $_path "/admin/review"}}active{{end}}" href="/admin/review/content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46"/></svg>{{l8 "Review" "审核"}}</a>
+      <a class="nav-link {{if or (startswith $_path "/admin/settings") (or (startswith $_path "/admin/plans") (or (startswith $_path "/admin/audit") (or (startswith $_path "/admin/channels") (or (startswith $_path "/admin/software") (or (startswith $_path "/admin/feedback") (or (startswith $_path "/admin/messages") (startswith $_path "/admin/dist")))))))}}active{{end}}" href="/admin/settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>{{l8 "Settings" "设置"}}</a>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="content">
+      <div class="ow-page-head"><h1 class="ow-page-title">{{block "page_title" $}}{{t "管理后台"}}{{end}}</h1></div>
+      {{if $.update_rel}}<div class="alert alert-warn">{{t "平台有新版本"}} <strong>{{$.update_rel.version}}</strong> {{t "可更新，请到官方更新页面查看。"}} <a href="/admin/software">{{t "去查看"}}</a></div>{{end}}
+      {{if $.update_pending}}<div class="alert alert-warn">{{t "新代码已更新到"}} <strong>{{$.update_pending}}</strong>{{t "，重启平台服务后生效。"}}</div>{{end}}
+      {{if $.error}}<div class="alert alert-error">{{$.error}}</div>{{end}}
+      {{if $.flash}}<div class="alert alert-ok">{{$.flash}}</div>{{end}}
+      {{if or (startswith $_path "/admin/usage") (or (startswith $_path "/admin/requests") (startswith $_path "/admin/api-access"))}}<div class="ow-admin-tabs" role="tablist"><a class="ow-admin-tab {{if startswith $_path "/admin/usage"}}active{{end}}" href="/admin/usage">{{l8 "Usage" "用量统计"}}</a><a class="ow-admin-tab {{if startswith $_path "/admin/requests"}}active{{end}}" href="/admin/requests">{{l8 "Request log" "请求日志"}}</a><a class="ow-admin-tab {{if startswith $_path "/admin/api-access"}}active{{end}}" href="/admin/api-access">{{l8 "API access" "API 调用来源"}}</a></div>{{end}}{{if startswith $_path "/admin/review/"}}<div class="ow-admin-tabs" role="tablist"><a class="ow-admin-tab {{if eq $_path "/admin/review/content"}}active{{end}}" href="/admin/review/content">{{l8 "Content" "内容审核"}}</a><a class="ow-admin-tab {{if eq $_path "/admin/review/prompt"}}active{{end}}" href="/admin/review/prompt">{{l8 "Prompts" "提示词审核"}}</a></div>{{end}}{{block "body" $}}{{end}}
+      {{template "_site_footer" (scope $ "_path" $_path "rendered_page_title" $rendered_page_title)}}
+    </div>
+  </div>
+</div>
+{{else if and (and (and (and (startswith $_path "/portal") (not (startswith $_path "/portal/login"))) (not (startswith $_path "/portal/register"))) (not (startswith $_path "/portal/forgot"))) (not (startswith $_path "/portal/recovery/"))}}
+{{template "_node_header" $}}
+<div class="app ow-node-app">
+  <div class="ow-node-tabs">
+    <nav class="nav">
+      <a class="nav-link active" href="/portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>{{t "我的面板"}}</a>
+      <a class="nav-link {{if startswith $_path "/portal/messages"}}active{{end}}" href="/portal/messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>{{l8 "Contact support" "联系客服"}}</a>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="content">
+      <div class="ow-page-head"><h1 class="ow-page-title">{{block "portal_title" $}}{{t "我的面板"}}{{end}}</h1></div>
+      {{if $.error}}<div class="alert alert-error">{{$.error}}</div>{{end}}
+      {{if $.flash}}<div class="alert alert-ok">{{$.flash}}</div>{{end}}
+      {{block "portal_body" $}}{{end}}
+      {{template "_site_footer" (scope $ "_path" $_path "rendered_page_title" $rendered_page_title)}}
+    </div>
+  </div>
+</div>
+{{else}}
+{{template "_node_header" $}}
+<main class="ow-node-main{{if ne $_path "/"}} ow-node-auth{{end}}">
+  {{if $.error}}<div class="alert alert-error">{{$.error}}</div>{{end}}
+  {{if $.flash}}<div class="alert alert-ok">{{$.flash}}</div>{{end}}
+  {{if eq $_path "/"}}{{block "landing_body" $}}{{end}}{{else}}<div class="auth-card ow-auth-card">
+    {{block "auth_body" $}}{{end}}
+    {{if and (and (defined $.login_security) $.login_security.enabled) (eq $.path "/portal/recovery/verify")}}{{template "_turnstile" (scope $ "_path" $_path "rendered_page_title" $rendered_page_title)}}{{end}}
+  </div>{{end}}
+</main>
+{{template "_site_footer" (scope $ "_path" $_path "rendered_page_title" $rendered_page_title)}}
+{{end}}
+</body>
+</html>{{define "title"}}{{t "OpenWises"}}{{end}}

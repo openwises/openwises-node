@@ -1,0 +1,42 @@
+
+<div class="card" style="margin-top:16px">
+  <div class="card-title">{{t "分享"}}{{if $.share_title}} — {{$.share_title}}{{end}}</div>
+  <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px">
+      <div class="field">
+        <label>{{t "链接"}}</label>
+        <div style="display:flex;gap:8px">
+          <input class="input" type="text" id="share-url-{{$.share_id}}" value="{{$.share_url}}" readonly onclick="this.select()" style="flex:1">
+          <button class="btn btn-primary btn-sm" type="button" onclick="copyShareUrl('{{$.share_id}}')">{{t "复制链接"}}</button>
+        </div>
+      </div>
+      {{if eq $.share_id "invite"}}
+      <textarea class="input" id="share-message-{{$.share_id}}" readonly rows="3">{{l8 "Your account invitation: open the link below and set your own password. This link is private and can be used once. Contact the administrator if it expires." "这是你的账号邀请：打开下方链接并自行设置密码。链接仅供本人使用，只能使用一次；若过期请联系管理员重新生成。"}}
+{{$.share_url}}</textarea>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-message-{{$.share_id}}').value)">{{l8 "Copy invitation message" "复制邀请话术"}}</button>
+      {{end}}
+      <p class="muted" style="margin-top:8px">{{t "点「复制链接」，粘贴到微信发给对方；或让对方用微信扫右侧二维码。"}}</p>
+    </div>
+    <div style="text-align:center">
+      <img src="/qr?text={{urlencode $.share_url}}" alt="{{t "二维码"}}" style="width:140px;height:140px;border:1px solid var(--border);border-radius:8px">
+      <div class="muted" style="font-size:12px;margin-top:4px">{{t "微信扫码打开"}}</div>
+    </div>
+  </div>
+</div>
+<script>
+function copyShareUrl(id) {
+  var el = document.getElementById('share-url-' + id);
+  el.select();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(el.value).then(function() {
+      alert('{{t "已复制，到微信粘贴发送"}}');
+    }, function() {
+      document.execCommand('copy');
+      alert('{{t "已复制，到微信粘贴发送"}}');
+    });
+  } else {
+    document.execCommand('copy');
+    alert('{{t "已复制，到微信粘贴发送"}}');
+  }
+}
+</script>

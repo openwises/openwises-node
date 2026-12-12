@@ -1,0 +1,36 @@
+# OpenWises node: instance web (Go). The tunnel origin is 127.0.0.1:8765.
+# PLATFORM_BASE_URL starts as a placeholder; the agent writes the
+# 91-openwises-public-origin.conf drop-in with https://<node-hostname>
+# once the owner confirmed and the hostname is allocated. The agent
+# config pins this file's sha256 (web_origin.unit_sha256): change it
+# only through a new release + installer run.
+# -instance-proof-agent-dir: serve the node reachability proof and visitor
+# health (/.well-known/...) the centre checks before publishing the node;
+# $OW_IDE_FLAGS (jobs.env, written by the installer once the node has its
+# hostname) wires the IDE service, provision and extensions jobs; empty
+# before that.
+# the installer writes agent/config.json before this unit first starts.
+[Unit]
+Description=OpenWises instance web
+After=network-online.target openwises-modproxy.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/openwises/current/platform
+EnvironmentFile=%h/.config/openwises/instance-web.env
+EnvironmentFile=%h/.config/openwises/jobs.env
+Environment="PLATFORM_BASE_URL=https://localhost"
+# Fresh node: core tables come from the installer (share/platform-schema.sql);
+# feature tables are created on first use (lazy), as on a Python install.
+Environment=OPENWISES_WEB_SCHEMA=lazy
+ExecStartPre=/opt/openwises/current/bin/openwises-instance-web -preflight -platform-dir /opt/openwises/current/platform
+ExecStart=/opt/openwises/current/bin/openwises-instance-web -host 127.0.0.1 -port 8765 -platform-dir /opt/openwises/current/platform -instance-proof-agent-dir %h/agent -enforce-cutoff -expiring-notices -ops-worker ${OW_JOBS}/openwises-ops-account-worker-${OW_OPS_SHA} -ops-worker-sha256 ${OW_OPS_SHA} -ide-own-password-job ${OW_JOBS}/openwises-ide-own-password-job-${OW_OWNPW_SHA} -ide-own-password-job-sha256 ${OW_OWNPW_SHA} -ide-own-password-config ${OW_OWNPW_CFG} -ide-reset-job ${OW_JOBS}/openwises-ide-password-reset-job-${OW_RESET_SHA} -ide-reset-job-sha256 ${OW_RESET_SHA} -ide-reset-config ${OW_RESET_CFG} $OW_IDE_FLAGS
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15s
+UMask=0077
+
+[Install]
+WantedBy=default.target

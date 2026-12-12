@@ -1,0 +1,66 @@
+{{define "title"}}{{l8 "Settings - OpenWises" "设置 - OpenWises"}}{{end}}{{define "page_title"}}{{l8 "Settings" "设置"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{l8 "Settings" "设置"}}</h1><p class="page-desc">{{l8 "Most things work with the defaults. Change only what you need." "大多数情况用默认设置即可，需要时再改。"}}</p></div>
+</div>
+<div class="card" id="settings-workspace">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><strong>{{l8 "Cloud workspaces" "云端工作区"}}</strong> {{if $.ws_on}}<span class="badge badge-green"><span class="dot"></span>{{l8 "On" "已开启"}}</span>{{else}}<span class="badge badge-gray">{{l8 "Off" "未开启"}}</span>{{end}}
+      <div class="muted" style="font-size:13px">{{l8 "Users' web IDE and server files. Needed to sell seats on openwises.com." "用户的网页 IDE 和服务器文件。在主站出售席位需要开启。"}}</div></div>
+    {{if not $.ws_missing}}<form method="post" action="/admin/settings/workspace" style="margin:0"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="on" value="{{if $.ws_on}}0{{else}}1{{end}}"><button class="btn {{if $.ws_on}}btn-secondary{{else}}btn-primary{{end}}" type="submit" id="workspace-switch">{{if $.ws_on}}{{l8 "Turn off" "关闭"}}{{else}}{{l8 "Turn on" "开启"}}{{end}}</button></form>{{end}}
+  </div>
+  {{if $.ws_missing}}<div style="margin-top:12px" id="workspace-repair"><p style="margin:0 0 8px">{{l8 "This server is missing: " "这台服务器还缺少："}}{{range $i, $m := $.ws_missing}}{{if $i}}、{{end}}{{$m}}{{end}}。{{l8 "Run this one command on the server as root; workspaces turn on when it finishes:" "用 root 在服务器上运行这一条命令，完成后会自动开启："}}</p>
+  <pre style="white-space:pre-wrap;word-break:break-all;margin:0"><code id="workspace-repair-cmd">{{$.ws_repair}}</code></pre></div>{{end}}
+</div>
+<div class="card" id="settings-auto-update">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><strong>{{l8 "Automatic updates" "自动更新"}}</strong> {{if eq $.au_state "ready"}}{{if $.au_on}}<span class="badge badge-green"><span class="dot"></span>{{l8 "On" "已开启"}}</span>{{else}}<span class="badge badge-gray">{{l8 "Off" "已关闭"}}</span>{{end}}{{end}}
+      <div class="muted" style="font-size:13px">{{if eq $.au_state "ready"}}{{l8 "Once a day in the window below, the node installs a newer version, checks itself and goes back to the old one if anything fails." "每天在下面的时间段内检查一次；有新版本就安装，装完自检，有问题自动退回原版本。"}}{{else if eq $.au_state "container"}}{{l8 "Container edition: update by pulling the new image and recreating the container." "容器版：拉取新镜像并重建容器即可更新。"}}{{else}}{{l8 "Not available on this node. It is set up when the node runs the installer of version 1.0.5 or later." "这台节点暂不支持。运行 1.0.5 或更新版本的安装命令后即可使用。"}}{{end}}</div></div>
+    {{if eq $.au_state "ready"}}<form method="post" action="/admin/settings/auto-update" style="margin:0"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="on" value="{{if $.au_on}}0{{else}}1{{end}}"><button class="btn {{if $.au_on}}btn-secondary{{else}}btn-primary{{end}}" type="submit" id="auto-update-switch">{{if $.au_on}}{{l8 "Turn off" "关闭"}}{{else}}{{l8 "Turn on" "开启"}}{{end}}</button></form>{{end}}
+  </div>
+  {{if $.au_current}}<dl class="ow-au" style="margin:12px 0 0">
+    <dt>{{l8 "Version" "版本"}}</dt><dd id="auto-update-version">{{$.au_current}}</dd>
+    {{if $.au_check}}<dt>{{l8 "Last check" "上次检查"}}</dt><dd id="auto-update-check">{{$.au_check}}</dd>{{end}}
+    {{if $.au_last}}<dt>{{l8 "Last update" "上次更新"}}</dt><dd id="auto-update-last"{{if $.au_last_bad}} class="warn"{{end}}>{{$.au_last}}</dd>{{end}}
+  </dl>{{end}}
+  {{if eq $.au_state "ready"}}<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+    <form method="post" action="/admin/settings/auto-update" style="margin:0;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><input type="hidden" name="csrf" value="{{$.csrf}}">
+      <label style="font-size:13px">{{l8 "Window from" "时间段 从"}}<br><input type="time" name="window_start" value="{{$.au_start}}" required></label>
+      <label style="font-size:13px">{{l8 "to" "到"}}<br><input type="time" name="window_end" value="{{$.au_end}}" required></label>
+      <button class="btn btn-secondary" type="submit" id="auto-update-window">{{l8 "Save" "保存"}}</button></form>
+    <form method="post" action="/admin/settings/auto-update/check" style="margin:0"><input type="hidden" name="csrf" value="{{$.csrf}}"><button class="btn btn-secondary" type="submit" id="auto-update-check-now"{{if $.au_running}} disabled{{end}}>{{if $.au_running}}{{l8 "Checking…" "正在检查…"}}{{else}}{{l8 "Check now" "立即检查"}}{{end}}</button></form>
+  </div>
+  <div class="muted" style="font-size:12px;margin-top:6px">{{l8 "Times are this server's local time." "时间为这台服务器的本地时间。"}}</div>{{end}}
+</div>
+<style>.ow-au{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:14px}.ow-au dt{color:var(--text-2)}.ow-au dd{margin:0}.ow-au dd.warn{color:#b45309}</style>
+{{if $.reserve}}<div class="card" id="settings-reserve">
+  <strong>{{l8 "Owner use limit" "自用额度上限"}}</strong>
+  <div class="muted" style="font-size:13px;margin:4px 0 10px">{{l8 "Your own keys stop at this share of the shared Claude subscription (5-hour and weekly windows), so buyers keep the rest. Buyers are not limited by this." "你自己的 Key 用到共享 Claude 订阅（5 小时和每周额度）的这个比例就停，剩下的留给使用者。使用者不受此限制。"}}</div>
+  <form method="post" action="/admin/settings/reserve" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <input class="input" type="number" name="percent" min="1" max="100" step="1" value="{{$.reserve.percent}}" style="max-width:90px" aria-label="{{l8 "Percent" "百分比"}}"> %
+    <button class="btn btn-primary" type="submit">{{if $.reserve.off}}{{l8 "Turn on" "开启"}}{{else}}{{l8 "Save" "保存"}}{{end}}</button>
+    {{if not $.reserve.off}}<button class="btn btn-secondary" type="submit" name="off" value="1">{{l8 "Turn off" "关闭"}}</button>{{else}}<span class="badge badge-gray">{{l8 "Off" "已关闭"}}</span>{{end}}
+  </form>
+</div>
+{{end}}<div class="card" id="settings-main">
+  <div class="ow-settings-list">
+    <a class="ow-settings-item" href="/admin/plans"><strong>{{l8 "Plans" "套餐"}}</strong><span>{{l8 "Names, prices and seats are set on openwises.com." "名称、价格和席位在 openwises.com 设置。"}}</span></a>
+    <a class="ow-settings-item" href="/admin/settings/smtp"><strong>{{l8 "Email" "邮件"}}</strong><span>{{l8 "How this node sends email." "本节点怎样发邮件。"}}</span></a>
+    <a class="ow-settings-item" href="/admin/settings/desktop"><strong>{{l8 "Desktop connections" "桌面连接"}}</strong><span>{{l8 "Whether OpenWises Desktop can connect." "是否允许 OpenWises Desktop 连接。"}}</span></a>
+    <a class="ow-settings-item" href="/admin/settings/payments"><strong>{{l8 "Payments · advanced" "支付 · 高级"}}</strong><span>{{l8 "Only for selling on this node directly." "只在本节点直接收款时需要。"}}</span></a>
+  </div>
+</div>
+<details class="card" id="settings-more">
+  <summary><strong>{{l8 "More" "更多"}}</strong></summary>
+  <div class="ow-settings-list" style="margin-top:12px">
+    <a class="ow-settings-item" href="/admin/audit"><strong>{{l8 "Audit log" "审计日志"}}</strong><span>{{l8 "What admins changed." "管理员做过的操作。"}}</span></a>
+    <a class="ow-settings-item" href="/admin/channels"><strong>{{l8 "Channel monitor" "渠道监控"}}</strong><span>{{l8 "Health of each upstream channel." "各上游渠道是否正常。"}}</span></a>
+    <a class="ow-settings-item" href="/admin/software"><strong>{{cond $.settings.enable_distribute (l8 "Software list" "软件清单") (l8 "Official updates" "官方更新")}}</strong><span>{{l8 "Updates for this node." "本节点的更新。"}}</span></a>
+    <a class="ow-settings-item" href="/admin/feedback"><strong>{{l8 "Feedback" "问题反馈"}}</strong><span>{{l8 "Problems users reported." "用户报告的问题。"}}</span></a>
+    <a class="ow-settings-item" href="/admin/messages"><strong>{{l8 "Support messages" "客服消息"}}</strong><span>{{l8 "Messages from users." "用户发来的消息。"}}</span></a>
+    {{if $.settings.enable_distribute}}<a class="ow-settings-item" href="/admin/dist"><strong>{{l8 "Code distribution" "代码分发"}}</strong><span>{{l8 "Platform side only." "仅平台方使用。"}}</span></a>{{end}}
+    <a class="ow-settings-item" href="{{$.ow_center}}/help?role=sharer&amp;lang={{$.lang}}" target="_blank" rel="noopener"><strong>{{l8 "Help" "帮助"}} ↗</strong><span>{{l8 "Help centre for node owners" "分享者帮助中心"}}</span></a>
+  </div>
+</details>
+<style>.ow-settings-list{display:grid;gap:8px}.ow-settings-item{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--border,#e5e7eb);border-radius:10px;color:var(--text)}.ow-settings-item:hover{text-decoration:none;border-color:#5b8def}.ow-settings-item span{color:var(--text-2);font-size:13px}</style>
+{{end}}

@@ -1,0 +1,42 @@
+#!/bin/sh
+# OpenWises: prepare the code-server webview host page with the UTF-8 copy
+# fix (openwises-webview-copy.js). Run as root before each code-server
+# start (ExecStartPre=+ in code-server@.service.d/openwises-webview-copy.conf);
+# the drop-in bind-mounts the result over code-server's own pre/ directory
+# inside the service only, so the installed package stays unmodified
+# (dpkg --verify and the IDE auto-updater see the original files).
+# Rebuilt from the installed code-server on every start: a code-server
+# update is picked up on the next restart. If the page layout is not the
+# expected one, no copy is made and code-server runs unchanged.
+set -eu
+SRC=${OW_WEBVIEW_SRC:-/usr/lib/code-server/lib/vscode/out/vs/workbench/contrib/webview/browser/pre}
+JS=${OW_WEBVIEW_JS:-/usr/local/lib/openwises/ide-webview/openwises-webview-copy.js}
+OUT=${OW_WEBVIEW_OUT:-/run/openwises-ide-webview}
+DST="$OUT/pre"
+TAG='<script src="./openwises-webview-copy.js"></script>'
+
+install -d -m 0755 "$OUT"
+if [ -f "$SRC/index.html" ] && [ -f "$JS" ] && [ "$(grep -c '^<body[ >]' "$SRC/index.html")" = 1 ] \
+	&& grep -q "script-src[^;]*'self'" "$SRC/index.html"; then
+	# One directory per (code-server page, fix) pair: a running service
+	# keeps its bind mount; nothing it uses is changed or removed.
+	SUM="$(cat "$SRC"/* "$JS" | sha256sum | cut -c1-16)"
+	if [ ! -d "$OUT/pre-$SUM" ]; then
+		TMP="$(mktemp -d "$OUT/.pre.XXXXXX")"
+		trap 'rm -rf "$TMP"' EXIT
+		cp -p "$SRC"/* "$TMP"/
+		install -m 0644 "$JS" "$TMP/openwises-webview-copy.js"
+		sed "/^<body[ >]/a\\
+	$TAG" "$SRC/index.html" > "$TMP/index.html"
+		chmod 0644 "$TMP/index.html"
+		chmod 0755 "$TMP"
+		grep -qF "$TAG" "$TMP/index.html"
+		mv "$TMP" "$OUT/pre-$SUM"
+		trap - EXIT
+	fi
+	ln -sfn "pre-$SUM" "$OUT/.pre.new" && mv -T "$OUT/.pre.new" "$DST"
+else
+	rm -f "$DST"
+	echo "openwises-ide-webview-prep: code-server webview page not recognised; running without the copy fix" >&2
+fi
+exit 0

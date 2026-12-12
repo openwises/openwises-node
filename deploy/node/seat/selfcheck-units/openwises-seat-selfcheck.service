@@ -1,0 +1,8 @@
+[Unit]
+Description=OpenWises seat self-check (limit layers, safe heal)
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/openwises-seat-selfcheck --heal
+TimeoutStartSec=240
+Nice=10

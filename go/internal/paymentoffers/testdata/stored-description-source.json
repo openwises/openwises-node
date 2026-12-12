@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "original_source_sha256": "b9e85c44d186cb3e925efaa88d65c6a3b8c3ff6d30dfb8b4f287a3ecbcf51124",
+  "source_cases": [
+    {
+      "source_case": "yearly",
+      "input": {
+        "id": "offer-source",
+        "rows": [
+          {
+            "amount": 1900,
+            "currency": "usd",
+            "days": 365,
+            "enabled": 1,
+            "id": "offer-source",
+            "interval": "year",
+            "interval_count": 1,
+            "kind": "subscription",
+            "max_instances": 1,
+            "name": "Synthetic software",
+            "product_ref": "gateway"
+          }
+        ]
+      },
+      "canonical_raw": "{\"amount\":1900,\"currency\":\"usd\",\"days\":365,\"enabled\":1,\"id\":\"offer-source\",\"interval\":\"year\",\"interval_count\":1,\"kind\":\"subscription\",\"max_instances\":1,\"name\":\"Synthetic software\",\"product_ref\":\"gateway\"}",
+      "revision": "f3b3f5b50e7b3d758caddd689818cff0982619e19cd3baff69421af5c9538e96"
+    },
+    {
+      "source_case": "unicode",
+      "input": {
+        "id": "offer-source",
+        "rows": [
+          {
+            "amount": 1900,
+            "currency": "usd",
+            "days": 30,
+            "enabled": 1,
+            "id": "offer-source",
+            "interval": "",
+            "interval_count": 1,
+            "kind": "once",
+            "max_instances": 1,
+            "name": "\u8f6f\u4ef6\ud83d\ude00 \u2014 \u5e74\u8d39",
+            "product_ref": "gateway"
+          }
+        ]
+      },
+      "canonical_raw": "{\"amount\":1900,\"currency\":\"usd\",\"days\":30,\"enabled\":1,\"id\":\"offer-source\",\"interval\":\"\",\"interval_count\":1,\"kind\":\"once\",\"max_instances\":1,\"name\":\"\\u8f6f\\u4ef6\\ud83d\\ude00 \\u2014 \\u5e74\\u8d39\",\"product_ref\":\"gateway\"}",
+      "revision": "3de2f7aa8191de5ae023c26db4af41f9640f584032f708f6ce74324afcb6c95c"
+    },
+    {
+      "source_case": "disabled_stored_row",
+      "input": {
+        "id": "offer-source",
+        "rows": [
+          {
+            "amount": 1900,
+            "currency": "usd",
+            "days": 30,
+            "enabled": 0,
+            "id": "offer-source",
+            "interval": "",
+            "interval_count": 1,
+            "kind": "once",
+            "max_instances": 1,
+            "name": "Synthetic software",
+            "product_ref": "gateway"
+          }
+        ]
+      },
+      "canonical_raw": "{\"amount\":1900,\"currency\":\"usd\",\"days\":30,\"enabled\":0,\"id\":\"offer-source\",\"interval\":\"\",\"interval_count\":1,\"kind\":\"once\",\"max_instances\":1,\"name\":\"Synthetic software\",\"product_ref\":\"gateway\"}",
+      "revision": "37964c0dc184fe087f52dc4e6930051303e28539901dc32201168a61d875fd08"
+    }
+  ],
+  "provenance": "References actual existing unsigned source23 rows/raw/hash; no re-execution and no old public pure-description API claimed",
+  "coverage": {
+    "pure_descriptor": "EXPECTED_BEFORE_RUNTIME",
+    "source_SQL_cases": 3,
+    "source_authority": false,
+    "C_qualification": false,
+    "db_borrow_in_function": false,
+    "original23_30_5_8_not_rerun": true
+  }
+}

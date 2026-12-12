@@ -1,0 +1,19 @@
+{{define "title"}}{{cond (eq $.mode "register") (l8 "Register" "注册申请") (l8 "Recover password" "找回密码")}}{{end}}{{define "auth_body"}}
+<div class="auth-title">{{cond (eq $.mode "register") (l8 "Register" "注册申请") (l8 "Recover password" "找回密码")}}</div>
+{{if eq $.mode "register"}}<p class="muted">{{l8 "Verify your email first. An administrator then reviews the request, assigns a plan and emails you an activation link. Once activated, sign in to use the plan and to buy or renew online." "先验证邮箱，管理员审核后分配套餐并发送激活邮件。激活后即可登录使用，并可在线购买或续费。"}}</p>{{end}}
+
+
+<form method="post"  action="/portal/{{$.mode}}"><input type="hidden" name="csrf" value="{{$.csrf}}">
+{{if eq $.mode "register"}}
+<div class="field"><label>{{l8 "Username" "用户名"}}</label><input class="input" name="username" pattern="[a-z0-9_]{3,20}" required autocomplete="username"></div>
+<div class="field"><label>{{l8 "Language" "联系语言"}}</label><select class="input" name="lang">{{$cur := ui8code}}{{range $loop_index, $_pair := siteLangTabs}}{{$code := index $_pair 0}}<option value="{{$code}}" {{if eq $code $cur}}selected{{end}}>{{index $_pair 1}}</option>{{end}}</select></div>
+<input type="hidden" name="timezone" id="signup-timezone" value="UTC">
+<script>try{document.getElementById('signup-timezone').value=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){}</script>
+{{end}}
+<div class="field"><label>{{l8 "Email" "邮箱"}}</label><input class="input" type="email" name="email" required autocomplete="email"></div>
+<button class="btn btn-primary" style="width:100%">{{l8 "Send email" "发送邮件"}}</button></form>
+
+<p class="muted">{{l8 "Check your inbox and spam folder. This page does not confirm email delivery." "请检查收件箱和垃圾邮件；页面提示不代表邮件已送达。"}}</p>
+<p><a href="/portal/login">{{t "登录"}}</a></p>
+<p class="muted">{{l8 "Support timezone" "客服时区"}}：{{$.support.support_timezone}} · {{$.support.support_hours}}<br>{{add (add (l8 "Expected response within " "预计 ") $.support.support_response_hours) (l8 " hours" " 小时内回复")}}</p>
+{{end}}

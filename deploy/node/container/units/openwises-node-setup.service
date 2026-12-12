@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenWises node: install or refresh with the image's node.sh
+Wants=network-online.target
+After=network-online.target systemd-user-sessions.service dbus.service ssh.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/openwises-container/setup
+StandardOutput=journal+console
+StandardError=journal+console
+TimeoutStartSec=3h
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=OpenWises node: keep accounts, host keys and workspace units on /state
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/openwises-container/entry save

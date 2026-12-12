@@ -1,0 +1,20 @@
+{{define "title"}}{{l8 "Admin guide" "管理员指南"}}{{end}}{{define "page_title"}}{{l8 "Admin guide" "管理员指南"}}{{end}}{{define "body"}}
+<div class="page-head"><h1>{{l8 "Account setup and support" "账号开通与支持"}}</h1></div>
+<div class="card"><div class="card-title">{{l8 "Setup" "开通流程"}}</div>
+<ol><li><a class="guide-link" href="/admin" target="_blank" rel="noopener">{{l8 "Users" "用户管理"}}</a>：{{l8 "Create an account and assign a plan." "创建账号，选择套餐，核对邮箱。"}}</li>
+<li>{{l8 "Send the invitation link from the user detail page." "在用户详情复制邀请链接，交给用户激活。链接失效时重新生成。"}}</li>
+<li>{{l8 "Confirm activation, expiry and the access included in the plan." "确认账号已激活、有效期正确、套餐权限符合购买内容。"}}</li>
+<li>{{l8 "Have the user select a method in their portal. For IDE access, they set their own password." "用户登录面板选择使用方式；网页 IDE 密码由用户自行设置。"}}</li></ol></div>
+<div class="card"><div class="card-title">{{l8 "Plan rules" "套餐规则"}}</div>
+<p><a class="guide-link" href="/admin/plans" target="_blank" rel="noopener">{{l8 "Plan settings" "套餐设置"}}</a>：{{l8 "Check model access, server access, expiry and each usage limit." "核对可用模型、服务器权限、有效期和各项用量上限。"}}</p>
+<p>{{l8 "No limit set applies only to that allowance. Each billing window follows its actual start/end time." "“未设置上限”仅指该项额度，不代表所有功能无限制。额度按实际统计周期计算，并非固定每周一重置。"}}</p></div>
+<div class="card"><div class="card-title">{{l8 "Support" "常见问题"}}</div>
+<div class="table-wrap"><table class="grid"><thead><tr><th>{{l8 "Issue" "问题"}}</th><th>{{l8 "Action" "处理方式"}}</th></tr></thead><tbody>
+<tr><td>{{l8 "Key not found" "用户找不到 Key"}}</td><td>{{l8 "The user can reveal or copy their current key in the portal. Do not rotate solely for this." "引导用户在面板显示或复制当前 Key，无需因此轮换。"}}</td></tr>
+<tr><td>{{l8 "IDE password forgotten" "忘记 IDE 密码"}}</td><td>{{l8 "The user verifies their portal login password and sets a new IDE password. Admin reset is a fallback." "用户在面板验证登录密码后自行重设；管理员重置作为备用恢复。"}}</td></tr>
+<tr><td>401 / 403</td><td>{{l8 "Check account status, expiry, key and model permissions." "检查账号状态、有效期、Key 和模型权限。"}}</td></tr>
+<tr><td>429</td><td>{{l8 "Check the allowance and concurrency limits against the actual usage records." "检查额度及并发限制，以实际用量记录为准。"}}</td></tr>
+<tr><td>1006</td><td>{{l8 "Refresh the workspace. If recurring, record the IDE hostname and time." "先刷新工作台；反复出现时记录 IDE 域名和出错时间。"}}</td></tr>
+</tbody></table></div><p class="notice-danger">{{l8 "Never ask users to send keys or passwords in error reports." "处理报错时，不要求用户发送 Key 或密码。"}}</p></div>
+{{template "_ddns_help" $}}
+{{end}}

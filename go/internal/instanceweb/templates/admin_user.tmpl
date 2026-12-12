@@ -1,0 +1,217 @@
+{{define "title"}}{{t "用户"}} {{$.u.username}} - {{t "OpenWises"}}{{end}}{{define "page_title"}}{{t "用户详情"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{$.u.username}}</h1><p class="page-desc"><a href="/admin">← {{t "返回用户列表"}}</a></p></div>
+  <div>{{if eq $.u.status "active"}}<span class="badge badge-green"><span class="dot"></span>{{t (dictget $.STATUS $.u.status $.u.status)}}</span>{{else if eq $.u.status "suspended"}}<span class="badge badge-red"><span class="dot"></span>{{t (dictget $.STATUS $.u.status $.u.status)}}</span>{{else if eq $.u.status "expired"}}<span class="badge badge-amber"><span class="dot"></span>{{t (dictget $.STATUS $.u.status $.u.status)}}</span>{{else}}<span class="badge badge-gray">{{t (dictget $.STATUS $.u.status $.u.status)}}</span>{{end}}{{if $.u.reason}} <span class="muted">（{{$.u.reason}}）</span>{{end}}</div>
+</div>
+
+{{if $.personal_profile}}
+<p class="muted">{{l8 "Contact preferences" "联系偏好"}}：{{or $.personal_profile.display_name $.u.username}} · {{$.personal_profile.lang}} · {{$.personal_profile.timezone}}</p>
+{{end}}
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+{{if eq $.u.status "invited"}}
+<form class="inline" method="post" action="/admin/users/{{$.u.id}}/reinvite">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<button type="submit" class="btn btn-primary btn-sm">{{t "重新生成邀请链接"}}</button>
+</form>
+{{else}}
+{{end}}
+</div>
+
+{{$share_url := ""}}{{$share_title := ""}}{{$share_id := ""}}{{if $.invite_link}}
+{{$share_url = $.invite_link}}
+{{$share_title = add (add (add (add (t "邀请") " ") $.u.username) " ") (t "激活账户")}}
+{{$share_id = "invite"}}
+{{template "_share" (scope $ "share_id" $share_id "share_title" $share_title "share_url" $share_url)}}
+{{end}}
+
+
+
+<div class="card">
+  <div class="card-title">{{t "基本信息"}}</div>
+  <div class="table-wrap"><table class="grid">
+  <tr><th style="width:140px">{{t "邮箱"}}</th><td>{{or $.u.email "—"}}</td></tr>
+  <tr><th>{{t "套餐"}}</th><td>{{or $.u.plan_name "—"}}</td></tr>
+  <tr><th>{{t "模型分组"}}</th><td>{{if eq $.u.ugroup "all"}}{{t "全部"}}{{else}}<span class="badge badge-teal">{{$.u.ugroup}}</span>{{end}}</td></tr>
+  <tr><th>{{t "到期时间"}}</th><td>{{ts $.u.expires_at}}</td></tr>
+  <tr><th>{{l8 "Activated on" "激活时间"}}</th><td>{{cond $.activated_at (ts $.activated_at) (l8 "No historical record" "暂无历史记录")}}</td></tr>
+  <tr><th>{{t "创建时间"}}</th><td>{{ts $.u.created_at}}</td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="card-title">{{t "编辑用户资料与套餐"}}</div>
+  <form method="post" action="/admin/users/{{$.u.id}}/edit">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <div class="form-grid">
+      <div class="field"><label>{{t "邮箱"}}</label><input class="input" type="email" name="email" value="{{or $.u.email ""}}"></div>
+      <div class="field"><label>{{t "套餐"}}</label><select class="input" name="plan_id" required>{{range $loop_index, $p := $.plans}}<option value="{{$p.id}}" {{if eq $p.id $.u.plan_id}}selected{{end}}>{{$p.name}}</option>{{end}}</select></div>
+      <div class="field"><label>{{t "面板模型显示分组"}}</label><select class="input" name="ugroup">
+        {{range $loop_index, $_pair := list (list "all" "全部") (list "claude" "Claude") (list "openai" "OpenAI / Codex") (list "gemini" "Gemini")}}{{$value := index $_pair 0}}{{$label := index $_pair 1}}
+        <option value="{{$value}}" {{if eq $.u.ugroup $value}}selected{{end}}>{{t $label}}</option>{{end}}
+      </select></div>
+    </div>
+    <p class="muted">{{t "实际可用模型及额度由套餐控制；修改不续期、不恢复已暂停账号，也不轮换 Key。"}}</p>
+    <button class="btn btn-primary">{{t "保存用户资料"}}</button>
+    <a class="btn btn-secondary" href="/admin/plans">{{t "创建或编辑 Codex / 组合套餐"}}</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">{{t "网关 Key"}}</div>
+  {{if $.k}}
+  <div class="table-wrap"><table class="grid">
+  <tr><th style="width:140px">{{t "Key 名"}}</th><td><code>{{$.k.key_name}}</code></td></tr>
+  <tr><th>{{t "网关 Key ID"}}</th><td>{{if $.k.key_id}}<code>{{$.k.key_id}}</code>{{else}}<span class="badge badge-gray">{{t "已从网关删除"}}</span>{{end}}</td></tr>
+  <tr><th>{{t "更新时间"}}</th><td>{{ts $.k.updated_at}}</td></tr>
+  </table></div>
+  {{if $.revealed_key}}
+  <div class="alert alert-warn" style="margin-top:12px">
+    <div><strong>{{t "Key 明文（已记录审计日志）："}}</strong></div>
+    <div class="keybox" id="revealed-key">{{$.revealed_key}}</div>
+    <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="navigator.clipboard.writeText(document.getElementById('revealed-key').innerText);this.innerText='{{t "已复制"}}'">{{t "复制 Key"}}</button>
+  </div>
+  {{else}}
+  <a class="btn btn-secondary btn-sm" style="margin-top:12px" href="/admin/users/{{$.u.id}}?reveal=1">{{t "显示 Key 明文"}}</a>
+  <span class="muted" style="margin-left:8px">{{t "查看会记录审计日志"}}</span>
+  {{end}}
+  {{else}}
+  <div class="empty"><p>{{t "尚未分配网关 key（待激活用户）。"}}</p></div>
+  {{end}}
+  {{if $.live}}
+  <h3>{{t "网关实时用量"}}</h3>
+  <div class="table-wrap"><table class="grid">
+  <tr><th>{{l8 "Period" "统计时间"}}</th><th>{{l8 "Usage" "已用量"}}</th><th>{{l8 "Usage limit" "用量上限"}}</th><th>{{t "已用费用"}}</th><th>{{t "费用上限"}}</th></tr>
+  {{range $loop_index, $l := $.live}}
+  <tr>
+  {{$cycle := usage_period $l.window $l.period $.lang}}<td><strong>{{$cycle.label}}</strong>{{if $cycle.start}}<div>{{$cycle.start}} → {{$cycle.end}}</div>{{end}}</td>
+  <td>{{strformat "{:,}" $l.tokens_used}}</td>
+  <td>{{portal_token_cap $l.tokens_cap $.lang}}</td>
+  <td>{{portal_cost $l.cost_used $.lang}}</td>
+  <td>{{portal_cost $l.cost_cap $.lang}}</td>
+  </tr>
+  {{end}}
+  </table></div>
+  {{else if $.live_err}}
+  <div class="alert alert-warn">{{t "用量读取失败："}}{{$.live_err}}</div>
+  {{end}}
+</div>
+
+{{if $.ws}}<div class="card" id="ws-storage">
+  <div class="card-title">{{l8 "Cloud storage" "云端存储"}}{{helptip $.ws.tip}}</div>
+  <p>{{l8 "Used" "已用"}}: <strong>{{or $.ws.used "—"}}</strong>{{if $.ws.quota}} / {{$.ws.quota}}{{end}}{{if eq (printf "%v" $.ws.level) "warn"}} · <span class="warn">{{l8 "Over 80% of the quota." "已超过配额的 80%。"}}</span>{{end}}{{if eq (printf "%v" $.ws.level) "over"}} · <span class="error">{{l8 "Quota reached. Nothing is deleted." "已达配额，不会删除任何文件。"}}</span>{{end}}</p>
+  <form method="post" action="/admin/users/{{$.u.id}}/ws_quota" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <label>{{l8 "Quota (GB)" "配额（GB）"}} <input class="input" type="number" min="0" step="any" name="quota_gb" value="{{$.ws.override}}" placeholder="{{or $.ws.default (l8 "No limit" "不限")}}" style="max-width:140px"></label>
+  <button type="submit" class="btn btn-secondary btn-sm">{{l8 "Save" "保存"}}</button>
+  </form>
+</div>
+
+{{end}}<div class="card">
+  <div class="card-title">{{t "单独限制（覆盖套餐）"}}</div>
+  <p class="muted">{{t "留空 = 跟随套餐；填正数 = 只对该用户生效。保存后立即下发到网关。"}}</p>
+  <form method="post" action="/admin/users/{{$.u.id}}/limits">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <div class="table-wrap"><table class="grid">
+  <tr><th style="width:140px">{{t "项目"}}</th><th>{{t "单独值"}}</th><th>{{t "当前套餐值"}}</th></tr>
+  <tr><td>{{t "每 5 小时 token 上限"}}</td><td><input class="input" type="number" min="1" step="1" name="limit_win5h_tokens" value="{{or $.u.win5h_tokens ""}}" placeholder="{{or $.u.p_win5h (t "不限")}}" style="max-width:160px"></td><td>{{if $.u.p_win5h}}{{strformat "{:,}" $.u.p_win5h}}{{else}}<span class="muted">{{t "不限"}}</span>{{end}}</td></tr>
+  <tr><td>{{t "每 5 小时费用上限"}} (USD)</td><td><input class="input" type="number" min="0.01" step="0.01" name="limit_win5h_cost" value="{{or $.u.win5h_cost ""}}" placeholder="{{or $.u.p_win5h_cost (t "不限")}}" style="max-width:160px"></td><td>{{if $.u.p_win5h_cost}}${{pyformat "%.2f" $.u.p_win5h_cost}}{{else}}<span class="muted">{{t "不限"}}</span>{{end}}</td></tr>
+  <tr><td>{{t "每日 token 上限"}}</td><td><input class="input" type="number" min="1" step="1" name="limit_day_tokens" value="{{or $.u.day_tokens ""}}" placeholder="{{or $.u.p_day (t "不限")}}" style="max-width:160px"></td><td>{{if $.u.p_day}}{{strformat "{:,}" $.u.p_day}}{{else}}<span class="muted">{{t "不限"}}</span>{{end}}</td></tr>
+  <tr><td>{{t "每日费用上限"}} (USD)</td><td><input class="input" type="number" min="0.01" step="0.01" name="limit_day_cost" value="{{or $.u.day_cost ""}}" placeholder="{{or $.u.p_dcost (t "不限")}}" style="max-width:160px"></td><td>{{if $.u.p_dcost}}${{pyformat "%.2f" $.u.p_dcost}}{{else}}<span class="muted">{{t "不限"}}</span>{{end}}</td></tr>
+  <tr><td>{{t "每周 token 上限"}}</td><td><input class="input" type="number" min="1" step="1" name="limit_week_tokens" value="{{or $.u.week_tokens ""}}" placeholder="{{or $.u.p_week (t "不限")}}" style="max-width:160px"></td><td>{{if $.u.p_week}}{{strformat "{:,}" $.u.p_week}}{{else}}<span class="muted">{{t "不限"}}</span>{{end}}</td></tr>
+  <tr><td>{{t "每周费用上限"}} (USD)</td><td><input class="input" type="number" min="0.01" step="0.01" name="limit_week_cost" value="{{or $.u.week_cost ""}}" placeholder="{{or $.u.p_wcost (t "不限")}}" style="max-width:160px"></td><td>{{if $.u.p_wcost}}${{pyformat "%.2f" $.u.p_wcost}}{{else}}<span class="muted">{{t "不限"}}</span>{{end}}</td></tr>
+  <tr><td>{{t "每月 token 上限"}}</td><td><input class="input" type="number" min="1" step="1" name="limit_month_tokens" value="{{or $.u.month_tokens ""}}" placeholder="{{or $.u.p_month (t "不限")}}" style="max-width:160px"></td><td>{{if $.u.p_month}}{{strformat "{:,}" $.u.p_month}}{{else}}<span class="muted">{{t "不限"}}</span>{{end}}</td></tr>
+  <tr><td>{{t "每月费用上限"}} (USD)</td><td><input class="input" type="number" min="0.01" step="0.01" name="limit_month_cost" value="{{or $.u.month_cost ""}}" placeholder="{{or $.u.p_mcost (t "不限")}}" style="max-width:160px"></td><td>{{if $.u.p_mcost}}${{pyformat "%.2f" $.u.p_mcost}}{{else}}<span class="muted">{{t "不限"}}</span>{{end}}</td></tr>
+  <tr><td>{{t "并发上限"}}</td><td><input class="input" type="number" min="1" step="1" name="limit_concurrency" value="{{or $.u.concurrency ""}}" placeholder="{{or $.u.p_conc (t "默认 8")}}" style="max-width:160px"></td><td>{{if $.u.p_conc}}{{$.u.p_conc}}{{t " 个请求"}}{{else}}<span class="muted">{{t "默认 8"}}</span>{{end}}</td></tr>
+  </table></div>
+  <button type="submit" class="btn btn-primary btn-sm" style="margin-top:12px">{{t "保存单独限制"}}</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">{{t "开通话术（一键复制发给员工）"}}</div>
+  {{if not $.revealed_key}}
+  {{if eq $.u.status "invited"}}
+  <p class="muted">{{t "请先让用户通过邀请链接激活账号；激活后自动生成 API Key 并开通网页 IDE。"}}</p>
+  {{else if not $.k}}
+  <p class="muted">{{t "用户缺少有效网关 Key，请先检查激活状态和网关配置。"}}</p>
+  {{else}}
+  <p class="muted">{{t "话术里的 Key 需要先点上面的「显示 Key 明文」，填入后一键复制。"}}</p>
+  {{end}}
+  {{else}}
+  <pre id="provision-msg" style="white-space:pre-wrap">{{$.provision_msg}}</pre>
+  <button class="btn btn-primary btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('provision-msg').innerText);this.innerText='{{t "已复制"}}'">{{t "复制话术"}}</button>
+  {{end}}
+</div>
+
+<div class="card">
+  <div class="card-title">{{t "操作"}}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <form class="inline" method="post" action="/admin/users/{{$.u.id}}/suspend" style="display:flex;gap:8px;align-items:center">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <input class="input" type="text" name="reason" placeholder="{{t "暂停原因（可选）"}}" style="max-width:180px">
+    <button type="submit" class="btn btn-danger btn-sm" {{if ne $.u.status "active"}}disabled{{end}}>{{t "暂停"}}</button>
+    </form>
+    <form class="inline" method="post" action="/admin/users/{{$.u.id}}/restore">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <button type="submit" class="btn btn-secondary btn-sm" {{if and (ne $.u.status "suspended") (ne $.u.status "expired")}}disabled{{end}}>{{t "恢复"}}</button>
+    </form>
+    <form class="inline" method="post" action="/admin/users/{{$.u.id}}/renew" style="display:flex;gap:8px;align-items:center">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <input class="input" type="number" name="days" placeholder="{{t "天数"}}" min="1" style="width:90px">
+    <button type="submit" class="btn btn-secondary btn-sm">{{t "续期"}}</button>
+    </form>
+    <form class="inline" method="post" action="/admin/users/{{$.u.id}}/rotate">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <button type="submit" class="btn btn-secondary btn-sm">{{t "轮换 Key"}}</button>
+    </form>
+    <form class="inline" method="post" action="/admin/users/{{$.u.id}}/plan" style="display:flex;gap:8px;align-items:center">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <select class="input" name="plan_id" style="max-width:160px">{{range $loop_index, $p := $.plans}}<option value="{{$p.id}}" {{if eq $p.id $.u.plan_id}}selected{{end}}>{{$p.name}}</option>{{end}}</select>
+    <button type="submit" class="btn btn-secondary btn-sm">{{t "换套餐"}}</button>
+    </form>
+    <form class="inline" method="post" action="/admin/users/{{$.u.id}}/delete" onsubmit="return confirm('{{t "确定删除该用户吗？网关 key 和系统账户都会删除。"}}')">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <button type="submit" class="btn btn-danger btn-sm">{{t "删除用户"}}</button>
+    </form>
+  </div>
+  {{if $.ssh_enabled}}
+  <h3>SSH {{t "公钥"}}</h3>
+  {{if $.ssh_key_missing}}<p class="muted" style="margin:4px 0 8px">{{t "尚未绑定公钥：用户登录面板后可自助提交；提交前 SSH 远程登录不可用。"}}</p>{{end}}
+  <form method="post" action="/admin/users/{{$.u.id}}/pubkey">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <div class="field"><textarea class="input" name="pubkey" rows="3" placeholder="ssh-ed25519 AAAA...{{t "（留空则清除）"}}">{{$.u.ssh_pubkey}}</textarea></div>
+  <button type="submit" class="btn btn-primary btn-sm">{{t "更新公钥"}}</button>
+  </form>
+  {{end}}
+</div>
+
+{{if $.log}}
+<div class="card">
+  <div class="card-title">{{t "操作记录（最近 30 条）"}}</div>
+  <div class="table-wrap"><table class="grid">
+  <tr><th>{{t "时间"}}</th><th>{{t "操作人"}}</th><th>{{t "动作"}}</th><th>{{t "详情"}}</th></tr>
+  {{range $loop_index, $e := $.log}}
+  <tr><td style="white-space:nowrap">{{ts $e.created_at}}</td><td>{{$e.actor}}</td><td><span class="badge badge-gray">{{$e.action}}</span></td><td>{{or $e.detail $e.target}}</td></tr>
+  {{end}}
+  </table></div>
+</div>
+{{end}}
+
+{{if $.jobs}}
+<div class="card">
+  <div class="card-title">Hook {{t "任务（最近 10 条）"}}</div>
+  <div class="table-wrap"><table class="grid">
+  <tr><th>ID</th><th>{{t "事件"}}</th><th>{{t "状态"}}</th><th>{{t "尝试"}}</th><th>{{t "错误"}}</th><th>{{t "时间"}}</th></tr>
+  {{range $loop_index, $j := $.jobs}}
+  <tr><td>{{$j.id}}</td><td>{{$j.event}}</td><td>{{$j.status}}</td><td>{{$j.attempts}}</td><td>{{or $j.last_error "—"}}</td><td style="white-space:nowrap">{{ts $j.created_at}}</td></tr>
+  {{end}}
+  </table></div>
+</div>
+{{end}}
+<div class="card" id="ow-link"><div class="card-title">{{l8 "OpenWises account" "关联 OpenWises 账号"}}</div>
+{{if $.ow_link}}<p>{{l8 "Linked to OpenWises account" "已关联 OpenWises 账号"}} <code>{{$.ow_link.account_id}}</code></p>
+<form method="post" action="/admin/openwises-account" style="margin:0"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="uid" value="{{$.u.id}}"><input type="hidden" name="account" value=""><button class="btn btn-secondary btn-sm" type="submit">{{l8 "Unlink" "解除关联"}}</button></form>
+{{else}}<p class="muted">{{l8 "This user signs in with 'Sign in with OpenWises'. Enter their openwises.com email (verified) or account ID." "这个用户用「用 OpenWises 账号登录」进入。填写对方在 openwises.com 已验证的邮箱或账号 ID。"}}</p>
+<form method="post" action="/admin/openwises-account" style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="uid" value="{{$.u.id}}"><input class="input" type="text" name="account" required style="max-width:320px" placeholder="{{l8 "Email or account ID" "邮箱或账号 ID"}}" autocomplete="off"><button class="btn btn-primary btn-sm" type="submit">{{l8 "Link" "关联"}}</button></form>
+{{end}}</div><!--/ow-link-->
+{{end}}

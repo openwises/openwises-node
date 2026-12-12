@@ -1,0 +1,21 @@
+{{define "title"}}{{l8 "Personal profile" "个人资料"}} - {{t "OpenWises"}}{{end}}{{define "portal_title"}}{{l8 "Personal profile" "个人资料"}}{{end}}{{define "portal_body"}}
+<div class="card"><div class="card-title">{{l8 "Profile photo" "个人头像"}}</div>
+{{if $.profile.has_avatar}}<img src="/portal/profile/avatar?v={{$.profile.updated_at}}" width="96" height="96" alt="{{$.profile.name}}" style="border-radius:50%;object-fit:cover">{{end}}
+<form id="avatar-upload" data-csrf="{{$.csrf}}"><div class="field"><label>{{l8 "JPG / PNG / WebP, up to 2 MB" "JPG / PNG / WebP，最大 2 MB"}}</label><input class="input" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required></div>
+<button class="btn btn-secondary" type="submit">{{l8 "Upload avatar" "上传头像"}}</button><p id="avatar-status" role="status"></p></form>
+{{if $.profile.has_avatar}}<form method="post" action="/portal/profile/avatar-remove"><input type="hidden" name="csrf" value="{{$.csrf}}"><button class="btn btn-ghost">{{l8 "Remove avatar" "移除头像"}}</button></form>{{end}}
+</div>
+<div class="card"><div class="card-title">{{l8 "Personal details" "基本资料"}}</div>
+<form method="post" action="/portal/profile/save"><input type="hidden" name="csrf" value="{{$.csrf}}">
+<div class="form-grid">
+{{if not (startswith $.profile.username "mk_")}}<div class="field"><label>{{l8 "Username" "登录账号"}}</label><input class="input" value="{{$.profile.username}}" readonly></div>{{end}}
+<div class="field"><label>{{l8 "Contact email" "联系邮箱"}}</label><input class="input" value="{{$.profile.email}}" readonly></div>
+<div class="field"><label>{{l8 "Display name" "显示名称"}}</label><input class="input" name="display_name" value="{{$.profile.display_name}}" maxlength="80"></div>
+<div class="field"><label>{{l8 "Language" "联系语言"}}</label><select class="input" name="language">{{$cur := ui8code}}{{range $loop_index, $_pair := siteLangTabs}}{{$code := index $_pair 0}}<option value="{{$code}}" {{if eq $code $cur}}selected{{end}}>{{index $_pair 1}}</option>{{end}}</select></div>
+<div class="field"><label>{{l8 "Timezone (IANA)" "时区（IANA）"}}</label><input class="input" name="timezone" value="{{$.profile.timezone}}" list="profile-timezones" required><datalist id="profile-timezones"><option value="Asia/Shanghai"><option value="Asia/Ho_Chi_Minh"><option value="Asia/Tokyo"><option value="Europe/London"><option value="Europe/Berlin"><option value="America/New_York"><option value="America/Los_Angeles"><option value="Australia/Sydney"><option value="UTC"></datalist></div>
+</div><button class="btn btn-primary">{{l8 "Save profile" "保存资料"}}</button></form></div>
+<div class="card" id="account-security"><div class="card-title">{{l8 "Account security" "账号安全"}}</div>
+<p>{{l8 "Your password, recovery email and passkeys are managed in your OpenWises account." "密码、恢复邮箱和通行密钥在你的 OpenWises 账号里管理"}}</p>
+<a class="btn btn-primary" id="account-security-link" href="{{$.account_security_url}}" rel="noopener">{{l8 "Go to account security" "去账号安全"}}</a></div>
+<script src="/static/profile.js"></script>
+{{end}}

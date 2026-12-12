@@ -1,0 +1,11 @@
+# Restart the moderation proxy when the sharer price file changes
+# (written atomically by the instance web; prices are read at start).
+[Unit]
+Description=OpenWises sharer price file watch
+
+[Path]
+PathChanged=%h/data/modproxy-prices.json
+Unit=openwises-modproxy-prices.service
+
+[Install]
+WantedBy=default.target

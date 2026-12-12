@@ -1,0 +1,65 @@
+#!/bin/bash
+# OpenWises node container: fetch the next image for the host's own update
+# (1.0.14; the Windows / Mac host scripts and Linux node.sh call it with
+# docker exec). Verifies $ORIGIN/install/latest.json with the release key
+# pinned in this image's node.sh (ed25519, "openwises-node-release-v1\n
+# <version>\n<installer sha256>\n"), downloads that release's node.sh and
+# checks it against the signed sha256, takes the container tarball's
+# sha256 and image ids from that node.sh, and downloads the tarball to
+# /state/cache/next-image.tar.gz (checked). Prints exactly one JSON line:
+#   {"version":"1.0.15","file":"/state/cache/next-image.tar.gz","image_id":"…","manifest_digest":"…"}
+#   {"version":null}               (nothing newer)
+#   {"error":"<code>"}  exit 1     (download | signature | installer | image | arch)
+# Usage: fetch-image --arch amd64|arm64 [--force]  (--force: the served
+# version even when it is not newer)
+set -uo pipefail
+umask 022
+SHARE=/usr/local/share/openwises-container
+OUT=/state/cache/next-image.tar.gz
+ARCH=""; FORCE=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --arch) ARCH="${2:-}"; shift 2 ;;
+    --force) FORCE=1; shift ;;
+    *) echo '{"error":"usage"}'; exit 1 ;;
+  esac
+done
+[[ "$ARCH" == amd64 || "$ARCH" == arm64 ]] || { echo '{"error":"arch"}'; exit 1; }
+err() { printf '{"error":"%s"}\n' "$1"; exit 1; }
+val() { grep -m1 "^$1=" "$2" | cut -d'"' -f2; } # NAME="value" lines of a node.sh
+ORIGIN="$(val ORIGIN "$SHARE/node.sh" | sed 's/^${OPENWISES_ORIGIN:-\(.*\)}$/\1/')"
+ORIGIN="${OPENWISES_ORIGIN:-$ORIGIN}"
+KEY="$(val RELEASE_KEY "$SHARE/node.sh")"
+CUR="$(cat "$SHARE/VERSION")"
+[[ "$ORIGIN" =~ ^https://[a-z0-9.-]+$ && "$KEY" =~ ^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$ ]] || err image
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+curl -fsSL --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 1048576 -o "$T/latest.json" "$ORIGIN/install/latest.json" || err download
+jx() { python3 -I -c 'import json,sys
+d=json.load(open(sys.argv[1]))
+for k in sys.argv[2].split("."): d=d.get(k,"") if isinstance(d,dict) else ""
+print(d if isinstance(d,str) else "")' "$T/latest.json" "$1" 2>/dev/null; }
+VER="$(jx version)"; ISHA="$(jx installer_sha256)"; SIG="$(jx signature.sig)"; ALG="$(jx signature.alg)"
+[[ "$VER" =~ ^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,6}$ && "$ISHA" =~ ^[0-9a-f]{64}$ && "$ALG" == ed25519 && "$SIG" =~ ^[A-Za-z0-9+/]{86}==$ ]] || err signature
+printf 'openwises-node-release-v1\n%s\n%s\n' "$VER" "$ISHA" > "$T/msg"
+printf '%s' "$SIG" | base64 -d > "$T/sig" 2>/dev/null
+printf -- '-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n' "$KEY" > "$T/key.pem"
+openssl pkeyutl -verify -pubin -inkey "$T/key.pem" -rawin -in "$T/msg" -sigfile "$T/sig" >/dev/null 2>&1 || err signature
+if [[ "$FORCE" != 1 ]] && { [[ "$VER" == "$CUR" ]] || [[ "$(printf '%s\n%s\n' "$CUR" "$VER" | sort -V | tail -n1)" != "$VER" ]]; }; then
+  echo '{"version":null}'; exit 0
+fi
+curl -fsSL --proto '=https' --tlsv1.2 --max-time 300 --max-filesize 4194304 -o "$T/node.sh" "$ORIGIN/install/node.sh" || err download
+[[ "$(sha256sum "$T/node.sh" | cut -d' ' -f1)" == "$ISHA" ]] || err installer
+grep -qx "VERSION=\"$VER\"" "$T/node.sh" || err installer
+U="$(echo "$ARCH" | tr a-z A-Z)"
+CSHA="$(val "CTR_${U}_SHA" "$T/node.sh")"; CID="$(val "CTR_${U}_ID" "$T/node.sh")"
+[[ "$CSHA" =~ ^[0-9a-f]{64}$ && "$CID" =~ ^[0-9a-f]{64}\ [0-9a-f]{64}$ ]] || err image
+install -d -m 0700 /state/cache
+FILE="openwises-node-$VER-container-$ARCH.tar.gz"
+if ! [[ -f "$OUT" && "$(sha256sum "$OUT" | cut -d' ' -f1)" == "$CSHA" ]]; then
+  rm -f "$OUT.part"
+  curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --max-time 3600 -o "$OUT.part" "$ORIGIN/install/$FILE" || { rm -f "$OUT.part"; err download; }
+  [[ "$(sha256sum "$OUT.part" | cut -d' ' -f1)" == "$CSHA" ]] || { rm -f "$OUT.part"; err image; }
+  mv -f "$OUT.part" "$OUT"
+fi
+chmod 0644 "$OUT"
+printf '{"version":"%s","file":"%s","image_id":"%s","manifest_digest":"%s","sha256":"%s"}\n' "$VER" "$OUT" "${CID%% *}" "${CID##* }" "$CSHA"

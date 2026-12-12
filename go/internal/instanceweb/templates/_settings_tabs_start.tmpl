@@ -1,0 +1,16 @@
+<style>
+.config-tabs{display:inline-flex;gap:4px;padding:4px;background:#edf2f4;border:1px solid #e4ebee;border-radius:12px;margin:0 0 22px}
+.config-tab{border:0;background:transparent;color:var(--text-3);font:inherit;font-size:14px;font-weight:600;padding:9px 22px;border-radius:8px;cursor:pointer}
+.config-tab[aria-selected="true"]{background:#fff;color:#0f766e;box-shadow:0 1px 4px #162e2610}
+.config-tab:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
+.config-panel[hidden]{display:none!important}
+</style>
+<div class="config-tabs" role="tablist" aria-label="{{l8 "Setup mode" "配置模式"}}">
+<button class="config-tab" id="config-simple-tab" type="button" role="tab" aria-selected="true" aria-controls="config-simple-panel" tabindex="0" data-config-tab="simple">{{l8 "Simple mode" "简易模式"}}</button>
+<button class="config-tab" id="config-advanced-tab" type="button" role="tab" aria-selected="false" aria-controls="config-advanced-panel" tabindex="-1" data-config-tab="advanced">{{l8 "Advanced mode" "高级模式"}}</button>
+</div>
+<section class="config-panel" id="config-simple-panel" role="tabpanel" aria-labelledby="config-simple-tab">
+{{template "_simple_mode" $}}
+</section>
+<section class="config-panel" id="config-advanced-panel" role="tabpanel" aria-labelledby="config-advanced-tab" hidden>
+<p class="muted" style="margin:0 0 18px">{{l8 "Optional configuration. Switching tabs changes the view only; enabled services keep running." "可选配置。切换 Tab 只改变展示，不会关闭已启用的服务。"}}</p>

@@ -1,0 +1,18 @@
+<p class="muted">{{t "每个额度窗口单独统计，不跨窗口相加。"}}</p>
+<p class="muted">{{t "费用为估算，可能未包含价格未知或中断的请求。"}}</p>
+<div class="table-wrap"><table class="grid">
+<tr><th>{{t "Key 名"}}</th><th>{{t "窗口"}}</th><th>{{t "已用 Token"}}</th><th>{{t "已用费用"}}</th></tr>
+{{$labels := dict "5h" (t "5 小时") "day" (t "每天") "week" (t "每周") "30d" (t "30 天") "month" (t "30 天")}}
+{{range $loop_index, $k := $.keys_usage}}
+  {{if eq $k.measurement_state "window"}}
+    {{range $loop_index, $w := $k.windows}}
+    <tr><td><code>{{$k.name}}</code></td>
+    <td>{{dictget $labels $w.period_code (or (or $w.period_code $w.period) (t "未知窗口"))}}{{if $w.window}}<div class="muted">{{$w.window}}</div>{{end}}</td>
+    <td>{{strformat "{:,}" $w.tokens_used}}{{if not (isnone $w.tokens_cap)}} <span class="muted">/ {{strformat "{:,}" $w.tokens_cap}}</span>{{end}}</td>
+    <td>${{pyformat "%.4f" $w.cost_used}}{{if not (isnone $w.cost_cap)}} <span class="muted">/ ${{pyformat "%.2f" $w.cost_cap}}</span>{{end}}</td></tr>
+    {{end}}
+  {{else}}
+    <tr><td><code>{{$k.name}}</code></td><td>{{cond (eq $k.measurement_state "unlimited") (t "未设限") (t "暂不可用")}}</td><td>—</td><td>—</td></tr>
+  {{end}}
+{{end}}
+</table></div>

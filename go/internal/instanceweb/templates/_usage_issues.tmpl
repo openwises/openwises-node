@@ -1,0 +1,17 @@
+<details class="card method-issues"><summary>{{l8 "Troubleshooting" "常见问题"}}</summary>
+<div class="table-wrap"><table class="grid"><thead><tr><th scope="col">{{l8 "Issue" "遇到的问题"}}</th><th scope="col">{{l8 "Action" "处理方法"}}</th></tr></thead><tbody>
+{{if eq $.usage_mode "web"}}
+<tr><th scope="row">{{l8 "Wrong password" "IDE 密码错误"}}</th><td><a class="guide-link" href="/portal#ide-password" target="_blank" rel="noopener">{{l8 "Reset IDE password" "重设 IDE 密码"}}</a>：{{l8 "Verify with your portal login password, then set a new IDE password." "输入面板登录密码验证身份，再设置新的 IDE 密码。"}}</td></tr>
+<tr><th scope="row">{{l8 "IDE unavailable" "工作台打不开"}}</th><td>{{l8 "Check plan status above. If expired, renew with support; otherwise send the error and time to support." "先看上方套餐状态；已到期请续费，未到期请提供报错和出错时间。"}} <a class="guide-link" href="mailto:Hello@openwises.com">{{l8 "Contact support" "联系官方"}}（Hello@openwises.com）</a></td></tr>
+<tr><th scope="row">1006 / {{l8 "Disconnected" "连接断开"}}</th><td>{{l8 "Refresh the workspace. If it repeats, send the IDE hostname and time to support." "刷新工作台；反复出现时，提供 IDE 域名和出错时间。"}} <a class="guide-link" href="mailto:Hello@openwises.com">{{l8 "Contact support" "联系官方"}}（Hello@openwises.com）</a></td></tr>
+{{else if eq $.usage_mode "local"}}
+<tr><th scope="row">Permission denied (publickey)</th><td><a class="guide-link" href="/portal#step0" target="_blank" rel="noopener">{{l8 "Register this computer’s public key" "登记当前电脑的公钥"}}</a>；{{l8 "Confirm the SSH config points to its matching private key, without .pub." "确认配置中的 IdentityFile 指向配套私钥，不带 .pub。"}}</td></tr>
+<tr><th scope="row">{{l8 "Connection timeout" "连接超时"}}</th><td>{{l8 "Use the host and port shown on this page. If they still time out, contact support with the error and time." "使用本页提供的地址和端口；仍超时请提供报错和出错时间。"}} <a class="guide-link" href="mailto:Hello@openwises.com">{{l8 "Contact support" "联系官方"}}（Hello@openwises.com）</a></td></tr>
+<tr><th scope="row">{{l8 "Local files missing" "看不到电脑里的文件"}}</th><td>{{l8 "This mode opens server files. To edit local files, open a local VS Code window; automatic sync is not available." "此方式打开的是服务器文件。本机项目请在 VS Code 本地窗口打开；目前不支持自动同步。"}}</td></tr>
+{{else}}
+<tr><th scope="row">401</th><td>{{l8 "Copy your current OpenWises key again and confirm your account is active and unexpired." "重新复制当前 OpenWises Key，确认账号可用且套餐未到期。"}}</td></tr>
+<tr><th scope="row">403 / {{l8 "Model unavailable" "模型不可用"}}</th><td>{{l8 "Use a model included in your plan. If still refused, send the error and model name to support." "选择套餐支持的模型；仍被拒绝时，提供报错和模型名称。"}} <a class="guide-link" href="mailto:Hello@openwises.com">{{l8 "Contact support" "联系官方"}}（Hello@openwises.com）</a></td></tr>
+<tr><th scope="row">429</th><td>{{l8 "Retry after other requests finish. If your allowance is used up, wait until the billing period shown ends, or contact support." "先等待其他请求完成后重试。额度用完时，按上方统计周期等待恢复，或"}} <a class="guide-link" href="mailto:Hello@openwises.com">{{l8 "Contact support" "联系官方"}}（Hello@openwises.com）</a></td></tr>
+{{end}}
+</tbody></table></div>
+</details>

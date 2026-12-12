@@ -1,0 +1,5682 @@
+{
+ "master_key_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+ "oauth_json": {},
+ "password": "correct horse 1",
+ "scenarios": [
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [],
+   "name": "in_sync",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      null,
+      1793000000
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "frank",
+      "",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "frank",
+      "Your AI API account has been expired",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expired frank",
+    "removed stray key of frank"
+   ],
+   "name": "expire_due_frank",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=6;",
+   "side_calls": [
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "frank@example.invalid",
+      "Your AI API account has been expired",
+      "frank, hello:\n\nYour account has been expired and the key has been disabled.\n\nTo renew or restore it, please contact the admin. After renewal the same key works again — no reconfiguration needed.\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      null,
+      1793000000
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "erin",
+      "",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "erin",
+      "你的 AI 接口账户已到期",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ],
+     [
+      2,
+      "user.suspended",
+      5,
+      "{\"event\": \"user.suspended\", \"username\": \"erin\", \"system_user\": \"u_erin\", \"email\": \"erin@example.invalid\", \"plan\": \"Pro\", \"ssh_pubkey\": \"\", \"expires_at\": \"2026-10-26T07:33:10Z\", \"reason\": \"到期\", \"occurred_at\": \"2026-10-26T07:33:20Z\"}",
+      "pending",
+      0,
+      1793000000,
+      "",
+      1793000000,
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expired erin",
+    "removed stray key of erin"
+   ],
+   "name": "expire_due_erin_ide",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=5;",
+   "side_calls": [
+    {
+     "args": [
+      "kid5"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "erin"
+     ],
+     "call": "provision.lock_user"
+    },
+    {
+     "args": [
+      "erin"
+     ],
+     "call": "ide.stop_ide"
+    },
+    {
+     "args": [
+      "erin@example.invalid",
+      "你的 AI 接口账户已到期",
+      "erin，你好：\n\n你的账户已到期，key 已停止使用。\n\n如需续期或恢复，请联系管理员。续期后原 key 可直接继续使用，无需重新配置。\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid5"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "frank",
+      " · 删除 key 失败，将重试：gw down: remove_key",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "frank",
+      "Your AI API account has been expired",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expire frank failed: gw down: remove_key",
+    "remove key of frank failed: gw down: remove_key",
+    "remove stray key of frank failed: gw down: remove_key"
+   ],
+   "name": "expire_due_remove_fails",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=6;",
+   "side_calls": [
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "frank@example.invalid",
+      "Your AI API account has been expired",
+      "frank, hello:\n\nYour account has been expired and the key has been disabled.\n\nTo renew or restore it, please contact the admin. After renewal the same key works again — no reconfiguration needed.\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "remove_key": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      null,
+      1793000000
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "erin",
+      " · SSH 中断失败：host down: provision.lock_user · IDE 停止失败：host down: ide.stop_ide",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "erin",
+      "你的 AI 接口账户已到期",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ],
+     [
+      2,
+      "user.suspended",
+      5,
+      "{\"event\": \"user.suspended\", \"username\": \"erin\", \"system_user\": \"u_erin\", \"email\": \"erin@example.invalid\", \"plan\": \"Pro\", \"ssh_pubkey\": \"\", \"expires_at\": \"2026-10-26T07:33:10Z\", \"reason\": \"到期\", \"occurred_at\": \"2026-10-26T07:33:20Z\"}",
+      "pending",
+      0,
+      1793000000,
+      "",
+      1793000000,
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expired erin",
+    "removed stray key of erin"
+   ],
+   "name": "expire_due_lock_and_ide_fail",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=5;",
+   "side_calls": [
+    {
+     "args": [
+      "kid5"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "erin"
+     ],
+     "call": "provision.lock_user"
+    },
+    {
+     "args": [
+      "erin"
+     ],
+     "call": "ide.stop_ide"
+    },
+    {
+     "args": [
+      "erin@example.invalid",
+      "你的 AI 接口账户已到期",
+      "erin，你好：\n\n你的账户已到期，key 已停止使用。\n\n如需续期或恢复，请联系管理员。续期后原 key 可直接继续使用，无需重新配置。\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid5"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "ide.stop_ide": true,
+     "provision.lock_user": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      null,
+      1793000000
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "frank",
+      "",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.failed",
+      "frank",
+      "smtp down",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expired frank",
+    "removed stray key of frank"
+   ],
+   "name": "expire_due_mail_fails",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=6;",
+   "side_calls": [
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "frank@example.invalid",
+      "Your AI API account has been expired",
+      "frank, hello:\n\nYour account has been expired and the key has been disabled.\n\nTo renew or restore it, please contact the admin. After renewal the same key works again — no reconfiguration needed.\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "mail.send": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      null,
+      1793000000
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "frank",
+      "",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "frank",
+      "Your AI API account has been expired",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expired frank",
+    "removed stray key of frank"
+   ],
+   "name": "expire_due_hook_fails",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=6;",
+   "side_calls": [
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "frank@example.invalid",
+      "Your AI API account has been expired",
+      "frank, hello:\n\nYour account has been expired and the key has been disabled.\n\nTo renew or restore it, please contact the admin. After renewal the same key works again — no reconfiguration needed.\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "hook.run": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1793000000
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "removed leftover key of gina",
+    "removed stray key of gina"
+   ],
+   "name": "reassert_removed_gina",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE gateway_keys SET key_id='kid7' WHERE user_id=7;",
+   "side_calls": [
+    {
+     "args": [
+      "kid7"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "gina"
+     ],
+     "call": "provision.lock_user"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid7"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     },
+     {
+      "id": "kid7",
+      "name": "gina"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid-frank",
+      1793000000
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "key.repair",
+      "frank",
+      "网关里缺少该 key，已按原值重建",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "re-created key of frank"
+   ],
+   "name": "gateway_lost_frank",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "frank"
+     ],
+     "call": "gateway.find_key"
+    },
+    {
+     "args": [
+      "frank",
+      "sk-apl-frank"
+     ],
+     "call": "gateway.add_key"
+    },
+    {
+     "args": [
+      "kid-frank",
+      [
+       [
+        "30d",
+        "--tokens",
+        "1000000000000000"
+       ]
+      ]
+     ],
+     "call": "gateway.set_limits"
+    },
+    {
+     "args": [
+      "kid-frank",
+      []
+     ],
+     "call": "gateway.set_models"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid-frank",
+      1793000000
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "key.repair",
+      "frank",
+      "网关里缺少该 key，已按原值重建",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "re-created key of frank"
+   ],
+   "name": "gateway_wrong_id_frank",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "frank"
+     ],
+     "call": "gateway.find_key"
+    },
+    {
+     "args": [
+      "kid-other"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "frank",
+      "sk-apl-frank"
+     ],
+     "call": "gateway.add_key"
+    },
+    {
+     "args": [
+      "kid-frank",
+      [
+       [
+        "30d",
+        "--tokens",
+        "1000000000000000"
+       ]
+      ]
+     ],
+     "call": "gateway.set_limits"
+    },
+    {
+     "args": [
+      "kid-frank",
+      []
+     ],
+     "call": "gateway.set_models"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid-other",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "re-create key of alice failed: Nonce must be between 8 and 128 bytes"
+   ],
+   "name": "gateway_lost_alice_bad_secret",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "k-alice"
+     ],
+     "call": "gateway.find_key"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "re-create key of frank failed: gw down: add_key"
+   ],
+   "name": "gateway_repair_add_fails",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "frank"
+     ],
+     "call": "gateway.find_key"
+    },
+    {
+     "args": [
+      "frank",
+      "sk-apl-frank"
+     ],
+     "call": "gateway.add_key"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "add_key": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid-frank",
+      1793000000
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "re-create key of frank failed: gw down: set_limits"
+   ],
+   "name": "gateway_repair_limits_fail",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "frank"
+     ],
+     "call": "gateway.find_key"
+    },
+    {
+     "args": [
+      "frank",
+      "sk-apl-frank"
+     ],
+     "call": "gateway.add_key"
+    },
+    {
+     "args": [
+      "kid-frank",
+      [
+       [
+        "30d",
+        "--tokens",
+        "1000000000000000"
+       ]
+      ]
+     ],
+     "call": "gateway.set_limits"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "set_limits": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "removed stray key of gina"
+   ],
+   "name": "stray_key_gina",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid-gina-stray"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     },
+     {
+      "id": "kid-gina-stray",
+      "name": "gina"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "remove stray key of gina failed: gw down: remove_key"
+   ],
+   "name": "stray_key_remove_fails",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid-gina-stray"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "remove_key": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     },
+     {
+      "id": "kid-gina-stray",
+      "name": "gina"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "gateway unreachable: gw down: list_keys"
+   ],
+   "name": "gateway_unreachable",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "list_keys": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "hook.ok",
+      "user.activated",
+      "job 2",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ],
+     [
+      2,
+      "user.activated",
+      6,
+      "{\"e\":1}",
+      "done",
+      1,
+      1792999995,
+      "",
+      1792999900,
+      1793000000
+     ],
+     [
+      3,
+      "user.activated",
+      1,
+      "{\"e\":2}",
+      "pending",
+      1,
+      1793000500,
+      "",
+      1792999900,
+      1792999900
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [],
+   "name": "hooks_due",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);INSERT INTO hook_jobs(event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at) VALUES('user.activated',6,'{\"e\":1}','pending',0,1793000000-5,'',1793000000-100,1793000000-100);INSERT INTO hook_jobs(event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at) VALUES('user.activated',1,'{\"e\":2}','pending',1,1793000000+500,'',1793000000-100,1793000000-100);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "{\"e\":1}"
+     ],
+     "call": "hook.run"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "hook.retry",
+      "user.activated",
+      "job 2 attempt 1: exit 1: boom",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ],
+     [
+      2,
+      "user.activated",
+      6,
+      "{\"e\":1}",
+      "pending",
+      1,
+      1793000060,
+      "exit 1: boom",
+      1792999900,
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [],
+   "name": "hooks_due_fail_retry",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);INSERT INTO hook_jobs(event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at) VALUES('user.activated',6,'{\"e\":1}','pending',0,1793000000-5,'',1793000000-100,1793000000-100);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "{\"e\":1}"
+     ],
+     "call": "hook.run"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "hook.run": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "this 5-hour cycle",
+      10,
+      0.5,
+      1793000000
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [],
+   "name": "usage_due",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);DELETE FROM usage_snapshots WHERE user_id=6;",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.usage"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ],
+    "usage": {
+     "kid6": [
+      {
+       "cost_cap": null,
+       "cost_used": 0.5,
+       "period": "",
+       "tokens_cap": 100,
+       "tokens_used": 10,
+       "window": "this 5-hour cycle"
+      }
+     ]
+    }
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "usage of alice failed: gw down: usage"
+   ],
+   "name": "usage_fails",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);DELETE FROM usage_snapshots WHERE user_id IN (1,6);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid1"
+     ],
+     "call": "gateway.usage"
+    },
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.usage"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "usage": [
+      1
+     ]
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      null,
+      1793000000
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "alice",
+      "",
+      1793000000
+     ],
+     [
+      "system",
+      "hook.ok",
+      "user.suspended",
+      "job 2",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "alice",
+      "你的 AI 接口账户已到期",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ],
+     [
+      2,
+      "user.suspended",
+      1,
+      "{\"event\": \"user.suspended\", \"username\": \"alice\", \"system_user\": \"u_alice\", \"email\": \"alice@example.invalid\", \"plan\": \"Pro\", \"ssh_pubkey\": \"\", \"expires_at\": \"2026-10-26T07:33:10Z\", \"reason\": \"到期\", \"occurred_at\": \"2026-10-26T07:33:20Z\"}",
+      "done",
+      1,
+      1793000000,
+      "",
+      1793000000,
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expired alice",
+    "removed stray key of alice"
+   ],
+   "name": "expire_due_alice_hook",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=1;",
+   "side_calls": [
+    {
+     "args": [
+      "kid1"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "alice"
+     ],
+     "call": "provision.lock_user"
+    },
+    {
+     "args": [
+      "{\"event\": \"user.suspended\", \"username\": \"alice\", \"system_user\": \"u_alice\", \"email\": \"alice@example.invalid\", \"plan\": \"Pro\", \"ssh_pubkey\": \"\", \"expires_at\": \"2026-10-26T07:33:10Z\", \"reason\": \"到期\", \"occurred_at\": \"2026-10-26T07:33:20Z\"}"
+     ],
+     "call": "hook.run"
+    },
+    {
+     "args": [
+      "alice@example.invalid",
+      "你的 AI 接口账户已到期",
+      "alice，你好：\n\n你的账户已到期，key 已停止使用。\n\n如需续期或恢复，请联系管理员。续期后原 key 可直接继续使用，无需重新配置。\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid1"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      null,
+      1793000000
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "alice",
+      "",
+      1793000000
+     ],
+     [
+      "system",
+      "hook.retry",
+      "user.suspended",
+      "job 2 attempt 1: exit 1: boom",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "alice",
+      "你的 AI 接口账户已到期",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ],
+     [
+      2,
+      "user.suspended",
+      1,
+      "{\"event\": \"user.suspended\", \"username\": \"alice\", \"system_user\": \"u_alice\", \"email\": \"alice@example.invalid\", \"plan\": \"Pro\", \"ssh_pubkey\": \"\", \"expires_at\": \"2026-10-26T07:33:10Z\", \"reason\": \"到期\", \"occurred_at\": \"2026-10-26T07:33:20Z\"}",
+      "pending",
+      1,
+      1793000060,
+      "exit 1: boom",
+      1793000000,
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expired alice",
+    "removed stray key of alice"
+   ],
+   "name": "expire_due_alice_hook_fails",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=1;",
+   "side_calls": [
+    {
+     "args": [
+      "kid1"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "alice"
+     ],
+     "call": "provision.lock_user"
+    },
+    {
+     "args": [
+      "{\"event\": \"user.suspended\", \"username\": \"alice\", \"system_user\": \"u_alice\", \"email\": \"alice@example.invalid\", \"plan\": \"Pro\", \"ssh_pubkey\": \"\", \"expires_at\": \"2026-10-26T07:33:10Z\", \"reason\": \"到期\", \"occurred_at\": \"2026-10-26T07:33:20Z\"}"
+     ],
+     "call": "hook.run"
+    },
+    {
+     "args": [
+      "alice@example.invalid",
+      "你的 AI 接口账户已到期",
+      "alice，你好：\n\n你的账户已到期，key 已停止使用。\n\n如需续期或恢复，请联系管理员。续期后原 key 可直接继续使用，无需重新配置。\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "kid1"
+     ],
+     "call": "gateway.remove_key"
+    }
+   ],
+   "usr": {
+    "fail": {
+     "hook.run": true
+    },
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1793000000
+     ],
+     [
+      6,
+      "frank",
+      "active",
+      "",
+      1793259200,
+      1793000000
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      "kid6",
+      1
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      "system",
+      "mail.sent",
+      "erin",
+      "你的 AI 接口账户即将到期",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "frank",
+      "Your AI API account is about to expire",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      5,
+      "2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)",
+      99,
+      0.0,
+      1792999900
+     ],
+     [
+      5,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expiring notice to erin",
+    "expiring notice to frank"
+   ],
+   "name": "expiring_notices",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET notified_expiring_at=NULL WHERE id IN (5,6);",
+   "side_calls": [
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "erin@example.invalid",
+      "你的 AI 接口账户即将到期",
+      "erin，你好：\n\n你的账户将在约 1 天后到期。到期后 key 会停止使用，续期请联系管理员。\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [
+      "frank@example.invalid",
+      "Your AI API account is about to expire",
+      "frank, hello:\n\nYour account will expire in about 3 day(s). After expiry the key stops working; to renew, please contact the admin.\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid5",
+      "name": "k-erin"
+     },
+     {
+      "id": "kid6",
+      "name": "frank"
+     }
+    ]
+   },
+   "world": "usr"
+  },
+  {
+   "db_after": [
+    [
+     [
+      1,
+      "alice",
+      "active",
+      "",
+      1793864000,
+      1
+     ],
+     [
+      2,
+      "bob",
+      "expired",
+      "",
+      1792913600,
+      1
+     ],
+     [
+      3,
+      "carol",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      4,
+      "deleted-4-1792000000",
+      "deleted",
+      "deleted",
+      null,
+      1
+     ],
+     [
+      5,
+      "erin",
+      "active",
+      "",
+      1793003600,
+      1
+     ],
+     [
+      6,
+      "frank",
+      "expired",
+      "",
+      1792999990,
+      1
+     ],
+     [
+      7,
+      "gina",
+      "suspended",
+      "unpaid",
+      1793432000,
+      1
+     ],
+     [
+      8,
+      "ivan",
+      "invited",
+      "",
+      null,
+      1
+     ],
+     [
+      9,
+      "judy",
+      "invited",
+      "",
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      1,
+      "k-alice",
+      "kid1",
+      1
+     ],
+     [
+      5,
+      "k-erin",
+      "kid5",
+      1
+     ],
+     [
+      6,
+      "frank",
+      null,
+      1793000000
+     ],
+     [
+      7,
+      "gina",
+      null,
+      1793000000
+     ]
+    ],
+    [
+     [
+      "system",
+      "user.expire",
+      "frank",
+      "",
+      1793000000
+     ],
+     [
+      "system",
+      "mail.sent",
+      "frank",
+      "Your AI API account has been expired",
+      1793000000
+     ]
+    ],
+    [
+     [
+      1,
+      "user.suspended",
+      5,
+      "{}",
+      "failed",
+      5,
+      1,
+      "exit 2: <bad>",
+      1750000000,
+      1750000001
+     ]
+    ],
+    [
+     [
+      1,
+      "old",
+      1,
+      0.1,
+      1792910000
+     ],
+     [
+      1,
+      "every 7 days",
+      1234567,
+      0.5,
+      1792992800
+     ],
+     [
+      1,
+      "this 5-hour cycle",
+      12,
+      1.25,
+      1792992800
+     ],
+     [
+      6,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ],
+     [
+      1,
+      "w",
+      0,
+      0.0,
+      1792999990
+     ]
+    ]
+   ],
+   "db_after_queries": [
+    "SELECT id,username,status,reason,expires_at,notified_expiring_at FROM users ORDER BY id",
+    "SELECT user_id,key_name,key_id,updated_at FROM gateway_keys ORDER BY user_id",
+    "SELECT actor,action,target,detail,created_at FROM audit_log WHERE id>3 ORDER BY id",
+    "SELECT id,event,user_id,payload,status,attempts,next_at,last_error,created_at,updated_at FROM hook_jobs ORDER BY id",
+    "SELECT user_id,window,tokens_used,cost_used,recorded_at FROM usage_snapshots ORDER BY id"
+   ],
+   "logs": [
+    "expired frank",
+    "removed leftover key of gina",
+    "re-create key of erin failed: Nonce must be between 8 and 128 bytes",
+    "removed stray key of gina"
+   ],
+   "name": "everything_at_once",
+   "req_sql": "UPDATE users SET notified_expiring_at=1;INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(5,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(6,'w',0,0,1793000000-10);INSERT INTO usage_snapshots(user_id,window,tokens_used,cost_used,recorded_at) VALUES(1,'w',0,0,1793000000-10);UPDATE users SET expires_at=1793000000-10 WHERE id=6;UPDATE gateway_keys SET key_id='kid7' WHERE user_id=7;DELETE FROM usage_snapshots WHERE user_id=5;",
+   "side_calls": [
+    {
+     "args": [
+      "kid6"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "frank@example.invalid",
+      "Your AI API account has been expired",
+      "frank, hello:\n\nYour account has been expired and the key has been disabled.\n\nTo renew or restore it, please contact the admin. After renewal the same key works again — no reconfiguration needed.\n\nhttps://node.example.invalid/portal\n"
+     ],
+     "call": "mail.send"
+    },
+    {
+     "args": [
+      "kid7"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "gina"
+     ],
+     "call": "provision.lock_user"
+    },
+    {
+     "args": [],
+     "call": "gateway.list_keys"
+    },
+    {
+     "args": [
+      "k-erin"
+     ],
+     "call": "gateway.find_key"
+    },
+    {
+     "args": [
+      "kid7"
+     ],
+     "call": "gateway.remove_key"
+    },
+    {
+     "args": [
+      "kid5"
+     ],
+     "call": "gateway.usage"
+    }
+   ],
+   "usr": {
+    "keys": [
+     {
+      "id": "kid1",
+      "name": "k-alice"
+     },
+     {
+      "id": "kid7",
+      "name": "gina"
+     }
+    ]
+   },
+   "world": "usr"
+  }
+ ],
+ "session_secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "t0": 1793000000,
+ "ui_version": "1.0.60",
+ "usage": [],
+ "worlds": {
+  "usr": {
+   "env": {
+    "PLATFORM_BASE_URL": "https://node.example.invalid",
+    "PLATFORM_DESKTOP_PAIRING_ENABLED": "",
+    "PLATFORM_GATEWAY_URL": "https://gw.example.invalid",
+    "PLATFORM_HOOK_CMD": "/usr/local/bin/ssh-hook --json",
+    "PLATFORM_IDE_ENABLED": "1",
+    "PLATFORM_IDE_URL_TEMPLATE": "https://{host_label}.ide.example.invalid/",
+    "PLATFORM_INVITE_DAYS": "7",
+    "PLATFORM_LOGIN_GITHUB_CLIENT_ID": "",
+    "PLATFORM_LOGIN_GITHUB_CLIENT_SECRET": "",
+    "PLATFORM_LOGIN_GOOGLE_CLIENT_ID": "gid.apps",
+    "PLATFORM_LOGIN_GOOGLE_CLIENT_SECRET": "gsecret",
+    "PLATFORM_SMTP_FROM": "",
+    "PLATFORM_SMTP_HOST": "",
+    "PLATFORM_SSH_ENABLED": "1",
+    "PLATFORM_SSH_HOST": "ssh.example.invalid",
+    "PLATFORM_SSH_PORT": "2222"
+   },
+   "sql": "BEGIN TRANSACTION;\nCREATE TABLE admins (\n    id INTEGER PRIMARY KEY,\n    username TEXT UNIQUE NOT NULL,\n    password_hash TEXT NOT NULL,\n    -- active | disabled\n    status TEXT NOT NULL DEFAULT 'active',\n    must_change INTEGER NOT NULL DEFAULT 0,  -- 临时/初始密码登录后强制改密\n    failed_attempts INTEGER NOT NULL DEFAULT 0,\n    locked_until INTEGER,\n    last_login_at INTEGER,\n    created_at INTEGER NOT NULL,\n    updated_at INTEGER NOT NULL\n);\nINSERT INTO \"admins\" VALUES(1,'admin','$2b$04$fixedsaltfixedsaltfixe8WasvtKxOMzd0L3awelC4AWaGfU/GVu','active',0,0,NULL,NULL,1,1);\nCREATE TABLE audit_log (\n    id INTEGER PRIMARY KEY,\n    actor TEXT NOT NULL,\n    action TEXT NOT NULL,\n    target TEXT NOT NULL DEFAULT '',\n    detail TEXT NOT NULL DEFAULT '',\n    created_at INTEGER NOT NULL\n);\nINSERT INTO \"audit_log\" VALUES(1,'admin','user.activate','alice','',1750000000);\nINSERT INTO \"audit_log\" VALUES(2,'admin','user.renew','alice','+30天',1760000000);\nINSERT INTO \"audit_log\" VALUES(3,'admin','user.limits.set','alice','day_tokens=套餐 · SSH 中断失败：x',1760000001);\nCREATE TABLE distribution_events (\n    id INTEGER PRIMARY KEY,\n    distribution_id INTEGER NOT NULL REFERENCES distributions(id),\n    action TEXT NOT NULL,                 -- issued | renewed | expired | revoked | downloaded\n    detail TEXT NOT NULL DEFAULT '',\n    actor TEXT NOT NULL DEFAULT '',\n    created_at INTEGER NOT NULL\n);\nCREATE TABLE distributions (\n    id INTEGER PRIMARY KEY,\n    order_id TEXT NOT NULL UNIQUE,        -- 订单号，如 DIST-20261018-001\n    buyer_name TEXT NOT NULL,             -- 买家标识\n    buyer_contact TEXT NOT NULL DEFAULT '', -- 联系方式（邮箱/微信）\n    delivery_mode TEXT NOT NULL,          -- repo | package\n    repo_url TEXT NOT NULL DEFAULT '',    -- 私有仓库地址（repo 模式）\n    deploy_key_id INTEGER,                -- GitHub deploy key ID（repo 模式）\n    deploy_key_title TEXT NOT NULL DEFAULT '',\n    package_path TEXT NOT NULL DEFAULT '', -- 水印包路径（package 模式）\n    download_token TEXT,                  -- 限时下载 token（package 模式，内网备用）\n    gh_download_url TEXT NOT NULL DEFAULT '', -- GitHub 下载说明（package 模式走公网）\n    status TEXT NOT NULL DEFAULT 'active', -- active | expired | revoked\n    expires_at INTEGER NOT NULL,\n    created_at INTEGER NOT NULL,\n    renewed_at INTEGER,\n    revoked_at INTEGER,\n    note TEXT NOT NULL DEFAULT ''\n);\nCREATE TABLE feedback (\n    id INTEGER PRIMARY KEY,\n    created_at INTEGER NOT NULL,\n    title TEXT NOT NULL,                  -- 问题标题\n    category TEXT NOT NULL DEFAULT '故障', -- 故障 | 功能建议 | 使用咨询 | 其他\n    content TEXT NOT NULL,                -- 问题描述\n    contact TEXT NOT NULL DEFAULT '',     -- 联系方式（可选）\n    page_url TEXT NOT NULL DEFAULT '',    -- 出问题的页面\n    status TEXT NOT NULL DEFAULT 'new'    -- new 待处理 | done 已处理\n);\nCREATE TABLE gateway_keys (\n    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,\n    key_name TEXT UNIQUE NOT NULL,\n    key_id TEXT,                          -- NULL while removed from the gateway\n    secret_enc BLOB NOT NULL,\n    shown INTEGER NOT NULL DEFAULT 0,     -- the secret is shown to the user once\n    updated_at INTEGER NOT NULL\n);\nINSERT INTO \"gateway_keys\" VALUES(1,'k-alice','kid1',X'00',1,1);\nINSERT INTO \"gateway_keys\" VALUES(5,'k-erin','kid5',X'00',1,1);\nINSERT INTO \"gateway_keys\" VALUES(6,'frank','kid6',X'000000000000000000000006CC0B37D14E87258B046BB2E04AD49AE6D5E387CF9E799AA241B28969',0,1);\nINSERT INTO \"gateway_keys\" VALUES(7,'gina',NULL,X'000000000000000000000007D6A209ECE417B54C871592EC64779DE9A68A30C8CF8F98EB65F2A6',1,1);\nCREATE TABLE hook_jobs (\n    id INTEGER PRIMARY KEY,\n    event TEXT NOT NULL,\n    user_id INTEGER,\n    payload TEXT NOT NULL,                -- JSON handed to the hook on stdin\n    status TEXT NOT NULL DEFAULT 'pending', -- pending | done | failed\n    attempts INTEGER NOT NULL DEFAULT 0,\n    next_at INTEGER NOT NULL,\n    last_error TEXT NOT NULL DEFAULT '',\n    created_at INTEGER NOT NULL,\n    updated_at INTEGER NOT NULL\n);\nINSERT INTO \"hook_jobs\" VALUES(1,'user.suspended',5,'{}','failed',5,1,'exit 2: <bad>',1750000000,1750000001);\nCREATE TABLE ide_access (\n    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,\n    port INTEGER NOT NULL,\n    -- 临时密码的加密副本：仅在 temp=1 期间保留，供门户向用户本人展示；\n    -- 用户改密后立即清空，平台只留 bcrypt 哈希。\n    secret_enc BLOB,\n    pw_hash TEXT NOT NULL,\n    temp INTEGER NOT NULL DEFAULT 1,      -- 1 = 临时密码，门户强制先改密\n    updated_at INTEGER NOT NULL\n);\nINSERT INTO \"ide_access\" VALUES(5,18105,NULL,'x',0,1);\nCREATE TABLE im_messages (\n    id INTEGER PRIMARY KEY,\n    thread_id INTEGER NOT NULL REFERENCES im_threads(id),\n    sender TEXT NOT NULL CHECK(sender IN ('admin','user')),\n    body TEXT NOT NULL,\n    created_at INTEGER NOT NULL\n);\nCREATE TABLE im_threads (\n    id INTEGER PRIMARY KEY,\n    user_id INTEGER UNIQUE NOT NULL REFERENCES users(id),\n    created_at INTEGER NOT NULL,\n    last_at INTEGER NOT NULL DEFAULT 0,\n    last_sender TEXT NOT NULL DEFAULT '',\n    admin_seen_id INTEGER NOT NULL DEFAULT 0,\n    user_seen_id INTEGER NOT NULL DEFAULT 0\n);\nCREATE TABLE invites (\n    token TEXT PRIMARY KEY,\n    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n    expires_at INTEGER NOT NULL,\n    used_at INTEGER,\n    kind TEXT NOT NULL DEFAULT 'invite'\n);\nINSERT INTO \"invites\" VALUES('inv8tok',8,1793086400,NULL,'invite');\nINSERT INTO \"invites\" VALUES('inv9tok',9,1793086400,NULL,'invite');\nINSERT INTO \"invites\" VALUES('invold',8,1792999999,NULL,'invite');\nINSERT INTO \"invites\" VALUES('rst1tok',1,1793086400,NULL,'reset');\nINSERT INTO \"invites\" VALUES('rstused',1,1793086400,1792999995,'reset');\nCREATE TABLE kv_store (\n    key TEXT PRIMARY KEY,\n    value BLOB NOT NULL,\n    updated_at INTEGER NOT NULL\n);\nINSERT INTO \"kv_store\" VALUES('pay_stripe_enabled',X'0000000000000000000000013A42371877647A4BB5FFEB65B0A1893F49',1793000000);\nINSERT INTO \"kv_store\" VALUES('pay_stripe_environment',X'0000000000000000000000024C3535859D0A493C04B4AE64D9E3025F408EF9C6',1793000000);\nINSERT INTO \"kv_store\" VALUES('pay_stripe_api_key',X'000000000000000000000003B52FA8BC7242B8094B06931839F72083B3F3D8B8E061F696EFBB92',1793000000);\nINSERT INTO \"kv_store\" VALUES('pay_stripe_webhook_secret',X'000000000000000000000004E3D973CA3AA69E283F02EEF4B2C6F6AABB62949B7C0F2BAE46',1793000000);\nINSERT INTO \"kv_store\" VALUES('smtp_host',X'000000000000000000000005FD93D2DEE66DF0075AD122D6878F9F315F7C735DB71AE729BA01F4932D5E049B34F88318',1793000000);\nINSERT INTO \"kv_store\" VALUES('smtp_from',X'000000000000000000000006D10F37C25B9B6494366FA4EA241032B6983F1A1FA3FC5020E7AFBB7733A00E463112ADFE373FFC7C',1793000000);\nCREATE TABLE payment_offers (\n id INTEGER PRIMARY KEY,plan_id INTEGER NOT NULL REFERENCES plans(id),amount INTEGER NOT NULL,\n currency TEXT NOT NULL,kind TEXT NOT NULL,interval TEXT NOT NULL,enabled INTEGER NOT NULL,\n updated_at INTEGER NOT NULL,UNIQUE(plan_id,kind,interval));\nINSERT INTO \"payment_offers\" VALUES(1,1,1999,'usd','once','',1,1);\nINSERT INTO \"payment_offers\" VALUES(2,1,999,'usd','subscription','month',1,1);\nINSERT INTO \"payment_offers\" VALUES(3,2,500,'eur','once','',0,1);\nCREATE TABLE payment_orders (\n id TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),offer_id INTEGER NOT NULL,\n plan_id INTEGER NOT NULL,plan_name TEXT NOT NULL,days INTEGER NOT NULL,amount INTEGER NOT NULL,\n currency TEXT NOT NULL,kind TEXT NOT NULL,interval TEXT NOT NULL,provider TEXT NOT NULL,\n provider_ref TEXT NOT NULL DEFAULT '',checkout_url TEXT NOT NULL DEFAULT '',\n state TEXT NOT NULL DEFAULT 'creating',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);\nINSERT INTO \"payment_orders\" VALUES('ord-a',1,1,1,'Pro',30,1999,'usd','once','','stripe','','','applied',1790000000,1);\nINSERT INTO \"payment_orders\" VALUES('ord-b',1,2,1,'Pro',30,999,'usd','subscription','month','stripe','','','weird_state',1790000100,1);\nCREATE TABLE payment_receipts (\n provider TEXT NOT NULL,receipt_id TEXT NOT NULL,order_id TEXT NOT NULL,\n amount INTEGER NOT NULL,currency TEXT NOT NULL,period_end INTEGER NOT NULL DEFAULT 0,\n state TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(provider,receipt_id));\nCREATE TABLE payment_subscriptions (\n id TEXT PRIMARY KEY,order_id TEXT NOT NULL,user_id INTEGER NOT NULL,customer_id TEXT NOT NULL,\n state TEXT NOT NULL,cancel_at_period_end INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL);\nINSERT INTO \"payment_subscriptions\" VALUES('sub_1','ord-b',1,'cus','active',0,5);\nINSERT INTO \"payment_subscriptions\" VALUES('sub_2','ord-b',1,'cus','past_due',1,4);\nCREATE TABLE plans (\n    id INTEGER PRIMARY KEY,\n    name TEXT UNIQUE NOT NULL,\n    name_en TEXT NOT NULL DEFAULT '',\n    name_zh TEXT NOT NULL DEFAULT '',\n    ai_category_en TEXT NOT NULL DEFAULT '',\n    ai_category_zh TEXT NOT NULL DEFAULT '',\n    desc_en TEXT NOT NULL DEFAULT '',\n    desc_zh TEXT NOT NULL DEFAULT '',\n    duration_days INTEGER NOT NULL,\n    -- the gateway enforces these per key; NULL is no cap\n    win5h_tokens INTEGER, win5h_cost REAL,\n    week_tokens INTEGER, week_cost REAL,\n    month_tokens INTEGER, month_cost REAL,\n    day_tokens INTEGER, day_cost REAL,\n    concurrency INTEGER,\n    models TEXT NOT NULL DEFAULT '',      -- space-separated patterns, '' = every model\n    ssh_access INTEGER NOT NULL DEFAULT 0,\n    created_at INTEGER NOT NULL\n);\nINSERT INTO \"plans\" VALUES(1,'Pro','Pro EN','专业版','Coding','编程','Fast & <safe>','快速，\"安全\"',30,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'claude-* gpt-4o',1,1);\nINSERT INTO \"plans\" VALUES(2,'Basic','','','','','','',7,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'',0,1);\nINSERT INTO \"plans\" VALUES(3,'Spare','','','','','','',14,NULL,25.0,5000000,NULL,NULL,40.0,1000000,2.5,4,'gpt-* o3',0,1);\nCREATE TABLE portal_oauth_states (\n      state_hash TEXT PRIMARY KEY, provider TEXT NOT NULL,\n      browser_hash TEXT NOT NULL, verifier TEXT NOT NULL,\n      nonce TEXT NOT NULL, expires_at INTEGER NOT NULL);\nINSERT INTO \"portal_oauth_states\" VALUES('68e170118d612b10832d991801c33ff921f470e2e057581d11652723e37f3b7f','google','c154581c92d1da239f042bbd4c289a9bbd4bc86d9fb90205afec9eb762063e5d','verif1','nonce1',1793000600);\nINSERT INTO \"portal_oauth_states\" VALUES('0c7e4bc57ad2b7d41133091f979ebe92b79db0df7baf8c5c69e589ea2b80f726','github','c154581c92d1da239f042bbd4c289a9bbd4bc86d9fb90205afec9eb762063e5d','verif2','nonce2',1793000600);\nCREATE TABLE request_audit_records (\n id INTEGER PRIMARY KEY,created_at INTEGER NOT NULL,user_id INTEGER,model TEXT NOT NULL,\n path TEXT NOT NULL,session_fp TEXT NOT NULL,text_enc BLOB NOT NULL,truncated INTEGER NOT NULL);\nCREATE TABLE review_events (\n id INTEGER PRIMARY KEY,created_at INTEGER NOT NULL,user_id INTEGER,kind TEXT NOT NULL,\n model TEXT NOT NULL,score INTEGER NOT NULL,rules TEXT NOT NULL,blocked INTEGER NOT NULL,mode TEXT NOT NULL);\nCREATE TABLE upstreams (\n    provider_id TEXT PRIMARY KEY,\n    name TEXT NOT NULL,\n    kind TEXT NOT NULL,                   -- api | local\n    url TEXT NOT NULL,\n    models TEXT NOT NULL DEFAULT '',\n    last_test_at INTEGER,\n    last_test_ok INTEGER,\n    last_test_out TEXT NOT NULL DEFAULT '',\n    created_at INTEGER NOT NULL\n, last_test_ms INTEGER);\nCREATE TABLE usage_snapshots (\n    id INTEGER PRIMARY KEY,\n    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n    window TEXT NOT NULL,\n    tokens_used INTEGER NOT NULL,\n    cost_used REAL NOT NULL,\n    recorded_at INTEGER NOT NULL\n);\nINSERT INTO \"usage_snapshots\" VALUES(1,1,'old',1,0.1,1792910000);\nINSERT INTO \"usage_snapshots\" VALUES(2,1,'every 7 days',1234567,0.5,1792992800);\nINSERT INTO \"usage_snapshots\" VALUES(3,1,'this 5-hour cycle',12,1.25,1792992800);\nINSERT INTO \"usage_snapshots\" VALUES(4,5,'2026-10-20 00:00 → 2026-10-27 00:00 (7-day cycle)',99,0.0,1792999900);\nCREATE TABLE user_profiles (\n    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,\n    display_name TEXT NOT NULL DEFAULT '',\n    timezone TEXT NOT NULL DEFAULT 'UTC',\n    avatar_file TEXT NOT NULL DEFAULT '',\n    updated_at INTEGER NOT NULL\n);\nINSERT INTO \"user_profiles\" VALUES(1,'Alice <A>','UTC','',5);\nCREATE TABLE users (\n    id INTEGER PRIMARY KEY,\n    username TEXT UNIQUE NOT NULL,\n    email TEXT NOT NULL DEFAULT '',\n    password_hash TEXT,\n    -- invited | active | suspended | expired\n    status TEXT NOT NULL,\n    plan_id INTEGER REFERENCES plans(id),\n    expires_at INTEGER,\n    reason TEXT NOT NULL DEFAULT '',\n    ssh_pubkey TEXT NOT NULL DEFAULT '',\n    notified_expiring_at INTEGER,\n    ugroup TEXT NOT NULL DEFAULT 'all',\n    ssh_access INTEGER NOT NULL DEFAULT 0,\n    -- 用户级单独限制：NULL = 跟随套餐，非空覆盖套餐同字段\n    win5h_tokens INTEGER, win5h_cost REAL,\n    day_tokens INTEGER, day_cost REAL, week_tokens INTEGER, week_cost REAL,\n    month_tokens INTEGER, month_cost REAL,\n    concurrency INTEGER,\n    created_at INTEGER NOT NULL\n, lang TEXT NOT NULL DEFAULT 'zh');\nINSERT INTO \"users\" VALUES(1,'alice','alice@example.invalid','$2b$04$fixedsaltfixedsaltfixe8WasvtKxOMzd0L3awelC4AWaGfU/GVu','active',1,1793864000,'','',NULL,'all',0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'zh');\nINSERT INTO \"users\" VALUES(2,'bob','bob@example.invalid','$2b$04$fixedsaltfixedsaltfixe8WasvtKxOMzd0L3awelC4AWaGfU/GVu','expired',2,1792913600,'','',NULL,'all',0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'zh');\nINSERT INTO \"users\" VALUES(3,'carol','carol@example.invalid','$2b$04$fixedsaltfixedsaltfixe8WasvtKxOMzd0L3awelC4AWaGfU/GVu','invited',NULL,NULL,'','',NULL,'all',0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'zh');\nINSERT INTO \"users\" VALUES(4,'deleted-4-1792000000','','','deleted',NULL,NULL,'deleted','',NULL,'all',0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'zh');\nINSERT INTO \"users\" VALUES(5,'erin','erin@example.invalid','$2b$04$fixedsaltfixedsaltfixe8WasvtKxOMzd0L3awelC4AWaGfU/GVu','active',1,1793003600,'','ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl erin@host',NULL,'claude',1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'zh');\nINSERT INTO \"users\" VALUES(6,'frank','frank@example.invalid','$2b$04$fixedsaltfixedsaltfixe8WasvtKxOMzd0L3awelC4AWaGfU/GVu','active',2,1793259200,'','',NULL,'openai',0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'en');\nINSERT INTO \"users\" VALUES(7,'gina','gina@example.invalid','$2b$04$fixedsaltfixedsaltfixe8WasvtKxOMzd0L3awelC4AWaGfU/GVu','suspended',1,1793432000,'unpaid','',NULL,'all',0,NULL,NULL,777,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'zh');\nINSERT INTO \"users\" VALUES(8,'ivan','ivan@example.invalid',NULL,'invited',1,NULL,'','',NULL,'all',1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'zh');\nINSERT INTO \"users\" VALUES(9,'judy','',NULL,'invited',2,NULL,'','',NULL,'openai',0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1700000000,'zh');\nCREATE INDEX hook_due ON hook_jobs(status, next_at);\nCREATE INDEX dist_order ON distributions(order_id);\nCREATE INDEX dist_status_exp ON distributions(status, expires_at);\nCREATE INDEX usage_user ON usage_snapshots(user_id, recorded_at);\nCREATE INDEX idx_im_messages_thread ON im_messages(thread_id, id);\nCREATE INDEX request_audit_time ON request_audit_records(created_at);\nCOMMIT;"
+  }
+ }
+}

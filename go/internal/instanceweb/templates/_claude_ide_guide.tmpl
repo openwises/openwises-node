@@ -1,0 +1,21 @@
+
+<div id="claude-ide-guide" class="quick-guide">
+{{if and (eq $.u.status "active") (not $.ide.temp)}}
+<form method="post" action="/portal/ide/claude/prepare" class="guide-action">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<button type="submit" class="btn btn-primary btn-sm">{{l8 "Configure Claude" "配置 Claude"}}</button>
+{{help "claude-config-help" (l8 "Sets up your own plan connection. No manual key entry." "首次使用或出现登录提示时点击。平台自动配置本人套餐，无需填写 Key。")}}
+</form>
+{{end}}
+<ol class="guide-steps">
+<li><a class="guide-link" href="{{$.ide.url}}" target="_blank" rel="noopener">{{l8 "Open workspace" "打开工作台"}} ↗</a></li>
+<li>{{l8 "Enable Claude in Extensions." "在「扩展」中启用 Claude。"}} {{help "claude-enable-help" (l8 "Press Ctrl+Shift+X (Mac: Cmd+Shift+X). Search Anthropic.claude-code, then choose Enable." "按 Ctrl+Shift+X（Mac 按 Cmd+Shift+X），搜索 Anthropic.claude-code，点击「启用」。")}}</li>
+<li>{{l8 "Reload the window, then open Claude." "重载窗口，打开左侧 Claude。"}} {{help "claude-reload-help" (l8 "Open the bottom-left gear menu, choose Command Palette, then Developer: Reload Window. Open Claude and choose a plan model." "点击左下角齿轮 → 命令面板，搜索并选择 Developer: Reload Window。随后打开 Claude，选择套餐支持的模型。")}}</li>
+</ol>
+<p>{{l8 "No personal Claude login or manual key is required." "无需登录个人 Claude 账号或填写 Key。"}}</p>
+<details class="guide-troubleshooting"><summary>{{l8 "Troubleshooting" "无法使用？"}}</summary>
+<ul class="issue-actions"><li>{{l8 "Sign-in prompt or 401/403: configure Claude again. If it persists, " "提示登录或 401/403：重新点击「配置 Claude」；仍失败请"}}<a class="guide-link" href="mailto:Hello@openwises.com">{{l8 "contact support" "联系官方"}}（Hello@openwises.com）</a>。</li><li>{{l8 "Disconnected (1006): refresh the workspace. If it repeats, " "连接断开（1006）：刷新工作台；反复出现请"}}<a class="guide-link" href="mailto:Hello@openwises.com">{{l8 "contact support" "联系官方"}}（Hello@openwises.com）</a>。</li></ul>
+<p class="notice-danger">{{l8 "Send the error message only. Never send keys or passwords." "反馈时只提供报错，不要发送 Key 或密码。"}}</p>
+</details>
+<p class="muted small">{{l8 "Local history: open Explorer → Claude Local History, right-click a conversation and select Permanently Delete. The bottom status-bar entry remains available." "删除本地历史：资源管理器 → Claude 本地历史，右键对话 → 永久删除；也可使用底部状态栏入口。"}} {{help "claude-delete-help" (l8 "Select one conversation and confirm permanent deletion. Claude’s Archive action does not delete it. Close all Claude CLI processes; if Claude remains active, disable the Claude extension and reload every IDE window for this account. Re-enable it after deletion. Project files, existing backups and remote copies are excluded." "选择一条对话并确认永久删除；原生 Archive 仅归档。先退出所有 Claude CLI；若仍提示运行中，在扩展列表禁用 Claude，并重载此账号的所有 IDE 窗口，删除后再启用。项目文件、旧备份及远端副本不在删除范围。")}}</p>
+</div>

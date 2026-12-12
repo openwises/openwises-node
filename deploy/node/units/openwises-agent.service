@@ -1,0 +1,20 @@
+# OpenWises node: instance agent (heartbeat, connector, offers, orders).
+# Enabled by the installer after the owner confirmed the node.
+[Unit]
+Description=OpenWises instance agent
+After=network-online.target openwises-instance-web.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/opt/openwises/current/bin/openwises-agent run --config %h/agent/config.json --state-dir %h/agent --apply
+UnsetEnvironment=HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+NoNewPrivileges=yes
+UMask=0077
+MemoryMax=256M
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

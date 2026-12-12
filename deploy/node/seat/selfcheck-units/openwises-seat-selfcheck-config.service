@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenWises seat self-check after a node config change
+StartLimitIntervalSec=300
+StartLimitBurst=20
+[Service]
+Type=oneshot
+# let the instance web finish applying the config first
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/local/sbin/openwises-seat-selfcheck --heal
+TimeoutStartSec=240
+Nice=10

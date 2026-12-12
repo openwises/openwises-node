@@ -1,0 +1,14 @@
+/* Canonical compact footer: website and customer assets are derived from this file. */
+.openwises-site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;box-sizing:border-box;margin-top:24px;padding:16px 0;border-top:1px solid var(--openwises-border,#dce7ef);font-size:var(--openwises-type-caption,14px);line-height:1.6;color:var(--openwises-muted,#64748b)}
+.openwises-site-footer .openwises-footer-contact{margin:0;text-align:left;font-size:inherit;line-height:inherit}
+.openwises-site-footer .openwises-footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 18px;margin-left:auto;font-size:inherit}
+.openwises-site-footer a{font-size:inherit;white-space:nowrap;text-decoration:none}
+.openwises-site-footer a:hover{text-decoration:underline}
+.openwises-site-footer a:focus-visible{outline:2px solid var(--openwises-focus,#1776a8);outline-offset:4px;border-radius:3px}
+.openwises-marketing>.openwises-site-footer{width:calc(100% - 48px);max-width:1200px;margin:24px auto 0}
+@media(max-width:600px){.openwises-site-footer{gap:8px 12px;padding-top:12px}.openwises-site-footer .openwises-footer-links{justify-content:flex-start;margin-left:0}.openwises-marketing>.openwises-site-footer{width:calc(100% - 40px)}}
+
+/* 2026-11-09: links on the left, contact line on the right (owner request) */
+.openwises-site-footer .openwises-footer-links{justify-content:flex-start;margin-left:0}
+.openwises-site-footer .openwises-footer-contact{margin-left:auto;text-align:right}
+@media(max-width:600px){.openwises-site-footer .openwises-footer-contact{margin-left:0;text-align:left}}

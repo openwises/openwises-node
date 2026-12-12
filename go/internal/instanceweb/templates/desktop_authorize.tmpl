@@ -1,0 +1,13 @@
+{{define "portal_body"}}
+<div class="card" style="max-width:600px;margin:24px auto">
+<h1>{{l8 "Connect desktop app" "连接桌面客户端"}}</h1>
+<p>{{$.desktop_site}}</p>
+<p>{{l8 "Authorize this app to access your account on this site." "允许客户端连接你在本站的账号。其他站点的账号和套餐互不共享。"}}</p>
+<ul>{{range $loop_index, $scope := $.desktop_scopes}}<li>{{at (dict "profile" "账号信息" "billing" "套餐状态" "ai:chat" "套餐内的 AI 使用权限" "workspace:remote" "远程工作区权限") $scope}}</li>{{end}}</ul>
+<p class="notice-danger">{{l8 "Continue only if you just started this connection in your desktop app." "仅在你刚从桌面客户端发起连接时继续。"}}</p>
+<form method="post" action="/portal/desktop/authorize">
+<input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="consent" value="{{$.desktop_consent}}">
+<button class="btn" name="action" value="allow">{{l8 "Allow connection" "允许连接"}}</button>
+<button class="btn btn-secondary" name="action" value="deny">{{l8 "Cancel" "取消"}}</button>
+</form></div>
+{{end}}

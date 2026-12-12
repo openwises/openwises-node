@@ -1,0 +1,28 @@
+#!/bin/bash
+# openwises-node-status --json (container edition, 1.0.14): one JSON line for
+# OpenWises Desktop's node card and the host scripts (OWNODE line). Read-only,
+# runs as root, about 1 s, no sudo (setpriv: no PAM lines), no secrets:
+#   {"node_id","node_no","connected","agent","state","version","public_origin"}
+# node_no is 0: the agent does not know the centre's number (Desktop asks).
+set -u
+[[ "${1:-}" == --json ]] || { echo "usage: openwises-node-status --json" >&2; exit 2; }
+A=/var/lib/openwises/agent
+B=/opt/openwises/current/bin
+U=/var/lib/openwises/.config/systemd/user
+ver="$(tr -cd '0-9.' < /usr/local/share/openwises-container/VERSION 2>/dev/null)"
+iid=""
+[[ -s $A/config.json ]] && iid="$(sqlite3 :memory: "SELECT json_extract(CAST(readfile('$A/config.json') AS TEXT), '\$.binding.instance_id');" 2>/dev/null | tr -cd '0-9a-f-')"
+[[ "$iid" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || iid=""
+st=""
+if [[ -x $B/openwises-agent && -s $A/config.json ]] && g="$(id -g openwises 2>/dev/null)"; then
+  st="$(cd /tmp && timeout 5 setpriv --reuid=openwises --regid="$g" --init-groups -- env -i HOME=/var/lib/openwises PATH=/usr/bin:/bin \
+    "$B/openwises-agent" status --config "$A/config.json" --state-dir "$A" 2>/dev/null | head -c 65536)"
+fi
+state="$(printf '%s' "$st" | grep -o '"state":"[a-z_]*"' | head -n1 | cut -d'"' -f4)"
+connected=false; [[ "$st" == *'"connected":true'* ]] && connected=true
+agent="$(timeout 3 systemctl --user -M openwises@ show -p ActiveState --value openwises-agent.service 2>/dev/null)"
+case "$agent" in active) ;; failed) ;; *) agent=inactive ;; esac
+origin="$(grep -o 'PLATFORM_BASE_URL=https://[a-z0-9.-]*' "$U/openwises-instance-web.service.d/91-openwises-public-origin.conf" 2>/dev/null | head -n1 | cut -d= -f2)"
+[[ "$origin" =~ ^https://[a-z0-9.-]+$ ]] && origin="\"$origin\"" || origin=null
+printf '{"node_id":"%s","node_no":0,"connected":%s,"agent":"%s","state":"%s","version":"%s","public_origin":%s}\n' \
+  "$iid" "$connected" "$agent" "${state:-uninitialized}" "$ver" "$origin"

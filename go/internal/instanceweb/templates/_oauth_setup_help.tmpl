@@ -1,0 +1,12 @@
+{{$default_lang := ui8code}}
+<details class="settings-help" data-help-default-lang="{{$default_lang}}" style="--help-accent:#0f766e">
+<summary><span data-help-title data-title-en="{{l8at "en" "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}" data-title-zh="{{l8at "zh" "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}" data-title-vi="{{l8at "vi" "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}" data-title-fr="{{l8at "fr" "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}" data-title-de="{{l8at "de" "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}" data-title-es="{{l8at "es" "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}" data-title-id="{{l8at "id" "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}" data-title-th="{{l8at "th" "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}">{{l8at $default_lang "Detailed setup and troubleshooting" "详细配置步骤与常见错误"}}</span></summary>
+<div class="settings-help-tabs" role="tablist" aria-label="{{l8at $default_lang "Guide language" "说明语言"}}">
+{{range $loop_index, $_pair := siteLangTabs}}{{$help_lang := index $_pair 0}}{{$label := index $_pair 1}}<button type="button" role="tab" id="help-oauth-{{$.provider}}-{{$help_lang}}-tab" aria-controls="help-oauth-{{$.provider}}-{{$help_lang}}" aria-selected="{{cond (eq $help_lang $default_lang) "true" "false"}}" tabindex="{{cond (eq $help_lang $default_lang) "0" "-1"}}" data-help-lang="{{$help_lang}}">{{$label}}</button>{{end}}
+</div>
+{{range $loop_index, $_pair := siteLangTabs}}{{$help_lang := index $_pair 0}}<section class="settings-help-content" role="tabpanel" id="help-oauth-{{$.provider}}-{{$help_lang}}" aria-labelledby="help-oauth-{{$.provider}}-{{$help_lang}}-tab" lang="{{$help_lang}}" data-help-panel="{{$help_lang}}" data-copied="{{l8at $help_lang "Copied." "已复制。"}}" data-copy-fail="{{l8at $help_lang "Copy unavailable. Select the address and copy it manually." "无法自动复制，请选中地址手动复制。"}}"{{if ne $help_lang $default_lang}} hidden{{end}}>
+
+{{$lang := $help_lang}}{{template "_oauth_setup_help_content" (scope $ "default_lang" $default_lang "help_lang" $help_lang "lang" $lang)}}
+
+<p class="settings-help-copy-status" role="status" aria-live="polite"></p></section>{{end}}
+</details>

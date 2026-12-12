@@ -1,0 +1,10 @@
+{{define "page_title"}}{{l8 "Registration requests" "注册申请"}}{{end}}{{define "body"}}<div class="card"><div class="card-title">{{l8 "Verified registration requests" "已验证邮箱的注册申请"}}</div>
+{{range $loop_index, $item := $.requests}}
+<form method="post" action="/admin/registrations/{{$item.id}}/approve" class="card"><input type="hidden" name="csrf" value="{{$.csrf}}">
+<strong>{{$item.username}}</strong> · {{$item.email}}<p>{{$item.lang}} · {{$item.timezone}} · {{ts $item.created_at}}</p>
+<label>{{t "套餐"}}</label><select class="input" name="plan_id" required>{{range $loop_index, $plan := $.plans}}<option value="{{$plan.id}}">{{$plan.name}}</option>{{end}}</select>
+<label>{{l8 "Model display group" "模型显示分组"}}</label><select class="input" name="ugroup"><option value="openai">OpenAI / Codex</option><option value="all">{{t "全部"}}</option><option value="claude">Claude</option><option value="gemini">Gemini</option></select>
+<label><input type="checkbox" name="ssh_access" value="1">{{l8 "Enable server IDE / SSH (required for Claude)" "启用服务器 IDE / SSH（Claude 必选）"}}</label>
+<button class="btn btn-primary">{{l8 "Approve and send activation email" "审核通过并发送激活邮件"}}</button>
+</form>{{else}}<p class="muted">{{l8 "No pending requests." "暂无待审核申请。"}}</p>{{end}}
+<p><a href="/admin/settings/login">{{l8 "Login settings" "登录配置"}}</a></p></div>{{end}}

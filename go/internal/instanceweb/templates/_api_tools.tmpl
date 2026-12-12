@@ -1,0 +1,60 @@
+{{/* API-tab tool cards. Every API tool, Python (SDK) included, is a row of
+$ide_tools (card) plus a detail inside the single gated block at the end, so
+all API tool cards incl. Python share one SSH gate (owner 2026-11-11: API
+calls are made from inside the user's cloud workspace, so users in
+unsupported regions never call the API directly), computed once in $ide_gate:
+  open   = plan has Remote-SSH ($.g.ssh) and a public key is bound ($.u.ssh_pubkey): card + steps;
+  locked = plan has Remote-SSH but no key yet: card with a link to #ssh-setup, no steps;
+  hidden = plan without Remote-SSH: no card, no steps.
+Add a future IDE card as a row here and its detail inside the gated block. */}}{{$ide_gate := cond $.g.ssh (cond $.u.ssh_pubkey "open" "locked") "hidden"}}{{$ide_tools := list (list "python" "Python" "在云端工作区里用 OpenAI SDK") (list "continue" "Continue" "VS Code 插件，代码补全") (list "cursor" "Cursor / Cline" "AI 编辑器，填地址和 Key") (list "vscode" "VS Code" "Copilot 聊天添加自定义模型")}}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+{{- range $tool := $ide_tools}}{{if eq $ide_gate "open"}}
+    <div class="tool-card" onclick="toggleTool('tool-{{at $tool 0}}')" style="cursor:pointer;border:1px solid var(--border);border-radius:12px;padding:16px">
+      <div style="font-weight:600">{{at $tool 1}}</div>
+      <div class="muted" style="font-size:13px">{{t (at $tool 2)}}</div>
+    </div>
+{{- else if eq $ide_gate "locked"}}
+    <div class="tool-card tool-card-locked" data-ide-gate="locked" style="border:1px solid var(--border);border-radius:12px;padding:16px">
+      <div style="font-weight:600">{{at $tool 1}}</div>
+      <div class="muted" style="font-size:13px">{{t (at $tool 2)}}</div>
+      <a class="ide-locked-hint" href="#ssh-setup" onclick="showSshSetup()" style="display:inline-block;margin-top:8px;font-size:13px;color:#96650f;font-weight:600;background:#f7ecd2;border:1px solid #d9a83f;border-radius:8px;padding:4px 10px;text-decoration:none">{{t "需先完成本机 SSH 设置才能使用"}}</a>
+    </div>
+{{- end}}{{end}}
+  </div>
+
+{{- if eq $ide_gate "open"}}
+  <div id="tool-python" class="tool-detail" style="display:none;margin-top:12px">
+    <p class="muted">{{t "1. 在本机终端运行下面第一行，进入你的云端工作区；2. 在工作区里运行其余几行。"}}</p>
+    <pre id="cfg-python">ssh {{or $.g.ssh_alias "openwises"}}
+pip install openai
+export OPENAI_BASE_URL="{{or $.g.ws_gw $.g.gw}}/v1"
+export OPENAI_API_KEY="&lt;{{t "你的 Key"}}&gt;"</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-python', this)">{{t "复制"}}</button>
+    <p class="muted" style="margin-top:8px">{{replace (t "之后用任意 OpenAI SDK，model 填 {model}。") "{model}" $.g.example_model}}{{t "可用模型："}}{{or $.g.models (t "全部")}}</p>
+  </div>
+  <div id="tool-continue" class="tool-detail" style="display:none;margin-top:12px">
+    <pre id="cfg-continue"># ~/.continue/config.yaml
+models:
+  - name: {{$.g.example_model}}
+    provider: openai
+    model: {{$.g.example_model}}
+    apiBase: {{or $.g.ws_gw $.g.gw}}/v1
+    apiKey: &lt;{{t "你的 Key"}}&gt;</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-continue', this)">{{t "复制"}}</button>
+  </div>
+  <div id="tool-cursor" class="tool-detail" style="display:none;margin-top:12px">
+    <pre id="cfg-cursor">{{t "设置 → Models → OpenAI API Key：填你的 Key"}}
+{{t "OpenAI Base URL："}}{{$.g.gw}}/v1
+{{t "模型："}}{{$.g.example_model}}</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-cursor', this)">{{t "复制"}}</button>
+  </div>
+  <div id="tool-vscode" class="tool-detail" style="display:none;margin-top:12px">
+    <pre id="cfg-vscode">{{t "聊天视图 → 模型选择器 → Manage Models → 添加 OpenAI Compatible 提供方"}}
+Base URL: {{$.g.gw}}/v1
+API Key: &lt;{{t "你的 Key"}}&gt;
+{{t "模型："}}{{$.g.example_model}}</pre>
+    <button class="btn btn-secondary btn-sm" onclick="copyText('cfg-vscode', this)">{{t "复制"}}</button>
+    <p class="muted" style="margin-top:8px">{{t "需要较新版本的 VS Code；若没有该选项，可改用上面的 Continue 插件。"}}</p>
+  </div>
+  <p class="muted" style="margin-top:12px">{{t "只有编辑器和 AI 请求经过你的云端工作区，其他上网不受影响。"}}</p>
+{{- end}}

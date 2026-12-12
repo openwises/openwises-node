@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "original_source_sha256": "b5e08e3c2df12d99e2da9df84ad08f453b5d134e952e143f48768969706d742b",
+  "original_source_cases": 8,
+  "original_observations": 9,
+  "provenance": "Projection of actual existing original unsigned SQL observations, not a fictional old public C/annual API; no source batch rerun",
+  "cases": [
+    {
+      "source_case": "annual_applied",
+      "observation": 0,
+      "owner_id": "00000000000000000000000000000005",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1800000000,
+      "expected": {
+        "available": true,
+        "state": "applied_verified",
+        "recorded_offer_id": "synthetic_0008",
+        "recorded_interval": "year",
+        "recorded_interval_count": 1
+      }
+    },
+    {
+      "source_case": "once_applied",
+      "observation": 0,
+      "owner_id": "00000000000000000000000000000005",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1800000000,
+      "expected": {
+        "available": true,
+        "state": "applied_verified",
+        "recorded_offer_id": "synthetic_0008",
+        "recorded_interval": "",
+        "recorded_interval_count": 1
+      }
+    },
+    {
+      "source_case": "duplicate_no_extension",
+      "observation": 0,
+      "owner_id": "00000000000000000000000000000005",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1800000000,
+      "expected": {
+        "available": true,
+        "state": "applied_verified",
+        "recorded_offer_id": "synthetic_0008",
+        "recorded_interval": "",
+        "recorded_interval_count": 1
+      }
+    },
+    {
+      "source_case": "older_fact_after_renewal",
+      "observation": 0,
+      "owner_id": "00000000000000000000000000000005",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1831536001,
+      "expected": {
+        "available": true,
+        "state": "expired_recorded_support",
+        "recorded_offer_id": "synthetic_0008",
+        "recorded_interval": "year",
+        "recorded_interval_count": 1
+      }
+    },
+    {
+      "source_case": "recorded_refund",
+      "observation": 0,
+      "owner_id": "00000000000000000000000000000005",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1800000000,
+      "expected": {
+        "available": true,
+        "state": "refunded",
+        "recorded_offer_id": "synthetic_0008",
+        "recorded_interval": "",
+        "recorded_interval_count": 1
+      }
+    },
+    {
+      "source_case": "pending_delivery",
+      "observation": 0,
+      "owner_id": "00000000000000000000000000000005",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1800000000,
+      "expected": {
+        "available": false,
+        "state": "unavailable"
+      }
+    },
+    {
+      "source_case": "wrong_owner_and_corruption",
+      "observation": 0,
+      "owner_id": "0000000000000000000000000000000c",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1800000000,
+      "expected": {
+        "available": false,
+        "state": "unavailable"
+      }
+    },
+    {
+      "source_case": "wrong_owner_and_corruption",
+      "observation": 1,
+      "owner_id": "00000000000000000000000000000005",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1800000000,
+      "expected": {
+        "available": false,
+        "state": "unavailable"
+      }
+    },
+    {
+      "source_case": "missing_delivery_table",
+      "observation": 0,
+      "owner_id": "00000000000000000000000000000005",
+      "fact_id": "synthetic_0010",
+      "observed_at": 1800000000,
+      "expected": {
+        "available": false,
+        "state": "unavailable"
+      }
+    }
+  ],
+  "boundaries": {
+    "C_qualification": false,
+    "auth_or_provider_calls": 0,
+    "raw_original_unchanged": true,
+    "editable_offer_not_source": true
+  }
+}

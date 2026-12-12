@@ -1,0 +1,77 @@
+{{define "title"}}{{t (l8 "Plans - OpenWises" "套餐 - OpenWises")}}{{end}}{{define "page_title"}}{{l8 "Plans" "套餐"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{l8 "Plans" "套餐"}}</h1><p class="page-desc">{{l8 "Plans are managed on openwises.com. Here you can only adjust usage limits." "套餐在 openwises.com 管理，这里只调整用量上限。"}}</p></div>
+  <div><a class="btn btn-primary" id="plans-main-site" href="{{$.main_site_plans_url}}" target="_blank" rel="noopener">{{l8 "Manage plans on openwises.com" "去主站管理套餐"}} ↗</a></div>
+</div>{{if $.main_site_plans}}<div class="alert alert-info" id="main-site-plans">{{t "套餐名称、价格和上架在 OpenWises 主站「我的节点」中管理；这里设置用量额度。"}}</div>{{end}}
+
+<div class="card">
+  <div class="table-wrap"><table class="grid plans-grid">
+  <tr><th class="plan-name">{{t "名称"}}</th><th>{{t "时长（天）"}}</th><th class="plan-limit">{{l8 "5 hours" "5 小时"}}<small>token / $</small></th><th class="plan-limit">{{l8 "Daily" "每日"}}<small>token / $</small></th><th class="plan-limit">{{l8 "Weekly" "每周"}}<small>token / $</small></th><th class="plan-limit">{{l8 "Monthly" "每月"}}<small>token / $</small></th><th>{{t "并发"}}</th><th class="plan-models">{{t "可用模型"}}</th><th>SSH</th><th>{{t "用户数"}}</th></tr>
+  {{range $loop_index, $p := $.plans}}
+  <tr>
+  <td class="plan-name"><strong>{{$p.name}}</strong>{{if or $p.name_en $p.name_zh}}<div class="muted">{{usr_none $p.name_en}}{{if and $p.name_en $p.name_zh}} · {{end}}{{usr_none $p.name_zh}}</div>{{end}}
+  <div class="plan-actions">
+  <a class="btn btn-secondary btn-sm" href="/admin/plans?edit={{$p.id}}">{{t "编辑"}}</a>
+  {{if not $.main_site_plans}}<form class="inline" method="post" action="/admin/plans/{{$p.id}}/delete" onsubmit="return confirm('{{t "删除套餐"}} {{$p.name}}？{{t "使用该套餐的用户需先更换套餐。"}}')">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <button type="submit" class="btn btn-danger btn-sm">{{t "删除"}}</button>
+  </form>{{end}}
+  </div></td>
+  <td data-label="{{t "时长（天）"}}">{{$p.duration_days}}</td>
+  <td class="plan-limit" data-label="{{l8 "5 hours" "5 小时"}}"><span>{{t (tokens $p.win5h_tokens)}}</span><span class="muted">{{if not (isnone $p.win5h_cost)}}${{$p.win5h_cost}}{{else}}—{{end}}</span></td>
+  <td class="plan-limit" data-label="{{l8 "Daily" "每日"}}"><span>{{t (tokens $p.day_tokens)}}</span><span class="muted">{{if not (isnone $p.day_cost)}}${{$p.day_cost}}{{else}}—{{end}}</span></td>
+  <td class="plan-limit" data-label="{{l8 "Weekly" "每周"}}"><span>{{t (tokens $p.week_tokens)}}</span><span class="muted">{{if not (isnone $p.week_cost)}}${{$p.week_cost}}{{else}}—{{end}}</span></td>
+  <td class="plan-limit" data-label="{{l8 "Monthly" "每月"}}"><span>{{t (tokens $p.month_tokens)}}</span><span class="muted">{{if not (isnone $p.month_cost)}}${{$p.month_cost}}{{else}}—{{end}}</span>{{if lowcap $p.month_cost}}<span class="badge badge-amber" title="{{l8 "Too low: one normal Claude session uses about $1" "过低：一次普通 Claude 对话约用 $1"}}">{{l8 "cap too low" "上限过低"}}</span>{{end}}</td>
+  <td data-label="{{t "并发"}}">{{or $p.concurrency (t "默认")}}</td>
+  <td class="plan-models" data-label="{{t "可用模型"}}">{{or $p.models (t "全部")}}</td>
+  <td data-label="SSH">{{if $p.ssh_access}}<span class="badge badge-green">{{t "是"}}</span>{{else}}<span class="muted">{{t "否"}}</span>{{end}}</td>
+  <td data-label="{{t "用户数"}}"><span class="badge badge-teal">{{$p.n}}</span></td>
+  </tr>
+  {{else}}
+  <tr class="empty"><td colspan="10">{{t "暂无套餐"}}</td></tr>
+  {{end}}
+  </table></div>
+</div>
+
+{{if or $.cur (not $.main_site_plans)}}<div class="card">
+  <div class="card-title">{{if $.cur}}{{t "编辑套餐："}}{{$.cur.name}}{{else}}{{t "新建套餐"}}{{end}}</div>
+  <form method="post" action="/admin/plans" id="plan-edit-form">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  {{if $.cur}}<input type="hidden" name="id" value="{{$.cur.id}}">{{end}}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="btn btn-secondary btn-sm" type="button" onclick="setPlanScope('codex/*')">Codex</button>
+    <button class="btn btn-secondary btn-sm" type="button" onclick="setPlanScope('claude/*')">Claude</button>
+    <button class="btn btn-secondary btn-sm" type="button" onclick="setPlanScope('claude/* codex/*')">Claude + Codex</button>
+  </div>
+  <p class="muted">{{t "快捷选择只填写模型范围；请自行确认套餐名称、额度和期限后保存。"}}</p>
+  <div class="form-grid">
+    <div class="field"><label>{{t "套餐名称"}}</label><input class="input" type="text" name="name" required value="{{cond $.cur $.cur.name ""}}" placeholder="{{t "如 基础版 / Pro"}}"></div>
+    <div class="field"><label>{{t "套餐名称（英文）"}}</label><input class="input" type="text" name="name_en" value="{{cond $.cur (usr_none $.cur.name_en) ""}}" placeholder="e.g. 1 Seat"></div>
+    <div class="field"><label>{{t "套餐名称（中文）"}}</label><input class="input" type="text" name="name_zh" value="{{cond $.cur (usr_none $.cur.name_zh) ""}}" placeholder="{{t "如 1席位"}}"></div>
+    <div class="field"><label>{{t "AI 类别（英文）"}}</label><input class="input" type="text" name="ai_category_en" value="{{cond $.cur (usr_none $.cur.ai_category_en) ""}}" placeholder="e.g. Claude · Codex"></div>
+    <div class="field"><label>{{t "AI 类别（中文）"}}</label><input class="input" type="text" name="ai_category_zh" value="{{cond $.cur (usr_none $.cur.ai_category_zh) ""}}" placeholder="{{t "如 Claude · Codex"}}"></div>
+    <div class="field"><label>{{t "套餐描述（英文）"}}</label><input class="input" type="text" name="desc_en" value="{{cond $.cur (usr_none $.cur.desc_en) ""}}" placeholder="e.g. Shared access to this node's Claude and Codex accounts"></div>
+    <div class="field"><label>{{t "套餐描述（中文）"}}</label><input class="input" type="text" name="desc_zh" value="{{cond $.cur (usr_none $.cur.desc_zh) ""}}" placeholder="{{t "如 共享使用本节点的 Claude 与 Codex 账号"}}"></div>
+    <div class="field"><label>{{t "时长（天）"}}</label><input class="input" type="number" name="duration_days" required min="1" value="{{cond $.cur $.cur.duration_days 30}}"></div>
+    <div class="field"><label>{{t "每 5 小时 token 上限（留空 = 不限）"}}</label><input class="input" type="number" name="win5h_tokens" min="0" placeholder="{{t "如 500000"}}" value="{{cond (and $.cur (not (isnone $.cur.win5h_tokens))) $.cur.win5h_tokens ""}}"></div>
+    <div class="field"><label>{{t "每 5 小时费用上限 USD（留空 = 不限）"}}</label><input class="input" type="number" name="win5h_cost" min="0" step="0.01" placeholder="{{t "如 25"}}" value="{{cond (and $.cur (not (isnone $.cur.win5h_cost))) $.cur.win5h_cost ""}}"></div>
+    <div class="field"><label>{{t "每日 token 上限（留空"}} = {{t "不限"}}）</label><input class="input" type="number" name="day_tokens" min="0" placeholder="{{t "如 1000000"}}" value="{{cond (and $.cur (not (isnone $.cur.day_tokens))) $.cur.day_tokens ""}}"></div>
+    <div class="field"><label>{{t "每日费用上限 USD（留空 = 不限）"}}</label><input class="input" type="number" name="day_cost" min="0" step="0.01" placeholder="{{t "如 100"}}" value="{{cond (and $.cur (not (isnone $.cur.day_cost))) $.cur.day_cost ""}}"></div>
+    <div class="field"><label>{{t "每周 token 上限（留空"}} = {{t "不限"}}）</label><input class="input" type="number" name="week_tokens" min="0" placeholder="{{t "如 5000000"}}" value="{{cond (and $.cur (not (isnone $.cur.week_tokens))) $.cur.week_tokens ""}}"></div>
+    <div class="field"><label>{{t "每周费用上限 USD（留空"}} = {{t "不限"}}）</label><input class="input" type="number" name="week_cost" min="0" step="0.01" placeholder="{{t "如 50"}}" value="{{cond (and $.cur (not (isnone $.cur.week_cost))) $.cur.week_cost ""}}"></div>
+    <div class="field"><label>{{t "每月 token 上限（留空"}} = {{t "不限"}}）</label><input class="input" type="number" name="month_tokens" min="0" placeholder="{{t "如 20000000"}}" value="{{cond (and $.cur (not (isnone $.cur.month_tokens))) $.cur.month_tokens ""}}"></div>
+    <div class="field"><label>{{t "每月费用上限 USD（留空"}} = {{t "不限"}}）</label><input class="input" type="number" name="month_cost" oninput="planCapWarn(this)" min="0" step="0.01" placeholder="{{t "如 200"}}" value="{{cond (and $.cur (not (isnone $.cur.month_cost))) $.cur.month_cost ""}}">
+      <p class="muted" style="margin:4px 0 0">{{l8 "Leave empty so the node's plan-wide limits apply. One normal Claude session uses about $1 of usage, so a cap under $10 (or near the seat price) stops the buyer after their first chat." "建议留空，由节点统一额度控制。一次普通 Claude 对话约用 $1，上限低于 $10（或接近售价）会让使用者第一次对话就被停用。"}}</p>
+      <p class="plan-cap-warn" data-floor="10" style="margin:4px 0 0;color:var(--danger,#b42318){{if not (and $.cur (lowcap $.cur.month_cost))}};display:none{{end}}">{{l8 "Warning: this monthly cap is too low for normal use. Requests will be refused with 429 once it is spent." "注意：这个每月上限太低，正常使用很快用完，用完后请求会被拒绝（429）。"}}</p></div>
+    <div class="field"><label>{{t "每用户并发上限（留空 = 默认 8）"}}</label><input class="input" type="number" name="concurrency" min="1" step="1" placeholder="{{t "如 4"}}" value="{{cond (and $.cur (not (isnone $.cur.concurrency))) $.cur.concurrency ""}}"></div>
+    <div class="field"><label>{{t "可用模型（空格分隔，留空"}} = {{t "全部"}}）</label><input class="input" type="text" name="models" value="{{cond $.cur $.cur.models ""}}" placeholder="{{t "例如：claude-"}}* gpt-*"></div>
+  </div>
+  <div class="field"><label class="check"><input type="checkbox" name="ssh_access" {{if or (not $.cur) $.cur.ssh_access}}checked{{end}}> {{t "允许 SSH 远程开发"}}</label></div>
+  <button class="btn btn-primary" type="submit">{{t "保存"}}</button>
+  {{if $.cur}}<a class="btn btn-ghost" href="/admin/plans">{{t "取消编辑"}}</a>{{end}}
+  </form>
+  <p class="muted" style="margin-top:10px">{{t "保存后，使用该套餐的所有用户限额会自动同步到网关。"}}</p>
+</div>{{end}}
+<script>function planCapWarn(i){var w=i.parentNode.querySelector('.plan-cap-warn');if(!w)return;var v=parseFloat(i.value);w.style.display=(v>0&&v<parseFloat(w.dataset.floor))?'':'none'}
+function setPlanScope(value){document.getElementById('plan-edit-form').elements.namedItem('models').value=value}</script>
+{{end}}

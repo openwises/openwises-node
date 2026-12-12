@@ -1,0 +1,5 @@
+<div class="cf-turnstile" data-sitekey="{{$.login_security.site_key}}" data-action="auth" data-callback="openwisesTurnstileToken" data-expired-callback="openwisesTurnstileExpired" data-error-callback="openwisesTurnstileExpired" style="margin-top:16px"></div>
+<script>
+function openwisesTurnstileToken(token){document.querySelectorAll('.auth-card form').forEach(form=>{let field=form.querySelector('input[name="cf-turnstile-response"]');if(!field){field=document.createElement('input');field.type='hidden';field.name='cf-turnstile-response';form.appendChild(field);}field.value=token;});}
+function openwisesTurnstileExpired(){openwisesTurnstileToken('');}
+</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

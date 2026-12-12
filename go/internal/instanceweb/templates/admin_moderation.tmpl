@@ -1,0 +1,70 @@
+{{define "title"}}{{l8 "Legacy moderation history (archived)" "历史混合审核记录（旧版归档）"}}{{end}}{{define "page_title"}}{{l8 "Legacy moderation history (archived)" "历史混合审核记录（旧版归档）"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{l8 "Legacy combined moderation history (archived)" "历史混合审核记录（旧版归档）"}}</h1><p class="page-desc">{{t "在请求到达网关之前先审一遍：破甲、套取系统提示等违规对话不会碰到上游账号。"}}</p></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div style="display:flex;gap:32px;flex-wrap:wrap;align-items:center">
+    <div><div class="muted" style="font-size:12px">{{t "当前模式"}}</div>
+      {{if eq $.mode "enforce"}}<span class="badge badge-red">{{t "拦截模式"}}</span> <span class="muted">{{t "命中直接拒绝"}}</span>
+      {{else}}<span class="badge badge-amber">{{t "影子模式"}}</span> <span class="muted">{{t "只记录不拦截"}}</span>{{end}}
+    </div>
+    <div><div class="muted" style="font-size:12px">{{t "命中总数"}}</div><strong style="font-size:20px">{{$.stats.total}}</strong></div>
+    <div><div class="muted" style="font-size:12px">{{t "已拦截"}}</div><strong style="font-size:20px">{{$.stats.blocked}}</strong></div>
+    <div><div class="muted" style="font-size:12px">{{t "涉及用户"}}</div><strong style="font-size:20px">{{$.stats.users}}</strong></div>
+    <div><div class="muted" style="font-size:12px">{{t "近 24 小时"}}</div><strong style="font-size:20px">{{$.stats.day}}</strong></div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">{{l8 "Legacy archive (read-only)" "旧版归档（只读）"}}</div>
+  <p>{{l8 "This page keeps the pre-split combined moderation history. Its settings are retired: mode and thresholds are managed per category in the review centre." "本页保留拆分前的混合审核历史记录。原设置已停用：模式与阈值改在审核中心按类别统一管理。"}}</p>
+  <p class="muted">{{l8 "Legacy base values (apply only while a category is set to inherit): mode" "旧版基础值（仅在类别设为沿用时生效）：模式"}} {{$.mode}} · {{l8 "record threshold" "记录阈值"}} {{$.flag}} · {{l8 "block threshold" "拦截阈值"}} {{$.block}}</p>
+  <p><a class="btn btn-primary" href="/admin/review/content">{{l8 "Open the review centre" "打开审核中心"}}</a></p>
+</div>
+
+{{if $.per_user}}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">{{t "按用户累计"}}</div>
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>{{t "用户"}}</th><th>{{t "命中次数"}}</th><th>{{t "被拦截"}}</th><th>{{t "最近命中"}}</th><th>{{t "操作"}}</th></tr></thead>
+    <tbody>
+    {{range $loop_index, $u := $.per_user}}
+      <tr>
+        <td>{{if $u.username}}{{$u.username}}{{else}}<span class="muted">{{t "未知 key"}}</span>{{end}}</td>
+        <td>{{$u.hits}}</td>
+        <td>{{$u.blocked}}</td>
+        <td style="white-space:nowrap">{{ts $u.last_at}}</td>
+        <td>{{if $u.user_id}}<a href="/admin/users/{{$u.user_id}}">{{t "查看"}}</a>{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table></div>
+</div>
+{{end}}
+
+<div class="card">
+  <div class="card-title">{{t "命中记录"}}</div>
+  {{if $.rows}}
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>{{t "时间"}}</th><th>{{t "用户"}}</th><th>{{t "模型"}}</th><th>{{t "分数"}}</th><th>{{t "类别"}}</th><th>{{t "命中规则"}}</th><th>{{t "内容片段"}}</th><th>{{t "结果"}}</th></tr></thead>
+    <tbody>
+    {{range $loop_index, $r := $.rows}}
+      <tr>
+        <td style="white-space:nowrap">{{ts $r.created_at}}</td>
+        <td>{{if $r.username}}{{$r.username}}{{else}}<span class="muted">{{$r.key_fp}}</span>{{end}}</td>
+        <td>{{$r.model}}</td>
+        <td><strong>{{$r.score}}</strong></td>
+        <td>{{range $loop_index, $cat := $r.cat_labels}}<span class="badge badge-gray">{{t $cat}}</span> {{end}}</td>
+        <td><code style="font-size:11px">{{$r.rules}}</code></td>
+        <td class="muted" style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{$r.snippet}}">{{$r.snippet}}</td>
+        <td>{{if $r.blocked}}<span class="badge badge-red">{{t "已拦截"}}</span>{{else}}<span class="badge badge-gray">{{t "已放行"}}</span>{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table></div>
+  {{else}}
+  <p class="muted">{{t "暂无记录，审核代理尚未运行或还没有命中。"}}</p>
+  {{end}}
+</div>
+{{end}}

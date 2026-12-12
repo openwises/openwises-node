@@ -1,0 +1,228 @@
+{{define "title"}}{{t (l8 "Upstream accounts - OpenWises" "上游账号 - OpenWises")}}{{end}}{{define "page_title"}}{{l8 "Upstream accounts" "上游账号"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{l8 "Upstream accounts" "上游账号"}}</h1><p class="page-desc">{{t "上游"}} = {{t "网关背后的模型供应商。先选厂商、填 key，一分钟接好；添加后套餐里的模型规则才能匹配到真实模型。"}}</p></div>
+</div>
+
+<style>
+.vendor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 18px}
+.vendor-card{border:2px solid var(--border-light);border-radius:var(--radius);padding:12px 10px;text-align:center;cursor:pointer;transition:all .15s;background:var(--card)}
+.vendor-card:hover{border-color:var(--teal-500);box-shadow:var(--shadow)}
+.vendor-card.selected{border-color:var(--teal-600);background:var(--teal-50);box-shadow:0 0 0 3px rgba(122,167,236,.15)}
+.vendor-card .v-name{font-weight:600;font-size:14px}
+.vendor-card .v-code{font-size:11px;color:var(--text-3);font-family:ui-monospace,monospace}
+.vendor-sec{font-size:13px;font-weight:600;color:var(--text-2);margin:14px 0 4px;display:flex;align-items:center;gap:8px}
+.vendor-sec .count{font-weight:400;color:var(--text-3);font-size:12px}
+.mode-tabs{display:flex;gap:8px;margin-bottom:16px}
+.mode-tab{padding:8px 18px;border-radius:10px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:14px;font-weight:500;color:var(--text-2)}
+.mode-tab.active{background:var(--teal-600);color:#fff;border-color:var(--teal-600)}
+.up-card{margin-bottom:14px}
+.up-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.up-logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--teal-500),var(--teal-700));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.up-title{font-size:16px;font-weight:700}
+.up-id{font-size:12px;color:var(--text-3);font-family:ui-monospace,monospace}
+.up-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.up-kv{background:var(--bg);border-radius:10px;padding:10px 12px}
+.up-kv .k{font-size:11px;color:var(--text-3);margin-bottom:2px}
+.up-kv .v{font-size:14px;font-weight:500}
+.up-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.model-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.model-chip{background:#f3f4f6;border-radius:6px;padding:2px 8px;font-size:12px;font-family:ui-monospace,monospace}
+</style>
+
+<div class="card"><a class="btn btn-primary" href="/admin/upstream-auth">{{t "网页登录 / OAuth / 设备码及其他认证"}}</a><p class="muted">{{t "已有 OAuth 账号无需重复导入；在此管理各类原生认证。"}}</p></div>{{with $.seat_line}}<div class="card" id="seats"><p style="margin:0">{{.}}</p>{{with $.seat_warn}}<p class="muted" style="margin:6px 0 0">{{.}}</p>{{end}}{{range $i, $la := $.seat_lapsed}}<form class="ow-relogin" method="post" action="/admin/upstream-auth/begin" style="display:flex;gap:10px;align-items:center;margin:8px 0 0"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="method" value="{{$la.method}}"><input type="hidden" name="confirm" value="yes"><span><b>{{$la.label}}</b> · {{l8 "sign-in expired" "登录已失效"}}</span><button class="btn btn-primary btn-sm">{{l8 "Sign in again" "重新登录"}}</button></form>{{end}}{{range $i, $sa := $.seat_accounts}}<form method="post" action="/admin/upstreams/seats" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><input type="hidden" name="csrf" value="{{$.csrf}}"><input type="hidden" name="account" value="{{$sa.id}}"><span>{{$sa.label}}</span><select class="input" name="tier" style="width:auto"><option value="">{{l8 "As detected" "按自动识别"}}</option>{{range $j, $o := $sa.options}}<option value="{{at $o 0}}"{{if eq (at $o 0) $sa.tier}} selected{{end}}>{{at $o 1}}</option>{{end}}</select><button class="btn btn-secondary btn-sm">{{t "保存"}}</button></form>{{end}}</div>{{end}}
+<div class="card">
+  <div class="card-title">{{t "添加上游"}}</div>
+
+  <div class="mode-tabs">
+    <div class="mode-tab active" id="tab-preset" onclick="switchMode('preset')">{{t "预设厂商"}} <span class="muted">— {{t "选厂商、填 key 就行"}}</span></div>
+    <div class="mode-tab" id="tab-custom" onclick="switchMode('custom')">{{t "自定义接口"}} <span class="muted">— {{t "自己搭的 OpenAI 兼容服务"}}</span></div>
+  </div>
+
+  <form method="post" action="/admin/upstreams" id="add-form">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <input type="hidden" name="kind" id="kind" value="preset">
+  <input type="hidden" name="preset" id="preset-code" value="">
+
+  <!-- {{t "预设厂商"}}{{t "模式"}} -->
+  <div id="preset-pane">
+    {{if or $.preset_groups.cn $.preset_groups.foreign}}
+    <div class="vendor-sec">🇨🇳 {{t "国内厂商"}} <span class="count">{{length $.preset_groups.cn}}</span></div>
+    <div class="vendor-grid">
+      {{range $loop_index, $_pair := $.preset_groups.cn}}{{$name := index $_pair 0}}{{$code := index $_pair 1}}
+      <div class="vendor-card" data-code="{{$code}}" data-name="{{$name}}" onclick="selectVendor(this)">
+        <div class="v-name">{{$name}}</div><div class="v-code">{{$code}}</div>
+      </div>
+      {{end}}
+    </div>
+    <div class="vendor-sec">{{t "国外厂商"}} <span class="count">{{length $.preset_groups.foreign}}</span></div>
+    <div class="vendor-grid">
+      {{range $loop_index, $_pair := $.preset_groups.foreign}}{{$name := index $_pair 0}}{{$code := index $_pair 1}}
+      <div class="vendor-card" data-code="{{$code}}" data-name="{{$name}}" onclick="selectVendor(this)">
+        <div class="v-name">{{$name}}</div><div class="v-code">{{$code}}</div>
+      </div>
+      {{end}}
+    </div>
+    {{else}}
+    <div class="alert alert-warn">{{t "网关暂时取不到预设厂商列表，请用「自定义接口」方式添加，或稍后重试。"}}</div>
+    {{end}}
+
+    <div id="preset-key-row" style="display:none">
+      <div class="alert alert-info" style="margin-bottom:12px">{{t "已选"}} <b id="sel-name"></b>（<code id="sel-code"></code>），ID {{t "已自动填好，直接填 key 提交即可。"}}</div>
+      <div class="form-grid">
+        <div class="field"><label>{{t "上游 ID（已自动填充，可改）"}}</label><input class="input" type="text" name="provider_id" id="provider_id" required></div>
+        <div class="field"><label>API Key <span class="muted">— {{t "在厂商官网申请"}}</span></label><input class="input" type="text" name="key" id="key-input" autocomplete="off" placeholder="sk-..."></div>
+      </div>
+      <button class="btn btn-primary" type="submit">{{t "添加上游"}}</button>
+    </div>
+  </div>
+
+  <!-- {{t "自定义接口"}}{{t "模式"}} -->
+  <div id="custom-pane" style="display:none">
+    <div class="form-grid">
+      <div class="field"><label>{{t "上游 ID（英文小写，如 my-api）"}}</label><input class="input" type="text" name="provider_id" id="custom-pid" placeholder="{{t "如 my-api"}}"></div>
+      <div class="field"><label>{{t "显示名称"}}</label><input class="input" type="text" name="name" placeholder="{{t "我的接口"}}"></div>
+      <div class="field"><label>{{t "接口地址"}}</label><input class="input" type="text" name="url" placeholder="https://api.example.com/v1"></div>
+      <div class="field"><label>API Key ({{t "本地模型可不填"}})</label><input class="input" type="text" name="key" autocomplete="off" placeholder="sk-..."></div>
+    </div>
+    <div class="field"><label>{{t "模型（空格分隔，如 gpt-4o claude-3-5-sonnet）"}}</label><input class="input" type="text" name="models" placeholder="{{t "模型名之间用空格隔开"}}"></div>
+    <div class="field"><label>{{t "类型"}}</label>
+      <select class="input" name="kind2" id="kind2" style="max-width:300px">
+        <option value="api">{{t "按量计费 API（需要 key）"}}</option>
+        <option value="local">{{t "本地模型（无 key）"}}</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">{{t "添加上游"}}</button>
+  </div>
+  <div class="muted" style="margin-top:10px">Key {{t "只保存在网关侧，平台数据库不存明文。添加后建议点「自检」确认可用。"}}</div>
+  </form>
+</div>
+
+<script>
+function switchMode(mode) {
+  document.getElementById('kind').value = mode;
+  document.getElementById('tab-preset').classList.toggle('active', mode === 'preset');
+  document.getElementById('tab-custom').classList.toggle('active', mode === 'custom');
+  document.getElementById('preset-pane').style.display = mode === 'preset' ? 'block' : 'none';
+  document.getElementById('custom-pane').style.display = mode === 'custom' ? 'block' : 'none';
+  // 禁用隐藏面板的输入，避免重复提交
+  document.querySelectorAll('#preset-pane input, #preset-pane select').forEach(el => el.disabled = (mode !== 'preset'));
+  document.querySelectorAll('#custom-pane input, #custom-pane select').forEach(el => el.disabled = (mode !== 'custom'));
+  // 自定义模式用 kind2 的值覆盖 kind
+  if (mode === 'custom') {
+    document.getElementById('kind').value = document.getElementById('kind2').value;
+  }
+}
+document.getElementById('kind2').addEventListener('change', function() {
+  document.getElementById('kind').value = this.value;
+});
+// 初始化：禁用自定义面板输入
+document.querySelectorAll('#custom-pane input, #custom-pane select').forEach(el => el.disabled = true);
+function selectVendor(el) {
+  document.querySelectorAll('.vendor-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  var code = el.dataset.code, name = el.dataset.name;
+  document.getElementById('preset-code').value = code;
+  document.getElementById('provider_id').value = code;
+  document.getElementById('sel-name').textContent = name;
+  document.getElementById('sel-code').textContent = code;
+  document.getElementById('preset-key-row').style.display = 'block';
+  document.getElementById('key-input').focus();
+  el.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+// 提交前校验
+document.getElementById('add-form').addEventListener('submit', function(e) {
+  var kind = document.getElementById('kind').value;
+  if (kind === 'preset' && !document.getElementById('preset-code').value) {
+    e.preventDefault();
+    alert('{{t "请先点击选择一个厂商"}}');
+    return;
+  }
+});
+</script>
+
+<div class="card">
+  <div class="card-title">{{t "已配置的 API Key 上游"}} <span class="muted">（{{length $.ups}}）</span></div>
+  {{range $loop_index, $up := $.ups}}
+  <div class="card up-card" style="margin-bottom:12px">
+    <div class="up-head">
+      <div class="up-logo">{{cond $up.name (gwa_first $up.name) "?"}}</div>
+      <div>
+        <div class="up-title">{{$up.name}}</div>
+        <div class="up-id">{{$up.provider_id}}</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        {{if eq $up.key_status "set"}}
+        <span class="badge badge-green"><span class="dot"></span>Key {{t "已设置"}}</span>
+        {{else}}
+        <span class="badge badge-gray">{{t "无需 Key"}}</span>
+        {{end}}
+        {{if $up.last_test_at}}
+          {{if $up.last_test_ok}}<span class="badge badge-teal"><span class="dot"></span>{{t "自检通过"}}</span>
+          {{else}}<span class="badge badge-red"><span class="dot"></span>{{t "自检失败"}}</span>{{end}}
+        {{else}}
+        <span class="badge badge-gray">{{t "未自检"}}</span>
+        {{end}}
+      </div>
+    </div>
+    <div class="up-meta">
+      <div class="up-kv"><div class="k">{{t "可用模型"}}</div><div class="v">{{$up.model_count}}</div>
+        {{if $up.model_list}}
+        <div class="model-chips">{{range $loop_index, $m := $up.model_list}}<span class="model-chip">{{$m}}</span>{{end}}{{if $up.model_more}}<span class="model-chip">+{{$up.model_more}}</span>{{end}}</div>
+        {{end}}
+      </div>
+      <div class="up-kv"><div class="k">{{t "被哪些套餐使用"}}</div><div class="v">
+        {{if $up.used_by}}{{range $loop_index, $p := $up.used_by}}<span class="badge badge-blue" style="margin:1px">{{$p}}</span>{{end}}
+        {{else}}<span class="muted">{{t "暂无套餐引用"}}</span>{{end}}
+      </div></div>
+      <div class="up-kv"><div class="k">{{t "接口地址"}}</div><div class="v" style="font-size:13px;word-break:break-all">{{or $up.url (t "官方默认")}}</div></div>
+      <div class="up-kv"><div class="k">{{t "上次自检"}}</div><div class="v" style="font-size:13px">{{if $up.last_test_at}}{{ts $up.last_test_at}}{{else}}<span class="muted">—</span>{{end}}</div></div>
+    </div>
+    <div class="up-actions">
+      <form class="inline" method="post" action="/admin/upstreams/{{$up.provider_id}}/test">
+        <input type="hidden" name="csrf" value="{{$.csrf}}">
+        <button type="submit" class="btn btn-secondary btn-sm">{{t "自检"}}</button>
+      </form>
+      <form class="inline" method="post" action="/admin/upstreams/{{$up.provider_id}}/delete" onsubmit="return confirm('{{t "删除上游"}} {{$up.provider_id}}？\n\n{{t "引用它的套餐将无法匹配到该厂商模型。"}}')">
+        <input type="hidden" name="csrf" value="{{$.csrf}}">
+        <button type="submit" class="btn btn-danger btn-sm">{{t "删除"}}</button>
+      </form>
+    </div>
+  </div>
+  {{else}}
+  <div class="empty">{{t "还没有 API Key 上游。Claude / Codex 登录账号在上方「上游席位」里。"}}</div>
+  {{end}}
+</div>
+
+<div class="card">
+  <div class="card-title">{{t "从本地配置导入"}}</div>
+  <p class="muted" style="margin:0 0 12px">{{t "仅扫描运行本后台的服务器用户配置，不会扫描你的电脑或其他 IDE 用户。网关须在同一用户和文件系统中直接运行。"}}</p>
+  <p class="muted">{{t "导入不会删除原配置文件。网关已识别账号不代表模型请求已通过；请同时查看额度及自检结果。"}}</p>
+  <div class="alert alert-warn" style="margin-bottom:14px"><b>{{t "注意：导入后原工具中的该账号会被登出"}}</b>（{{t "网关行为，账号转由网关统一管理）。请确认不再需要原工具直接登录后再操作。"}}</div>
+  <div class="table-wrap"><table class="grid">
+  <tr><th>{{t "工具"}}</th><th>{{t "配置文件"}}</th><th>{{t "配置文件状态"}}</th><th>{{t "网关账号状态"}}</th><th>{{t "操作"}}</th></tr>
+  {{range $loop_index, $im := $.importable}}
+  <tr>
+    <td><b>{{$im.name}}</b><div class="muted" style="font-size:12px">{{t $im.desc}}</div></td>
+    <td><code style="font-size:12px">{{$im.path}}</code></td>
+    <td>{{if $im.exists}}<span class="badge badge-green"><span class="dot"></span>{{t "配置文件可读取"}}</span>{{else}}<span class="badge badge-gray">{{cond $im.found (t "不可导入，请核对文件权限及网关执行环境") (t "未找到")}}</span>{{end}}</td>
+    <td>
+      {{if $im.account_state_known}}
+        {{if $im.account_count}}<span class="badge badge-blue">{{t "网关已识别账号"}}: {{$im.account_count}}</span>
+        {{else}}<span class="muted">{{t "网关暂无该工具账号"}}</span>{{end}}
+        {{if $im.quota_exhausted}}<div class="muted">{{t "已启用账号额度已用完，导入同一账号不能恢复额度。"}}</div>{{end}}
+      {{else}}<span class="muted">{{t "账号状态暂不可用"}}</span>{{end}}
+    </td>
+    <td>{{if $im.imported}}
+    <button type="button" class="btn btn-secondary btn-sm" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed">{{t "已导入"}}</button>
+    {{else if $im.can_import}}
+    <form class="inline" method="post" action="/admin/upstreams/import" onsubmit="return confirm('{{t "确定从"}} {{$im.name}} {{t "导入？导入后"}} {{$im.name}} {{t "中的该账号会被登出。"}}')">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <input type="hidden" name="tool" value="{{$im.tool}}">
+    <input type="hidden" name="path" value="{{$im.path}}">
+    <button type="submit" class="btn btn-primary btn-sm">{{t "导入/更新"}}</button>
+    </form>{{else}}<span class="muted">—</span>{{end}}</td>
+  </tr>
+  {{end}}
+  </table></div>
+</div>
+{{end}}

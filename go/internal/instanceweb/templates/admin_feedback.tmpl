@@ -1,0 +1,48 @@
+{{define "title"}}{{t "问题反馈 - OpenWises"}}{{end}}{{define "page_title"}}{{t "问题反馈"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{t "问题反馈"}}</h1><p class="page-desc">{{t "遇到问题或有改进建议？填好提交给平台方，我们会尽快处理。"}}</p></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">{{t "提交反馈"}}</div>
+  <form method="post" action="/admin/feedback">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <div class="form-grid">
+    <div class="field"><label>{{t "问题标题（必填）"}}</label><input class="input" type="text" name="title" maxlength="200" required placeholder="{{t "简单概括，如：创建用户时报错"}}"></div>
+    <div class="field"><label>{{t "分类"}}</label>
+      <select class="input" name="category">
+        {{range $loop_index, $cat := $.cats}}<option value="{{$cat}}" {{if eq $cat "故障"}}selected{{end}}>{{t $cat}}</option>{{end}}
+      </select>
+    </div>
+    <div class="field"><label>{{t "联系方式"}}</label><input class="input" type="text" name="contact" value="{{$.contact_prefill}}" maxlength="120" placeholder="{{t "邮箱 / 微信 / 电话，方便平台方回复您"}}"></div>
+    <div class="field"><label>{{t "出问题的页面"}}</label><input class="input" type="text" name="page_url" value="{{$.page_prefill}}" maxlength="300" placeholder="{{t "页面地址或名称，如 用户管理"}}"></div>
+  </div>
+  <div class="field" style="margin-top:10px"><label>{{t "问题描述（必填）"}}</label>
+    <textarea class="input" name="content" rows="6" required placeholder="{{t "请写清：做了什么操作、期望什么结果、实际发生了什么、报错信息（如有）"}}"></textarea>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="btn btn-primary" type="submit">{{t "提交反馈"}}</button>
+  </div>
+  </form>
+  <p class="muted" style="margin-top:8px;font-size:12px">{{t "提交后会保存在下方记录中"}}{{if $.smtp_ok}}{{t "，并发送邮件通知到平台方支持邮箱"}} <code>{{$.support_email}}</code>。{{else}}{{t "。当前未配置邮件，仅本地保存（在「邮件设置」里配置 SMTP 后可自动通知平台方）。"}}{{end}}</p>
+</div>
+
+<div class="card">
+  <div class="card-title">{{t "我的反馈记录"}}</div>
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>{{t "时间"}}</th><th>{{t "标题"}}</th><th>{{t "分类"}}</th><th>{{t "状态"}}</th></tr></thead>
+    <tbody>
+    {{range $loop_index, $r := $.rows}}
+      <tr>
+        <td style="white-space:nowrap">{{ts $r.created_at}}</td>
+        <td><strong>{{$r.title}}</strong>{{if $r.content}}<div class="muted" style="font-size:12px;white-space:pre-wrap">{{usr_slice $r.content 0 120}}{{if gt (length $r.content) 120}}…{{end}}</div>{{end}}</td>
+        <td style="white-space:nowrap">{{t $r.category}}</td>
+        <td style="white-space:nowrap">{{if eq $r.status "done"}}<span class="badge badge-green">{{t (dictget $.FB_STATUS $r.status $r.status)}}</span>{{else}}<span class="badge badge-amber">{{t (dictget $.FB_STATUS $r.status $r.status)}}</span>{{end}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="4" class="muted">{{t "暂无反馈记录"}}</td></tr>
+    {{end}}
+    </tbody>
+  </table></div>
+</div>
+{{end}}

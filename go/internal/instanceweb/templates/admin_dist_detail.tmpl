@@ -1,0 +1,75 @@
+{{define "title"}}{{t "分发详情"}} {{$.d.order_id}} - {{t "OpenWises"}}{{end}}{{define "page_title"}}{{t "分发详情"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{t "订单"}} <code>{{$.d.order_id}}</code></h1><p class="page-desc"><a href="/admin/dist">← {{t "返回发放记录"}}</a></p></div>
+  <div>{{if eq $.d.status "active"}}<span class="badge badge-green"><span class="dot"></span>{{t (dictget $.DIST_STATUS $.d.status $.d.status)}}</span>{{else if eq $.d.status "expired"}}<span class="badge badge-amber">{{t (dictget $.DIST_STATUS $.d.status $.d.status)}}</span>{{else}}<span class="badge badge-red">{{t (dictget $.DIST_STATUS $.d.status $.d.status)}}</span>{{end}}</div>
+</div>
+
+<div class="card">
+  <div class="table-wrap"><table class="grid">
+  <tr><th style="width:140px">{{t "买家"}}</th><td><strong>{{$.d.buyer_name}}</strong>{{if $.d.buyer_contact}}（{{$.d.buyer_contact}}）{{end}}</td></tr>
+  <tr><th>{{t "交付模式"}}</th><td><span class="badge badge-teal">{{t (dictget $.DIST_MODE $.d.delivery_mode $.d.delivery_mode)}}</span></td></tr>
+  {{if eq $.d.delivery_mode "repo"}}
+  <tr><th>{{t "临时仓库"}}</th><td><code>{{$.d.repo_url}}</code><br><span class="muted">{{t "到期/撤销时整个仓库会被删除，买家无法再下载"}}</span></td></tr>
+  <tr><th>{{t "部署密钥"}}</th><td>{{if $.d.deploy_key_id}}ID {{$.d.deploy_key_id}}（{{$.d.deploy_key_title}}），<span class="badge badge-gray">{{t "只读"}}</span>{{else}}—{{end}}</td></tr>
+  {{else}}
+  <tr><th>GitHub {{t "仓库"}} <span class="badge badge-green" style="font-size:10px">{{t "公网"}}</span></th><td>{{if and $.d.gh_download_url (eq $.d.status "active")}}<code>{{ops_partition0 $.d.gh_download_url "#"}}</code><br><span class="muted">{{t "买家用邮件里的部署密钥 clone，到期删库"}}</span>{{else}}<span class="muted">—（{{t "已失效或已撤销"}}）</span>{{end}}</td></tr>
+  <tr><th>{{t "内网备用下载"}}</th><td>{{if and $.d.download_token (eq $.d.status "active")}}<code>{{$.base_url}}/dl/{{$.d.download_token}}</code><br><span class="muted">{{t "仅平台方内网可用"}}</span>{{else}}<span class="muted">—（{{t "已失效或已撤销"}}）</span>{{end}}</td></tr>
+  <tr><th>{{t "代码包"}}</th><td><code>{{or $.d.package_path "—"}}</code></td></tr>
+  {{end}}
+  <tr><th>{{t "发放时间"}}</th><td>{{ts $.d.created_at}}</td></tr>
+  <tr><th>{{t "到期时间"}}</th><td>{{ts $.d.expires_at}}</td></tr>
+  {{if $.d.renewed_at}}<tr><th>{{t "上次续期"}}</th><td>{{ts $.d.renewed_at}}</td></tr>{{end}}
+  {{if $.d.revoked_at}}<tr><th>{{t "撤销时间"}}</th><td>{{ts $.d.revoked_at}}</td></tr>{{end}}
+  {{if $.d.note}}<tr><th>{{t "备注"}}</th><td>{{$.d.note}}</td></tr>{{end}}
+  </table></div>
+</div>
+
+{{$share_url := ""}}{{$share_title := ""}}{{$share_id := ""}}{{if and (and (eq $.d.status "active") (eq $.d.delivery_mode "package")) $.d.gh_download_url}}
+{{$share_url = ops_partition0 $.d.gh_download_url "#"}}
+{{$share_title = add (add (concat (concat "GitHub {" "{ t('临时仓库（') }") "}") $.d.buyer_name) "）"}}
+{{$share_id = "dist"}}
+{{template "_share" (scope $ "share_id" $share_id "share_title" $share_title "share_url" $share_url)}}
+{{else if and (and $.d.download_token (eq $.d.status "active")) (eq $.d.delivery_mode "package")}}
+{{$share_url = add (add $.base_url "/dl/") $.d.download_token}}
+{{$share_title = add (add (t "代码包下载（") $.d.buyer_name) "）"}}
+{{$share_id = "dist"}}
+{{template "_share" (scope $ "share_id" $share_id "share_title" $share_title "share_url" $share_url)}}
+{{end}}
+
+{{if ne $.d.status "revoked"}}
+<div class="card">
+  <div class="card-title">{{t "操作"}}</div>
+  <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+    <form class="inline" method="post" action="/admin/dist/{{$.d.id}}/renew" style="display:flex;gap:8px;align-items:flex-end">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <div class="field" style="margin:0"><label>{{t "延长天数"}}</label><input class="input" type="number" name="days" value="30" min="1" max="365" style="width:100px"></div>
+    <button type="submit" class="btn btn-primary btn-sm">{{t "续期"}}</button>
+    </form>
+    <form class="inline" method="post" action="/admin/dist/{{$.d.id}}/revoke" onsubmit="return confirm('{{t "确定撤销？"}}{{if eq $.d.delivery_mode "repo"}}GitHub {{t "临时仓库将被整个删除"}}{{else}}GitHub {{t "临时仓库将被整个删除，下载链接立即失效"}}{{end}}。')">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <button type="submit" class="btn btn-danger btn-sm">{{t "撤销"}}</button>
+    </form>
+  </div>
+  {{if eq $.d.delivery_mode "repo"}}
+  <p class="muted" style="margin-top:10px">{{t "续期沿用原部署密钥（未过期时）；撤销会删除 GitHub 上的部署密钥。"}}</p>
+  {{else}}
+  <p class="muted" style="margin-top:10px">{{t "续期延长有效期，GitHub 仓库保留；撤销会删除整个 GitHub 临时仓库。"}}</p>
+  {{end}}
+</div>
+{{end}}
+
+<div class="card">
+  <div class="card-title">{{t "事件记录"}}</div>
+  <div class="timeline">
+  {{range $loop_index, $e := $.events}}
+  <div class="tl-item">
+    <div class="tl-time">{{ts $e.created_at}}</div>
+    <div class="tl-action">{{$e.action}}</div>
+    <div class="muted">{{or $e.detail "—"}}{{if $e.actor}} · {{$e.actor}}{{end}}</div>
+  </div>
+  {{else}}
+  <p class="muted">{{t "暂无事件"}}</p>
+  {{end}}
+  </div>
+</div>
+{{end}}

@@ -1,0 +1,24 @@
+# OpenWises node: OpenWises 网关 v2 (listens on 127.0.0.1:3425), our own
+# program from OpenWises/openwises-gateway (no telemetry, no update checks).
+# One store, ~/.config/openwises-gateway, for the service, the instance web
+# and the IDE jobs (XDG_CONFIG_HOME below, or $HOME/.config/openwises-gateway).
+# Every /v1 call needs an enabled caller key, from loopback too. The Claude
+# subscription path runs the pinned Claude Code the installer puts in
+# /usr/local/bin/claude.
+[Unit]
+Description=OpenWises gateway
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+Environment="XDG_CONFIG_HOME=%h/.config/openwises-gateway"
+Environment="XDG_CACHE_HOME=%h/.cache/openwises-gateway"
+Environment="DO_NOT_TRACK=1"
+ExecStart=/usr/local/bin/openwises-gateway serve
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

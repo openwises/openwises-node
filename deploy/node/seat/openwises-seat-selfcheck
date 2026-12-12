@@ -1,0 +1,568 @@
+#!/usr/bin/python3 -I
+"""OpenWises seat self-check, root, every 5 min (in the repo since node 1.0.41:
+deploy/node/seat/openwises-seat-selfcheck; the installer refreshes it only on a
+node where it is already installed).
+
+For each active user with a gateway key it compares the limit layers:
+  plan (plans.*_cost, centre-managed = has a market_plans row),
+  moderation proxy family caps (modproxy-limits.json h5/week/d30),
+  gateway key limits (openwises-gateway gateway-key limit <id> list),
+  upstream accounts (gateway allowance.json: exhausted / 100% windows).
+Flags: gateway_base_url, gateway_block_missing, gateway_models_status (node 1.0.41:
+       the seat's ~/.profile block and ~/.claude/settings.json must point at the
+       in-machine gateway and /v1/models must answer 200 with the seat's own key;
+       flagged here, healed by the node's own pass within two minutes),
+       key_missing, key_spent_below_plan, key_30d_below_week, key_30d_price_cap,
+       local_key_mismatch, upstream_exhausted, upstream_window_full,
+       upstream_week_stop / upstream_week_resume / upstream_week_high (guard, --guard every minute).
+Heal (only with --heal, the timer passes it), the one safe class:
+  centre-managed plan with a weekly claude cap W: the key's 30-day cost cap
+  must be >= W*30/7; when it is lower (or the key is spent on it) the plan's
+  month_cost and the key's 30-day cost limit are set to exactly W*30/7.
+  Never above the plan's own caps; nothing else is changed.
+One log line per finding to /var/log/openwises-seat-selfcheck.log; no secrets.
+"""
+import datetime, json, os, re, sqlite3, subprocess, sys
+
+DB = "/var/lib/openwises/data/platform.db"
+LIMITS = "/var/lib/openwises/data/modproxy-limits.json"
+ALLOW = "/var/lib/openwises/.config/openwises-gateway/allowance.json"
+LOG = os.environ.get("OPENWISES_SELFCHECK_LOG", "/var/log/openwises-seat-selfcheck.log")
+GW = ["sudo", "-u", "openwises", "env", "HOME=/var/lib/openwises", "PATH=/usr/bin:/bin",
+      "/usr/local/bin/openwises-gateway"]
+HEAL = "--heal" in sys.argv
+now = datetime.datetime.now().astimezone()
+
+
+def log(kind, **kw):
+    line = json.dumps({"at": now.isoformat(timespec="seconds"), "kind": kind, **kw}, ensure_ascii=False)
+    try:
+        if os.path.exists(LOG) and os.path.getsize(LOG) > 2_000_000:
+            os.replace(LOG, LOG + ".1")
+        with open(LOG, "a") as f:
+            f.write(line + "\n")
+        os.chmod(LOG, 0o640)
+    except OSError:
+        pass
+    print(line)
+
+
+def gw(*args):
+    r = subprocess.run(GW + list(args), capture_output=True, text=True, timeout=60, cwd="/tmp")
+    return r.returncode, r.stdout
+
+
+def key_limits(kid):
+    """[{n, period, used, cap, spent}] from `gateway-key limit <id> list`."""
+    rc, out = gw("gateway-key", "limit", kid, "list")
+    if rc != 0:
+        return None
+    blocks, cur = [], None
+    for line in out.splitlines():
+        m = re.match(r"^Limit (\d+)\s+(.*)$", line)
+        if m:
+            cur = {"n": int(m.group(1)), "period": m.group(2).strip(), "used": None, "cap": None, "spent": False}
+            blocks.append(cur)
+            continue
+        if line.startswith("Window") and cur is None:  # single-limit keys print no "Limit n" line
+            cur = {"n": 1, "period": line, "used": None, "cap": None, "spent": False}
+            blocks.append(cur)
+        if cur is None:
+            continue
+        if line.startswith("Window") and "30-day" in line:
+            cur["period"] = "every 30 days"
+        m = re.match(r"^Cost\s+\$([0-9.]+) used of \$([0-9.]+)", line)
+        if m:
+            cur["used"], cur["cap"] = float(m.group(1)), float(m.group(2))
+        elif line.startswith("Cost") and "no cap" in line:
+            m2 = re.match(r"^Cost\s+\$([0-9.]+)", line)
+            cur["used"] = float(m2.group(1)) if m2 else None
+        if line.startswith("State") and "spent" in line:
+            cur["spent"] = True
+    return blocks
+
+
+def main():
+    db = sqlite3.connect("file:" + DB + "?mode=ro", uri=True)
+    caps = json.load(open(LIMITS)).get("plans", {})
+    market = {r[0] for r in db.execute("SELECT DISTINCT plan_id FROM market_plans")}
+    users = db.execute("""SELECT u.id, u.username, u.plan_id, p.win5h_cost, p.week_cost, p.month_cost, g.key_id
+        FROM users u LEFT JOIN plans p ON p.id=u.plan_id LEFT JOIN gateway_keys g ON g.user_id=u.id
+        WHERE u.status='active' ORDER BY u.id""").fetchall()
+    db.close()
+    issues = 0
+    for uid, name, pid, p5, pw, pm, kid in users:
+        fam = caps.get(str(pid), {}).get("claude", {})
+        week = float(fam["week"]) if fam.get("week") else None
+        if not kid:
+            log("key_missing", user=uid, name=name, plan=pid); issues += 1
+            continue
+        lim = key_limits(kid)
+        if lim is None:
+            log("key_unreadable", user=uid, name=name, key=kid); issues += 1
+            continue
+        cost30 = [b for b in lim if "30" in b["period"] and b["cap"] is not None]
+        if pid in market:
+            if week is None:
+                if cost30:
+                    log("key_30d_price_cap", user=uid, name=name, plan=pid, key=kid, cap=cost30[0]["cap"],
+                        note="centre plan without a weekly cap; flagged only")
+                    issues += 1
+                continue
+            want = round(week * 30 / 7, 2)
+            # exactly week x 30/7, both ways (11-22: a temporary weekly lift
+            # raises it, the scheduled revert brings it back down)
+            low = [b for b in cost30 if abs(b["cap"] - want) > 0.005]
+            if not low:
+                continue  # no 30-day cost cap on this key: nothing to align (11-22: adding one fails)
+            b = low[0]
+            log("key_30d_below_week" if (b["cap"] is None or b["cap"] < want) else "key_30d_above_week", user=uid, name=name, plan=pid, key=kid, cap=b["cap"], used=b["used"],
+                spent=b["spent"], want=want)
+            issues += 1
+            if HEAL:
+                w = sqlite3.connect(DB)
+                w.execute("UPDATE plans SET month_cost=? WHERE id=?", (want, pid))
+                w.commit(); w.close()
+                rc1, _ = gw("gateway-key", "limit", kid, "remove", str(b["n"])) if b["n"] is not None else (0, "")
+                rc2, _ = gw("gateway-key", "limit", kid, "add", "30d", "--cost", f"{want:.2f}")
+                after = key_limits(kid) or []
+                log("healed" if rc1 == 0 and rc2 == 0 else "heal_failed", user=uid, key=kid, plan=pid,
+                    cap=want, now=[{"period": x["period"], "cap": x["cap"], "spent": x["spent"]} for x in after])
+        else:
+            # node-local plan: the key's 5h/week cost caps should equal the plan's
+            for want, per in ((p5, "5 hours"), (pw, "week")):
+                if not want:
+                    continue
+                got = [b for b in lim if per in b["period"] and b["cap"] is not None]
+                if not got or abs(got[0]["cap"] - float(want)) > 0.005:
+                    log("local_key_mismatch", user=uid, name=name, plan=pid, key=kid, period=per,
+                        plan_cap=float(want), key_cap=(got[0]["cap"] if got else None))
+                    issues += 1
+        for b in lim:
+            if b["spent"] and not ("30" in b["period"] and pid in market):
+                log("key_spent", user=uid, name=name, plan=pid, key=kid, period=b["period"], used=b["used"], cap=b["cap"])
+                issues += 1
+    try:
+        allow = json.load(open(ALLOW))
+    except (OSError, ValueError):
+        allow = {}
+    for acc, st in allow.items():
+        until = st.get("exhaustedUntil")
+        try:
+            if until and datetime.datetime.fromisoformat(until) > now:
+                log("upstream_exhausted", account=acc, until=until); issues += 1
+        except ValueError:
+            pass
+        for w in st.get("windows", []):
+            if isinstance(w, dict) and (w.get("used") or 0) >= 100:
+                log("upstream_window_full", account=acc, window=w.get("name"), resets=w.get("resetsAt")); issues += 1
+    issues += price_check()
+    issues += gateway_check([(u[0], u[1]) for u in users])
+    soft5h()
+    local_nolimit()
+    upstream_week_guard()
+    log("summary", users=len(users), issues=issues, heal=HEAL)
+
+
+WEB_ENV = os.environ.get("OPENWISES_SELFCHECK_WEB_ENV", "/var/lib/openwises/.config/openwises/instance-web.env")
+BLOCK_START = "# --- gateway platform"
+BLOCK_END = "# --- end gateway platform ---"
+
+
+def seat_gateway_base(env_text):
+    """The one address a seat is given (go gatewaybaseurl.SeatBase): the
+    in-machine workspace gateway when the node has one, else the node gateway
+    URL. "" when the env file names neither."""
+    env = {}
+    for line in env_text.splitlines():
+        k, sep, v = line.strip().partition("=")
+        if sep and not k.startswith("#"):
+            env[k.strip()] = v.strip()
+    ws = env.get("PLATFORM_WORKSPACE_GATEWAY_URL", env.get("PLATFORM_API_PROXY_URL", ""))
+    if ws and ws != "public":
+        ws = ws.rstrip("/")
+        return ws[:-3] if ws.endswith("/v1") else ws
+    return env.get("PLATFORM_GATEWAY_URL", "").rstrip("/")
+
+
+def _unquote(v):
+    """A value as the node's block writer quotes it (shlex.quote)."""
+    import shlex
+    try:
+        parts = shlex.split(v)
+    except ValueError:
+        return None
+    return parts[0] if len(parts) == 1 else ("" if not parts else None)
+
+
+def profile_block(text):
+    """(present, {NAME: value}) of the managed gateway block of ~/.profile."""
+    present, inside, env = False, False, {}
+    for line in text.splitlines():
+        if line.startswith(BLOCK_START):
+            present = inside = True
+        elif line.startswith(BLOCK_END):
+            inside = False
+        elif inside and line.startswith("export ") and "=" in line:
+            k, _, v = line[len("export "):].partition("=")
+            v = _unquote(v)
+            if v is not None:
+                env[k] = v
+    return present, env
+
+
+def gateway_findings(profile_text, settings_text, want):
+    """[(kind, file, got)] for one seat; no key is ever part of a finding."""
+    out = []
+    present, env = profile_block(profile_text or "")
+    if not present:
+        out.append(("gateway_block_missing", "profile", None))
+    else:
+        for name, exp in (("ANTHROPIC_BASE_URL", want), ("OPENAI_BASE_URL", want + "/v1")):
+            if env.get(name) != exp:
+                out.append(("gateway_base_url", "profile:" + name, env.get(name)))
+    try:
+        got = (json.loads(settings_text or "{}").get("env") or {}).get("ANTHROPIC_BASE_URL")
+    except (ValueError, AttributeError):
+        got = None
+    if isinstance(got, str) and got.strip() and got.strip().rstrip("/") != want:
+        out.append(("gateway_base_url", "settings:ANTHROPIC_BASE_URL", got.strip()))
+    return out
+
+
+PROBE = """
+import sys, urllib.request, urllib.error
+key = sys.stdin.read().strip()
+req = urllib.request.Request(sys.argv[1] + "/v1/models", headers={"x-api-key": key, "anthropic-version": "2023-06-01"})
+try:
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=15) as r:
+        print(r.status)
+except urllib.error.HTTPError as e:
+    print(e.code)
+except (OSError, ValueError):
+    print(0)
+"""
+
+
+def models_status(base, key, account=None):
+    """HTTP status of GET <base>/v1/models with the seat's own key, asked AS
+    the seat account (pwd entry): the moderation proxy ties a key to its
+    owner's Linux account by the connecting socket's uid and, with
+    workspace-only enforced, refuses it from any other account, root
+    included. Only an in-machine base is asked (the key never leaves the
+    machine; it goes to the child on stdin). None = not asked or no answer."""
+    import urllib.parse, ipaddress
+    try:
+        u = urllib.parse.urlsplit(base)
+        ip = ipaddress.ip_address(u.hostname or "")
+        if u.scheme != "http" or not (ip.is_loopback or ip.is_private):
+            return None
+    except ValueError:
+        return None
+    kw = {}
+    if account is not None:
+        kw = {"user": account.pw_uid, "group": account.pw_gid, "extra_groups": [], "cwd": "/"}
+    try:
+        r = subprocess.run([sys.executable, "-I", "-c", PROBE, base], input=key, capture_output=True, text=True,
+                           timeout=40, env={"PATH": "/usr/bin:/bin"}, **kw)
+        st = int(r.stdout.strip() or 0)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return st or None
+
+
+def gateway_check(users):
+    """Every active user with a system account u_<name>: flag a seat whose
+    gateway address is not the node's in-machine one, or whose /v1/models
+    does not answer 200 with its own key (401/403/404; a used-up allowance
+    or a restarting gateway is not a finding). Read only."""
+    import pwd
+    try:
+        want = seat_gateway_base(open(WEB_ENV).read())
+    except OSError:
+        want = ""
+    if not want:
+        log("gateway_env_unreadable")
+        return 1
+    n = 0
+    for uid, name in users:
+        try:
+            account = pwd.getpwnam("u_" + name)
+        except KeyError:
+            continue
+        home = account.pw_dir
+        texts = []
+        for rel in (".profile", ".claude/settings.json"):
+            try:
+                texts.append(open(os.path.join(home, rel), errors="replace").read())
+            except OSError:
+                texts.append("")
+        for kind, where, got in gateway_findings(texts[0], texts[1], want):
+            log(kind, user=uid, name=name, file=where, got=got, want=want)
+            n += 1
+        key = profile_block(texts[0])[1].get("ANTHROPIC_API_KEY")
+        if key:
+            st = models_status(want, key, account)
+            if st in (401, 403, 404):
+                log("gateway_models_status", user=uid, name=name, status=st)
+                n += 1
+    return n
+
+
+SOFT_STATE = "/var/lib/openwises/agent/soft5h.state"
+POLICY = os.environ.get("OPENWISES_SELFCHECK_CONF", "/etc/openwises/seat-selfcheck.conf")
+
+
+def no_h5_limit():
+    """NO_H5_LIMIT=1 in /etc/openwises/seat-selfcheck.conf (per-node override)."""
+    try:
+        for line in open(POLICY):
+            k, _, v = line.strip().partition("=")
+            if k.strip() == "NO_H5_LIMIT":
+                return v.strip() == "1"
+    except OSError:
+        pass
+    return False
+
+
+def local_nolimit():
+    """With no_h5_limit, node-local plans (no market_plans row) get their
+    5-hour cost cap = their weekly cost cap, in the plan and on their users'
+    gateway keys. 1.0.14 turns the plan costs into the modproxy limits."""
+    if not no_h5_limit():
+        return
+    db = sqlite3.connect("file:" + DB + "?mode=ro", uri=True)
+    market = {r[0] for r in db.execute("SELECT DISTINCT plan_id FROM market_plans")}
+    plans = [r for r in db.execute("SELECT id, win5h_cost, week_cost FROM plans WHERE week_cost > 0") if r[0] not in market]
+    keys = db.execute("SELECT u.plan_id, g.key_id FROM users u JOIN gateway_keys g ON g.user_id=u.id WHERE u.status='active'").fetchall()
+    db.close()
+    for pid, h5, week in plans:
+        if h5 is not None and abs(float(h5) - float(week)) < 0.005:
+            pass
+        else:
+            log("nolimit_local_plan", plan=pid, h5_from=h5, h5_to=week)
+            if HEAL:
+                w = sqlite3.connect(DB); w.execute("UPDATE plans SET win5h_cost=? WHERE id=?", (week, pid)); w.commit(); w.close()
+        for kpid, kid in keys:
+            if kpid != pid or not kid:
+                continue
+            lim = key_limits(kid) or []
+            h = [b for b in lim if "5 hours" in b["period"] and b["cap"] is not None]
+            if h and abs(h[0]["cap"] - float(week)) > 0.005:
+                log("nolimit_local_key", plan=pid, key=kid, h5_from=h[0]["cap"], h5_to=float(week))
+                if HEAL:
+                    gw("gateway-key", "limit", kid, "remove", str(h[0]["n"]))
+                    gw("gateway-key", "limit", kid, "add", "5h", "--cost", f"{float(week):.2f}")
+
+
+def soft5h():
+    """Soft 5-hour shares (rule of 2026-11-22): the weekly share is
+    the contract; a seat may use more than its 5h share while the upstream
+    Claude 5h window has room. Upstream < 80% used -> effective claude h5 =
+    the plan's weekly share; >= 80% (or no fresh data) -> the centre's h5
+    share again; back to borrowing only below 70% (no flapping). Weekly and
+    30-day limits are never changed. Writes market_plans.limits (the
+    instance web rebuilds the moderation proxy limits within a minute)."""
+    G = "/var/lib/openwises/.config/openwises-gateway"
+    try:
+        accs = {a["id"] for a in json.load(open(G + "/accounts.json")).get("accounts", []) if a.get("agent") == "claude"}
+        allow = json.load(open(ALLOW))
+    except (OSError, ValueError):
+        accs, allow = set(), {}
+    used = None
+    for acc in accs:
+        st = allow.get(acc) or {}
+        try:
+            fresh = (now - datetime.datetime.fromisoformat(st.get("readAt", ""))).total_seconds() < 1800
+        except ValueError:
+            fresh = False
+        for w in st.get("windows", []):
+            if fresh and isinstance(w, dict) and w.get("name") == "5 hours" and isinstance(w.get("used"), (int, float)):
+                used = w["used"] if used is None else max(used, w["used"])
+    try:
+        prev = open(SOFT_STATE).read().strip()
+    except OSError:
+        prev = "share"
+    if no_h5_limit():
+        # node override (owner 2026-11-22): no 5-hour limit at all;
+        # the weekly shares are the split. Until -15a's per-node flag.
+        mode = "nolimit"
+    elif used is None:
+        mode = "share"
+    elif prev == "borrow":
+        mode = "share" if used >= 80 else "borrow"
+    else:
+        mode = "borrow" if used < 70 else "share"
+    try:
+        cfg = json.load(open("/var/lib/openwises/data/platform-orders/node-config.json"))
+        plans = (cfg.get("config") or cfg).get("plans", [])
+    except (OSError, ValueError):
+        log("soft5h_no_config"); return
+    shares = {p.get("ref"): (p.get("limits") or {}) for p in plans if p.get("ref")}
+    db = sqlite3.connect("file:" + DB + "?mode=ro", uri=True)
+    rows = db.execute("SELECT ref, plan_id, limits FROM market_plans").fetchall()
+    db.close()
+    changes = []
+    for ref, pid, cur in rows:
+        share = shares.get(ref) or {}
+        cl = share.get("claude") or {}
+        if not cl.get("h5") or not cl.get("week"):
+            continue
+        want = json.loads(json.dumps(share))
+        want["claude"]["h5"] = cl["week"] if mode in ("borrow", "nolimit") else cl["h5"]
+        try:
+            have = json.loads(cur) if cur else {}
+        except ValueError:
+            have = {}
+        if have != want:
+            changes.append((ref, pid, json.dumps(want, separators=(",", ":")), (have.get("claude") or {}).get("h5"), want["claude"]["h5"]))
+    log("soft5h", upstream_h5_used=used, mode=mode, prev=prev, changes=len(changes))
+    if not HEAL:
+        return
+    if changes:
+        w = sqlite3.connect(DB)
+        for ref, pid, j, old, new in changes:
+            w.execute("UPDATE market_plans SET limits=? WHERE ref=?", (j, ref))
+            log("soft5h_applied", plan=pid, ref=ref, h5_from=old, h5_to=new, mode=mode)
+        w.commit(); w.close()
+    if mode != prev:
+        with open(SOFT_STATE, "w") as f:
+            f.write(mode)
+
+
+def price_check():
+    """Flag when the gateway's price override (prices.json) and the node's
+    money metering (modproxy-prices.json) disagree for any model, or a model
+    served in the last 7 days has no exact gateway price (flag only)."""
+    n = 0
+    try:
+        mp = json.load(open("/var/lib/openwises/data/modproxy-prices.json"))["models"]
+    except (OSError, ValueError, KeyError):
+        log("price_source_unreadable"); return 1
+    try:
+        gp = json.load(open("/var/lib/openwises/.config/openwises-gateway/prices.json"))
+    except OSError:
+        log("price_override_missing", note="gateway uses its family table"); return 1
+    except ValueError:
+        log("price_override_invalid"); return 1
+    fields = ("input", "output", "cache_read", "cache_write_5m", "cache_write_1h")
+    for model, p in mp.items():
+        g = gp.get(model)
+        if g is None:
+            log("price_missing", model=model); n += 1; continue
+        diff = {k: (float(p.get(k, 0)), g.get(k, 0)) for k in fields if abs(float(p.get(k, 0)) - float(g.get(k, 0))) > 1e-9}
+        if diff:
+            log("price_mismatch", model=model, diff=diff); n += 1
+    import glob
+    since = (now - datetime.timedelta(days=7)).date()
+    served = set()
+    for fn in glob.glob("/var/lib/openwises/.config/openwises-gateway/usage/*.jsonl"):
+        try:
+            if datetime.date.fromisoformat(os.path.basename(fn)[:10]) < since:
+                continue
+            for line in open(fn):
+                r = json.loads(line)
+                if r.get("served_model"):
+                    served.add(r["served_model"])
+        except (ValueError, OSError):
+            continue
+    for s in sorted(served - set(gp)):
+        log("price_served_without_exact", model=s); n += 1
+    return n
+
+
+GUARD_STATE = "/var/lib/openwises/agent/upstream-guard.state"
+GW_DIR = "/var/lib/openwises/.config/openwises-gateway"
+
+
+def conf_num(key, default):
+    try:
+        for line in open(POLICY):
+            k, _, v = line.strip().partition("=")
+            if k.strip() == key:
+                return float(v.strip())
+    except (OSError, ValueError):
+        pass
+    return default
+
+
+def upstream_week_guard():
+    """Owner rule 11-22: when an upstream Claude account's 7-day window reaches
+    UPSTREAM_WEEK_STOP % (default 92; a node may set its own in the conf file), disable it on the gateway so no seat
+    (buyers and the owner alike) can push it into its own weekly cap; the
+    gateway then answers 「节点当前繁忙…」 once no Claude account is left.
+    Re-enable it (only accounts this guard disabled) when the window has
+    reset or reads below UPSTREAM_WEEK_RESUME % (default 5 points below the stop); from UPSTREAM_WEEK_WARN %
+    (default 85) every run logs upstream_week_high as the early warning. Runs from the
+    5-minute check and every minute (--guard)."""
+    stop = conf_num("UPSTREAM_WEEK_STOP", 92.0)
+    resume = conf_num("UPSTREAM_WEEK_RESUME", stop - 5)
+    warn = conf_num("UPSTREAM_WEEK_WARN", 85.0)
+    try:
+        st = json.load(open(GUARD_STATE))
+    except (OSError, ValueError):
+        st = {}
+    mine = dict(st.get("disabled", {}))  # id -> {"at", "reset", "used"}
+    try:
+        accts = json.load(open(GW_DIR + "/accounts.json")).get("accounts", [])
+        allow = json.load(open(GW_DIR + "/allowance.json"))
+    except (OSError, ValueError) as e:
+        log("guard_unreadable", error=type(e).__name__)
+        return
+    changed = False
+    for a in accts:
+        if a.get("agent") != "claude" or not a.get("id"):
+            continue
+        aid = a["id"]
+        used, reset = 0, None
+        for w in allow.get(aid, {}).get("windows", []):
+            if not isinstance(w, dict) or not str(w.get("name", "")).startswith("7 days"):
+                continue
+            r = w.get("resetsAt")
+            try:
+                rt = datetime.datetime.fromisoformat(r) if r else None
+            except ValueError:
+                rt = None
+            u = 0 if (rt and rt <= now) else (w.get("used") or 0)
+            if u >= used:
+                used, reset = u, (rt.isoformat(timespec="minutes") if rt else None)
+        disabled = bool(a.get("disabled"))
+        if aid in mine:
+            prev_reset = mine[aid].get("reset")
+            try:
+                over = prev_reset and datetime.datetime.fromisoformat(prev_reset) <= now
+            except ValueError:
+                over = False
+            if used < resume or over:
+                rc, _ = gw("accounts", "enable", "claude", aid) if HEAL else (0, "")
+                log("upstream_week_resume", account=aid[:16], used=used, window_reset=prev_reset, ok=(rc == 0), heal=HEAL)
+                if rc == 0 and HEAL:
+                    del mine[aid]; changed = True
+            continue
+        if disabled:
+            continue  # the owner switched it off: not ours to touch
+        if used >= stop:
+            rc, _ = gw("accounts", "disable", "claude", aid) if HEAL else (0, "")
+            log("upstream_week_stop", account=aid[:16], used=used, threshold=stop, window_reset=reset, ok=(rc == 0), heal=HEAL)
+            if rc == 0 and HEAL:
+                mine[aid] = {"at": now.isoformat(timespec="seconds"), "reset": reset, "used": used}
+                changed = True
+        elif used >= warn:
+            log("upstream_week_high", account=aid[:16], used=used, warn=warn, threshold=stop, window_reset=reset)
+    if changed:
+        tmp = GUARD_STATE + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump({"disabled": mine}, f)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, GUARD_STATE)
+
+
+if __name__ == "__main__":
+    # one run at a time (5-min timer, config-change path unit, 1-min guard)
+    import fcntl
+    _lock = open("/run/openwises-seat-selfcheck.lock", "w")
+    fcntl.flock(_lock, fcntl.LOCK_EX)
+    if "--guard" in sys.argv:
+        upstream_week_guard()
+    else:
+        main()

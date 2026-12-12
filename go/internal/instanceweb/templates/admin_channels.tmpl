@@ -1,0 +1,49 @@
+{{define "title"}}{{t "渠道监控 - OpenWises"}}{{end}}{{define "page_title"}}{{t "渠道监控"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{t "渠道监控"}}</h1><p class="page-desc">{{t "每个上游渠道的实时健康状态。点「测试」会向该渠道发一次真实探测请求（30 秒超时）。"}}</p></div>
+</div>
+
+{{if not $.channels}}
+<div class="card"><div class="empty">
+  
+  <h2>{{t "还没有渠道"}}</h2>
+  <p>{{t "先去"}} <a href="/admin/upstreams">{{t "上游配置"}}</a> {{t "添加一个供应商，添加后它会出现在这里，可以随时测试连通性。"}}</p>
+  <a class="btn btn-primary" href="/admin/upstreams" style="margin-top:10px">{{t "去添加上游"}}</a>
+</div></div>
+{{else}}
+<div class="ch-grid">
+{{range $loop_index, $c := $.channels}}
+<div class="ch-card">
+  <div class="ch-head">
+    <span class="ch-name">{{$c.name}}</span>
+    {{if isnone $c.last_test_at}}
+      <span class="badge badge-gray"><span class="dot"></span>{{t "未测试"}}</span>
+    {{else if $c.last_test_ok}}
+      <span class="badge badge-green"><span class="dot"></span>{{t "正常"}}</span>
+    {{else}}
+      <span class="badge badge-red"><span class="dot"></span>{{t "异常"}}</span>
+    {{end}}
+  </div>
+  <div class="ch-meta">
+    <code>{{$c.provider_id}}</code>
+    {{if eq $c.kind "api"}} · {{t "按量计费接口"}}
+    {{else if eq $c.kind "local"}} · {{t "本地/自建"}}
+    {{else if eq $c.kind "external"}} · {{t "网关侧手动添加"}}
+    {{end}}
+    {{if not $c.in_gateway}} · <span style="color:var(--red-600)">{{t "网关侧不存在"}}</span>{{end}}
+  </div>
+  <div class="ch-kv"><span class="k">{{t "延迟"}}</span><span>{{if not (isnone $c.last_test_ms)}}<strong>{{$c.last_test_ms}} ms</strong>{{else}}<span class="muted">{{t "未知"}}</span>{{end}}</span></div>
+  <div class="ch-kv"><span class="k">{{t "模型"}}</span><span>{{if $c.models}}{{$c.models}}{{else if $c.gw_models}}{{$c.gw_models}}{{else}}<span class="muted">{{t "未配置"}}</span>{{end}}</span></div>
+  <div class="ch-kv" style="border-bottom:0"><span class="k">{{t "上次测试"}}</span><span>{{if $c.last_test_at}}{{ts $c.last_test_at}}{{else}}<span class="muted">—</span>{{end}}</span></div>
+  {{if and $c.last_test_out (not $c.last_test_ok)}}
+  <details class="ch-detail"><summary>{{t "失败详情"}}</summary><pre style="font-size:12px">{{$c.last_test_out}}</pre></details>
+  {{end}}
+  <form method="post" action="/admin/channels/{{$c.provider_id}}/test" style="margin-top:10px">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <button type="submit" class="btn btn-secondary btn-sm">{{t "测试"}}</button>
+  </form>
+</div>
+{{end}}
+</div>
+{{end}}
+{{end}}

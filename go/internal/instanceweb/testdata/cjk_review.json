@@ -1,0 +1,1782 @@
+[
+ {
+  "file": "acct_payments.go",
+  "text": "已提交取消自动续费：当前周期到期后不再扣款，已付期限保留。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "acct_profile.go",
+  "text": "请求已失效，请刷新页面",
+  "kind": "zh-text"
+ },
+ {
+  "file": "acct_signup.go",
+  "text": "请验证邮箱，随后等待管理员审核开通。注册不会自动分配套餐。\n",
+  "kind": "pair"
+ },
+ {
+  "file": "acct_signup.go",
+  "text": "验证注册申请",
+  "kind": "pair"
+ },
+ {
+  "file": "acct_signup.go",
+  "text": "验证链接无效、已使用或已过期。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_api_access.go",
+  "text": "已保存，约 15 秒内生效。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_api_access.go",
+  "text": "无效的设置。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_auth.go",
+  "text": "密码至少 %d 位",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_auth.go",
+  "text": "密码须同时包含字母和数字",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_auth.go",
+  "text": "用户名须为 2–32 位字母、数字、_ . -",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_routes.go",
+  "text": "【测试】OpenWises 邮件配置",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_routes.go",
+  "text": "已开启平台收款，但云端工作区未开启：开启云端工作区后，主站才会展示并出售本节点的席位。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": " · IDE 停止失败：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": " · SSH 中断失败：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": " · 删除 key 失败，将重试：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": "=套餐",
+  "kind": "zh-text"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": "^(.+), (\\d+)天, 到期 (.+)\\n?\\z",
+  "kind": "internal"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": "^\\+(\\d+)天\\n?\\z",
+  "kind": "internal"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": "^org=\\(个人\\)\\n?\\z",
+  "kind": "internal"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": "^从环境变量 (.+) 导入\\n?\\z",
+  "kind": "internal"
+ },
+ {
+  "file": "adm_settings.go",
+  "text": "^延长 (\\d+) 天，到期 (.+)\\n?\\z",
+  "kind": "internal"
+ },
+ {
+  "file": "admin_overview.go",
+  "text": "2 小时后重置",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_overview.go",
+  "text": "7 天",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_overview.go",
+  "text": "后重置",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_overview.go",
+  "text": "天",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_overview.go",
+  "text": "小时",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_overview.go",
+  "text": "未设上限",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_overview.go",
+  "text": "需要重新登录",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_sso.go",
+  "text": "这个节点还没有连上 OpenWises 主站，暂时无法登录。请在主站「我的节点」检查节点状态。",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_update.go",
+  "text": " 之间检查一次。",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "下载失败",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "发现新版本 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "回滚后仍有问题，请登录服务器检查",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "安装步骤出错",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "已回滚",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "已开始检查。有新版本会自动安装，几分钟后刷新本页查看结果。",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "接口未按预期拒绝无密钥请求",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "更新时间段需要开始早于结束，例如 03:00 到 05:00。",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "服务未能启动",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "未完成",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "未完成：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "此版本曾回滚，每日检查跳过；可点「立即检查」再试",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "签名校验未通过",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "自动更新已关闭。",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "自动更新已开启，每天 ",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "节点尚未连接平台",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "节点未能重新连上平台",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "节点网页无响应",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "这台节点不支持自动更新。",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_update.go",
+  "text": "连接检查未通过",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_workspace.go",
+  "text": "云端工作区已关闭。",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_workspace.go",
+  "text": "云端工作区已开启。",
+  "kind": "pair"
+ },
+ {
+  "file": "admin_workspace.go",
+  "text": "工作区管理任务",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_workspace.go",
+  "text": "网页编辑器（code-server）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_workspace.go",
+  "text": "账号管理任务",
+  "kind": "zh-text"
+ },
+ {
+  "file": "admin_workspace.go",
+  "text": "还缺少部分组件，请先在服务器上运行页面上的命令。",
+  "kind": "pair"
+ },
+ {
+  "file": "branding.go",
+  "text": "AI 网关平台",
+  "kind": "zh-text"
+ },
+ {
+  "file": "branding.go",
+  "text": "AI智慧平台",
+  "kind": "zh-text"
+ },
+ {
+  "file": "branding.go",
+  "text": "AI网关平台",
+  "kind": "zh-text"
+ },
+ {
+  "file": "config.go",
+  "text": "<服务器IP>",
+  "kind": "zh-text"
+ },
+ {
+  "file": "deps.go",
+  "text": "<可用模型>",
+  "kind": "zh-text"
+ },
+ {
+  "file": "deps.go",
+  "text": "暂时无法核实套餐连接，请稍后重试或联系管理方。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "deps.go",
+  "text": "连接待恢复",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "下一页",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "修改站点开关或撤销其他用户的设备前，请重新登录。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "允许桌面连接",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "关闭将撤销已有及等待中的设备授权，再次开启不会恢复旧授权。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "关闭并撤销全部设备",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "创建时间（UTC）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "到期时间（UTC）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "已连接",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "本站允许桌面连接",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "本站桌面连接已关闭",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "本页没有设备。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "桌面授权已更新。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "桌面连接",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "桌面连接尚未完成部署配置，当前无法在此开启。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "等待连接",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "管理未来 Mac、Windows 客户端与本站的连接，不影响现有网页或 Web IDE。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "设备",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "返回面板",
+  "kind": "zh-text"
+ },
+ {
+  "file": "desk_manage.go",
+  "text": "部署总开关处于关闭状态，需先由部署方完成审核与配置，才可允许连接。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_routes.go",
+  "text": " 官方接口）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_routes.go",
+  "text": " 导入",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_routes.go",
+  "text": " 自检失败",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_routes.go",
+  "text": " 自检通过",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_routes.go",
+  "text": "从环境变量 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_seats.go",
+  "text": "上游席位：暂时读不到网关账号，无法核对可售席位。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_seats.go",
+  "text": "已保存。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_seats.go",
+  "text": "找不到该账号。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_seats.go",
+  "text": "无效的套餐。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_seats.go",
+  "text": "暂时读不到网关账号。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "gwa_seats.go",
+  "text": "网关未连接。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "handlers.go",
+  "text": "<你的 key>",
+  "kind": "zh-text"
+ },
+ {
+  "file": "handlers.go",
+  "text": "账号当前不可用，请先续费或联系官方。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "i18n.go",
+  "text": "中文",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "Codex 组件尚未就绪，请联系管理方；无需填写个人 Key。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "可接入",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "套餐已到期，请在本站续费。历史和项目会保留。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "套餐连接条件已就绪。首次使用或仍提示登录时，可同步本人套餐配置。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "已配置本人运营站网关，不是个人 ChatGPT 登录。请求仍由服务端核验套餐和额度。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "当前套餐额度不足，请等待额度恢复或联系管理方。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "本套餐不含 Codex",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "本套餐不含 Codex。需要 Codex 时，请换一个包含 Codex 的套餐。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "本站暂未开放 Codex 套餐连接，请联系管理方。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "检测到个人或自定义 Codex 配置，未自动覆盖。请联系管理方确认接入方式。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "组件待就绪",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "账号不可用",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "账号当前不可用，请联系本站管理方。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "需选择配置",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_codex.go",
+  "text": "额度不足",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_deps.go",
+  "text": "插件安装任务未启动，请联系管理员重试。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ide_routes.go",
+  "text": "插件安装任务未启动，请联系管理员重试。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "Claude 和 Codex 已经配好，不用粘贴密钥。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "下载后用你的 OpenWises 账号登录，选择这个节点即可，不需要密钥。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "下载桌面端",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "你好",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "你的 API 密钥",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "先粘贴你的 SSH 公钥（本节点的 Claude 模型需要通过 SSH 使用）：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "只能在你的云端工作区里调用（工作台的终端或程序里）；从工作区以外调用会被拒绝。复制下面任意一段，在工作区里运行：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "回到我的席位",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "在「我的面板」→「开始使用」里有一步步的说明。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "怎么用",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "旧密钥会立即失效。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "显示密钥",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "暂时无法显示密钥，请稍后在「我的席位」重试；如仍失败请联系节点。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "查看步骤",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "桌面端",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "生成新密钥",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "终端（SSH）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "网页 IDE（最简单）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "请保管好密钥，不要发给别人。在 OpenWises「我的席位」里点「重新生成」会得到新密钥，旧密钥立即失效。这个链接只能用一次。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "这是你在本节点的密钥。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market.go",
+  "text": "链接已失效或已使用。请回到 OpenWises「我的席位」重新点击「查看密钥」。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "SSH 公钥已保存，现在就可以在 OpenWises Desktop 连接工作区。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "保存 SSH 公钥",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "保存新的公钥会替换它。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "尚未登记 SSH 公钥。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "工作区 SSH 公钥",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "当前公钥指纹：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "暂时无法保存，请稍后重试；如仍失败请联系节点。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "粘贴你电脑上的 SSH 公钥（例如 ~/.ssh/id_ed25519.pub 的内容）：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "这个套餐不含 SSH 工作区。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "这个订阅当前不可用。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "market_workspace.go",
+  "text": "链接已失效或已使用。请回到 OpenWises Desktop 或「我的席位」重新打开。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "mdp_routes.go",
+  "text": "旧版混合审核设置已停用，请在审核中心修改",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "\n\n问题描述：\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "\n出问题的页面：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "\n分类：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "\n网关地址：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "[平台反馈][",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "sk-示例",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "实例地址：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "提交时间：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "文件不存在 (file not found)",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "标题：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "示例用户",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "联系方式：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "链接已失效 (link expired)",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "（未填）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "misc_routes.go",
+  "text": "（未留）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "node_admins.go",
+  "text": "openwises.com 上没有用这个邮箱验证过的账号。",
+  "kind": "pair"
+ },
+ {
+  "file": "node_admins.go",
+  "text": "暂时连不上 OpenWises 主站，请稍后再试，或填写账号 ID。",
+  "kind": "pair"
+ },
+ {
+  "file": "node_admins.go",
+  "text": "请填写 openwises.com 账号的邮箱，或 32 位账号 ID。",
+  "kind": "pair"
+ },
+ {
+  "file": "node_home.go",
+  "text": " 席",
+  "kind": "zh-text"
+ },
+ {
+  "file": "node_home.go",
+  "text": "剩余 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "node_home.go",
+  "text": "暂无空席",
+  "kind": "zh-text"
+ },
+ {
+  "file": "node_invite.go",
+  "text": "这个 OpenWises 账号已经关联本节点的另一个用户。请换一个账号接受邀请，或联系节点管理员。",
+  "kind": "pair"
+ },
+ {
+  "file": "node_signin.go",
+  "text": "已关联 OpenWises 账号",
+  "kind": "pair"
+ },
+ {
+  "file": "node_signin.go",
+  "text": "已解除 OpenWises 账号关联",
+  "kind": "pair"
+ },
+ {
+  "file": "node_signin.go",
+  "text": "节点不再使用密码；账号安全在 openwises.com 管理。",
+  "kind": "pair"
+ },
+ {
+  "file": "node_signin.go",
+  "text": "请用 OpenWises 账号登录。",
+  "kind": "pair"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": " | 买家 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": " | 到期自动删除",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "%s, %d天, 到期 %d",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "(个人)",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "+%d天",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "clone 后仓库里有水印包 %s，解压即用。\n\n到期后整个仓库会被删除，无法再下载。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "distribute: %d 个发放已到期失效",
+  "kind": "internal"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "distribute: 过期处理失败 %s: %v",
+  "kind": "internal"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "临时分发仓库 | 订单 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "代码交付 [",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "使用方法：把私钥保存为文件，chmod 600，然后\nGIT_SSH_COMMAND='ssh -i 私钥文件' git clone %s\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "使用方法：把私钥保存为文件，chmod 600，然后\nGIT_SSH_COMMAND='ssh -i 私钥文件' git clone %s\n\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "分发初始提交: ",
+  "kind": "internal"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "分发包: ",
+  "kind": "internal"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "到期后整个仓库会被删除，无法再下载。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "延长 %d 天，到期 %d",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "订单 %s 已发放（%d 天有效）：\n\nGitHub 临时仓库：%s\n\n只读部署私钥（请妥善保管，仅你可见）：\n%s\n\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist.go",
+  "text": "订单 %s 已发放（%d 天有效）：\n\n临时仓库：%s\n\n只读部署私钥（请妥善保管，仅你可见）：\n%s\n\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist_cli.go",
+  "text": "处理 %d 个到期\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist_cli.go",
+  "text": "处理 N 个到期",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist_cli.go",
+  "text": "错误：%v\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_dist_cli.go",
+  "text": "错误：...",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_routes.go",
+  "text": "启用前请填写有效模型，并确认接口兼容性。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": " 可更新",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "10-用户使用手册.md",
+  "kind": "internal"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "14-环境变量配置清单.md",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "6-服务器准备指南.md",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "7-网关部署指南.md",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "8-平台部署指南.md",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "9-管理员操作手册.md",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "Continue 插件",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "云厂商官网购买（Vultr、DigitalOcean、AWS 等），机房选新加坡/马来西亚/美西；",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "你部署的 OpenWises 发现新版本 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "平台文档/",
+  "kind": "internal"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "平台有新版本 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "更新失败（脚本退出 %d）：%s",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "服务器必须在国外，国内和香港机房 AI 接口受限、不能用。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "检查更新失败：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "检查更新失败：<e>",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "登录后台「软件清单」页可一键检查并更新。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "若用苹果设备在其 App 内购买，Apple ID 的国家/地区要和所买服务的地区一致",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "（如买美西服务，Apple ID 须为美区），不一致会付款失败，严重时触发风控锁号",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ops_update.go",
+  "text": "（当前 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "仅限本机访问。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "只支持 Claude 或 Codex。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "暂时拿不到登录链接，请重试。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "暂时读不到网关账号，请稍后再试。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "没有这个接口。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "登录信息不匹配，请重新开始。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "登录已过期，请重新开始。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "登录服务暂不可用，请稍后再试。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "登录未完成：代码无效或已过期，请重新开始。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "节点主密钥无效。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "请填写登录代码。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "请求格式无效。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_api.go",
+  "text": "请求过于频繁，请稍后再试。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "AI 账号",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "仅限本机访问。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "删除失败，请稍后再试。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "在 openwises.com 管理节点 ↗",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "完成",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "已接入。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "已移除。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "打开登录页面 ↗",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "接入订阅",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "暂时无法删除账号，请稍后再试。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "暂时读不到网关账号，请稍后再试。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "未成功，请重新开始。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "没有这个账号。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "版本",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "移除",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "粘贴登录后显示的代码（或跳转后的完整地址）：",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "节点",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "节点管理（本机）",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "请从节点管理页操作。",
+  "kind": "api"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "还没有 AI 账号，请在下方接入。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "退出",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "链接已失效，请在 OpenWises 桌面端重新打开「节点管理」。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_page.go",
+  "text": "需重新登录",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_reserve.go",
+  "text": "已保存，但部分 Key 未能标记，请稍后再保存一次。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_reserve.go",
+  "text": "网关暂时无法保存，原设置已保留。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_reserve.go",
+  "text": "自用上限请填 1 到 100 之间的数字。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_reserve.go",
+  "text": "自用额度上限已关闭。",
+  "kind": "pair"
+ },
+ {
+  "file": "owner_reserve.go",
+  "text": "自用额度上限已设为 ",
+  "kind": "pair"
+ },
+ {
+  "file": "platform_checkout.go",
+  "text": "付款已提交。平台确认后约 2 分钟内为你开通或续期席位，请稍后刷新查看订单。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "platform_checkout.go",
+  "text": "取消自动续费 / Cancel auto-renew",
+  "kind": "zh-text"
+ },
+ {
+  "file": "platform_checkout.go",
+  "text": "已取消付款，未扣款。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "platform_checkout.go",
+  "text": "通过 OpenWises 付款 / Pay via OpenWises",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "上传中断，请重试。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "工作区暂时打不开，请稍后再试。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "已上传 %d 个文件。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "已上传 %d 个文件；%s 没有上传：%s",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "找不到这个文件或文件夹，可能已被移动或删除。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "文件功能暂不可用。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "文件太大：网页上传每个文件最大 100 MB。更大的文件请打开工作台，拖进左侧文件列表。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "请选择要上传的文件。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_files.go",
+  "text": "这个文件名或路径不能使用。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "portal_sso.go",
+  "text": "你的 OpenWises 账号在这个节点还没有席位。请点「去 openwises.com 购买席位」在主站购买。",
+  "kind": "pair"
+ },
+ {
+  "file": "portal_sso.go",
+  "text": "这个节点还没有连上 OpenWises 主站，暂时无法登录，请稍后再试。",
+  "kind": "pair"
+ },
+ {
+  "file": "render.go",
+  "text": "万",
+  "kind": "zh-text"
+ },
+ {
+  "file": "render.go",
+  "text": "亿",
+  "kind": "zh-text"
+ },
+ {
+  "file": "render.go",
+  "text": "天）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "render.go",
+  "text": "小于 $0.01",
+  "kind": "zh-text"
+ },
+ {
+  "file": "render.go",
+  "text": "小时）",
+  "kind": "zh-text"
+ },
+ {
+  "file": "render.go",
+  "text": "操作说明",
+  "kind": "zh-text"
+ },
+ {
+  "file": "render.go",
+  "text": "未设置上限",
+  "kind": "zh-text"
+ },
+ {
+  "file": "render.go",
+  "text": "本期用量",
+  "kind": "zh-text"
+ },
+ {
+  "file": "render.go",
+  "text": "本期（",
+  "kind": "zh-text"
+ },
+ {
+  "file": "seat_expiry.go",
+  "text": " 续费：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "seat_expiry.go",
+  "text": "套餐已到期，请续费。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "seat_expiry.go",
+  "text": "工作区文件保留到 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "seat_expiry.go",
+  "text": "续费失败，请更新付款方式。服务保留到 ",
+  "kind": "zh-text"
+ },
+ {
+  "file": "seat_expiry.go",
+  "text": "订阅已退款，服务已停止。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "seat_expiry.go",
+  "text": "订阅已结束，服务已停止。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "seat_expiry.go",
+  "text": "，之后删除。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "services.go",
+  "text": "(?i)(\\d+)\\s*(?:seats?\\b|席|座|人)",
+  "kind": "internal"
+ },
+ {
+  "file": "services.go",
+  "text": "2 席",
+  "kind": "zh-text"
+ },
+ {
+  "file": "services.go",
+  "text": "3席位",
+  "kind": "zh-text"
+ },
+ {
+  "file": "services.go",
+  "text": "5人",
+  "kind": "zh-text"
+ },
+ {
+  "file": "site_chrome.go",
+  "text": "个人资料",
+  "kind": "zh-text"
+ },
+ {
+  "file": "site_chrome.go",
+  "text": "已连接设备",
+  "kind": "zh-text"
+ },
+ {
+  "file": "site_chrome.go",
+  "text": "我的账号",
+  "kind": "zh-text"
+ },
+ {
+  "file": "site_chrome.go",
+  "text": "节点管理",
+  "kind": "zh-text"
+ },
+ {
+  "file": "site_chrome.go",
+  "text": "订阅与订单",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ui8.go",
+  "text": "l8 \"English\" \"中文\"",
+  "kind": "zh-text"
+ },
+ {
+  "file": "ui8.go",
+  "text": "中文",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_deps.go",
+  "text": "操作失败",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "\n\n如需续期或恢复，请联系管理员。续期后原 key 可直接继续使用，无需重新配置。\n\n",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "\n原因：",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": " · SSH 中断失败：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": " · 删除 key 失败，将重试：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "IDE 停止失败：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "你的 AI 接口账户",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "你的 AI 接口账户已恢复",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "管理员暂停",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "，key 已停止使用。",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "，你好：\n\n你的账户",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_enforce.go",
+  "text": "，你好：\n\n你的账户已恢复，原来的 key 可以直接继续使用。\n\n",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_lifecycle.go",
+  "text": "^(.+), (\\d+)天, 到期 (.+)$",
+  "kind": "internal"
+ },
+ {
+  "file": "usr_lifecycle.go",
+  "text": "^\\+(\\d+)天$",
+  "kind": "internal"
+ },
+ {
+  "file": "usr_lifecycle.go",
+  "text": "^org=\\(个人\\)$",
+  "kind": "internal"
+ },
+ {
+  "file": "usr_lifecycle.go",
+  "text": "^从环境变量 (.+) 导入$",
+  "kind": "internal"
+ },
+ {
+  "file": "usr_lifecycle.go",
+  "text": "^延长 (\\d+) 天，到期 (.+)$",
+  "kind": "internal"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": " · IDE 停止失败：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": " · SSH 中断失败：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": " · 删除 key 失败，将重试：",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": " 套餐模型与限额已同步。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": " 本次未下发网关，账户状态与可用期限保持原状。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "=套餐",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "套餐已更换；到期时间、状态和现有 Key 保持不变。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "操作失败",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "旧 IDE 密码已失效。请用户登录面板，自行设置新 IDE 密码。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "激活你的账户",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "网页 IDE 已存在。未运行时点击启动；密码由用户在面板自行设置。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "网页 IDE 已开通。请用户登录面板，自行设置 IDE 密码后使用。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "  OpenWises OpenAI 兼容地址：",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "  用户面板：",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "1）登录用户面板，确认套餐和有效期\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "2）网页 IDE：在面板自行设置 IDE 密码\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "3）外部软件：查看面板 OpenWises 接口服务\n\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "=套餐",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "Claude 接入由平台配置，在工作台启用扩展即可。",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "OpenWises OpenAI 兼容地址：",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "三步上手：\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "你的 AI 接口账户已开通",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "你的 AI 接口账户已开通。请妥善保存下面的 key，不要发给别人。\n\n",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "只在套餐允许的软件中使用，不要分享 Key。",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "工作台：",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "快速验证连通性：\n",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "服务器上的账号和工作区还没删完，用户已停用。请稍后再点一次删除。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "用户面板：",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "登录后确认套餐和有效期，再选择使用方式。",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "网页 IDE：先在用户面板验证登录密码，再自行设置 IDE 密码。",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "，你好：\n\n",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_users.go",
+  "text": "，你的 OpenWises 账号已开通。",
+  "kind": "pair"
+ },
+ {
+  "file": "wire_checkall.go",
+  "text": "%s，你好：\n\n你的账户将在约 %d 天后到期。到期后 key 会停止使用，续期请联系管理员。\n\n%s\n",
+  "kind": "pair"
+ },
+ {
+  "file": "wire_checkall.go",
+  "text": "你的 AI 接口账户即将到期",
+  "kind": "pair"
+ },
+ {
+  "file": "wire_lockorder.go",
+  "text": " · 将由复核重试",
+  "kind": "zh-text"
+ },
+ {
+  "file": "wire_lockorder.go",
+  "text": "SSH 中断失败：",
+  "kind": "internal"
+ },
+ {
+  "file": "wire_lockorder.go",
+  "text": "SSH 锁定未完成（",
+  "kind": "zh-text"
+ },
+ {
+  "file": "wire_lockorder.go",
+  "text": "），复核任务会重试。",
+  "kind": "zh-text"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "请填写 GB 数，留空则使用节点默认值。",
+  "kind": "pair"
+ },
+ {
+  "file": "usr_routes.go",
+  "text": "存储配额已保存。",
+  "kind": "pair"
+ },
+ {
+  "file": "ws_admin.go",
+  "text": "每个买家账号在本节点有一个存储空间，由它的所有席位和智能体共用。30 天回收站里的文件也计入。超出配额不会删除任何文件，只会提醒买家清理。",
+  "kind": "pair"
+ }
+]

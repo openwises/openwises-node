@@ -1,0 +1,17 @@
+{{define "title"}}{{l8 "IDE AI connections" "IDE AI 连接"}}{{end}}{{define "body"}}
+<h1>{{l8 "IDE AI connections" "IDE AI 连接"}}</h1>
+<p class="muted">{{l8 "Connect eligible users to their own AI plan on this site. Website software licenses and other users’ credentials are not used." "让符合条件的用户接入本站本人 AI 套餐，不使用官网软件授权或其他用户的凭据。"}}</p>
+<div class="card">
+<div class="card-title">Codex</div>
+<form method="post" action="/admin/settings/ide-ai">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<div class="field"><label><input type="checkbox" name="enabled" value="1" {{if $.codex_preferences.enabled}}checked{{end}}> {{l8 "Enable managed Codex setup" "开放 Codex 套餐自动接入"}}</label></div>
+<div class="field"><label>{{l8 "Default model" "默认模型"}}</label><input class="input" name="model" maxlength="128" value="{{$.codex_preferences.model}}" autocomplete="off"></div>
+<p class="muted small">{{l8 "The selected model must also match each user’s plan. Empty or incompatible configuration stays unavailable." "默认模型还必须符合用户套餐限制。未配置或接口不兼容时，不会自动写入凭据。"}}</p>
+<div class="field"><label><input type="checkbox" name="responses_verified" value="1" {{if $.codex_preferences.responses_verified}}checked{{end}}> {{l8 "I verified this gateway’s Responses API, SSE completion events and tool round-trips." "已验证本站网关的 Responses 接口、SSE 完成事件和工具调用回合。"}}</label></div>
+<p class="muted small">{{l8 "Saving does not run a paid test. Health checks or a model list alone do not verify this compatibility." "保存不会发起收费测试；仅健康检查或模型列表成功，不代表已通过这项验证。"}}</p>
+<button class="btn btn-primary">{{l8 "Save" "保存"}}</button>
+</form>
+<p><a href="/admin/upstreams">{{l8 "Configure API upstreams" "配置模型上游"}}</a> · <a href="/admin/upstream-auth">{{l8 "Provider account connections" "上游账号连接"}}</a></p>
+</div>
+{{end}}

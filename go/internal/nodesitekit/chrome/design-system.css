@@ -1,0 +1,211 @@
+/* OpenWises design system (2026-12-11 redesign, direction "light, clean").
+   Canonical source: shared/ui/chrome/design-system.css. Copies are written by
+   scripts/build_site_chrome.py; never edit a copy. Loaded LAST on every
+   centre and admin page (sitekit.DesignHead, website <!--ow:head-->), so the
+   tokens below also re-map the older --openwises-* / --ow-admin-* names.
+   Rules: docs/design-system.md. Visual layer only: no layout, flow or copy. */
+
+/* 1. Tokens: light */
+:root,html[data-openwises-palette]{
+ --ds-bg:#f8f7f3;--ds-surface:#ffffff;--ds-surface-2:#f3f2ee;--ds-surface-3:#ecebe6;
+ --ds-border:#e8e6df;--ds-border-strong:#d8d5cc;--ds-divider:#efede7;
+ --ds-ink:#17191e;--ds-ink-2:#3a3e46;--ds-muted:#5f636c;--ds-faint:#9a9ea6;
+ --ds-accent:#ffdf3c;--ds-accent-hover:#f5d224;--ds-accent-soft:#fff6cc;--ds-accent-ink:#17191e;
+ --ds-link:#0b67a3;--ds-focus:#2f6fdc;
+ --ds-good:#176a3b;--ds-good-bg:#e8f5ed;--ds-warn:#874804;--ds-warn-bg:#fdf1df;
+ --ds-bad:#a12f24;--ds-bad-bg:#fdecea;--ds-info:#1f4cad;--ds-info-bg:#eaf0fc;
+ --ds-pill-bg:#f1f0ec;--ds-pill-ink:#3a3e46;--ds-pill-strong-bg:#17191e;--ds-pill-strong-ink:#ffffff;--ds-pill-dot:#22c3d6;
+ --ds-av-1:#dff3f1;--ds-av-1-ink:#11706a;--ds-av-2:#e3ecfb;--ds-av-2-ink:#2853a8;--ds-av-3:#ece7fb;--ds-av-3-ink:#5b3fb0;
+ --ds-av-4:#e5f4e6;--ds-av-4-ink:#2c7634;--ds-av-5:#fbeedb;--ds-av-5-ink:#94570e;--ds-av-6:#fbe6ea;--ds-av-6-ink:#a3324a;
+ --ds-feat-1:#2f6fdc;--ds-feat-1-ink:#ffffff;--ds-feat-2:#ecebe6;--ds-feat-2-ink:#17191e;--ds-feat-3:#17191e;--ds-feat-3-ink:#ffffff;
+ --ds-r-card:14px;--ds-r-lg:20px;--ds-r-md:14px;--ds-r-sm:10px;--ds-r-xs:7px;--ds-r-pill:999px;
+ --ds-bw:1px;
+ --ds-shadow-0:none;--ds-shadow-1:0 1px 2px rgba(20,22,28,.04);--ds-shadow-2:0 6px 20px rgba(20,22,28,.07);
+ --ds-s1:4px;--ds-s2:8px;--ds-s3:12px;--ds-s4:16px;--ds-s5:20px;--ds-s6:24px;--ds-s7:32px;--ds-s8:48px;
+ /* type scale = the site's four sizes (centre 90 typography gate): title, section, body, small */
+ --ds-t-title:32px;--ds-t-section:20px;--ds-t-body:16px;--ds-t-small:14px;
+ --ds-w-regular:400;--ds-w-medium:550;--ds-w-bold:650;
+ --ds-leading:1.6;--ds-leading-tight:1.3;
+ --ds-row-h:56px;--ds-control-h:40px;
+}
+/* 1b. Tokens: dark */
+html[data-openwises-color-scheme="dark"],html[data-openwises-color-scheme="dark"][data-openwises-palette]{
+ --ds-bg:#111317;--ds-surface:#181b20;--ds-surface-2:#1f232a;--ds-surface-3:#262b33;
+ --ds-border:#2a2f37;--ds-border-strong:#3a404a;--ds-divider:#23272e;
+ --ds-ink:#eceef1;--ds-ink-2:#c9cdd4;--ds-muted:#9aa0aa;--ds-faint:#6e7480;
+ --ds-accent:#ffdf3c;--ds-accent-hover:#ffe766;--ds-accent-soft:#3a3418;--ds-accent-ink:#17191e;
+ --ds-link:#7cc4ff;--ds-focus:#7cc4ff;
+ --ds-good:#6fd69a;--ds-good-bg:rgba(111,214,154,.13);--ds-warn:#f2c46b;--ds-warn-bg:rgba(242,196,107,.13);
+ --ds-bad:#ff8f80;--ds-bad-bg:rgba(255,143,128,.13);--ds-info:#8db4ff;--ds-info-bg:rgba(141,180,255,.13);
+ --ds-pill-bg:#262b33;--ds-pill-ink:#c9cdd4;--ds-pill-strong-bg:#eceef1;--ds-pill-strong-ink:#111317;--ds-pill-dot:#22c3d6;
+ --ds-av-1:rgba(45,190,180,.18);--ds-av-1-ink:#7fe0d6;--ds-av-2:rgba(90,140,240,.18);--ds-av-2-ink:#a9c4ff;--ds-av-3:rgba(150,120,240,.2);--ds-av-3-ink:#c9b8ff;
+ --ds-av-4:rgba(90,190,100,.18);--ds-av-4-ink:#9fe2a6;--ds-av-5:rgba(240,170,70,.18);--ds-av-5-ink:#f5c98a;--ds-av-6:rgba(240,100,130,.18);--ds-av-6-ink:#ffb1c1;
+ --ds-feat-1:#2b5fbf;--ds-feat-2:#262b33;--ds-feat-2-ink:#eceef1;--ds-feat-3:#000000;
+ --ds-shadow-1:0 1px 2px rgba(0,0,0,.35);--ds-shadow-2:0 8px 24px rgba(0,0,0,.4);
+}
+/* 1c. Older token names follow the system (same specificity as color-mode.css, loaded later). */
+:root,html[data-openwises-palette],html[data-openwises-color-scheme="dark"]{
+ --openwises-bg:var(--ds-bg);--openwises-surface:var(--ds-surface);--openwises-surface-muted:var(--ds-surface-2);
+ --openwises-ink:var(--ds-ink);--openwises-ink-strong:var(--ds-ink);--openwises-ink-deep:var(--ds-ink);
+ --openwises-muted:var(--ds-muted);--openwises-muted-soft:var(--ds-muted);--openwises-faint:var(--ds-faint);
+ --openwises-border:var(--ds-border);--openwises-border-hover:var(--ds-border-strong);
+ --openwises-primary:var(--ds-accent);--openwises-primary-hover:var(--ds-accent-hover);--openwises-primary-soft:var(--ds-accent-soft);--openwises-primary-text:var(--ds-accent-ink);
+ --openwises-link:var(--ds-link);--openwises-focus:var(--ds-focus);--openwises-info:var(--ds-ink);--openwises-info-bg:var(--ds-surface-2);
+ --openwises-shadow:var(--ds-shadow-1);--openwises-radius:var(--ds-r-lg);--openwises-radius-sm:var(--ds-r-sm);
+ --ow-admin-surface:var(--ds-surface);--ow-admin-line:var(--ds-border);--ow-admin-ink:var(--ds-ink);--ow-admin-muted:var(--ds-muted);
+ --ow-border:var(--ds-border);--ow-muted:var(--ds-muted);--ow-card-radius:var(--ds-r-lg);
+ --openwises-good:var(--ds-good);--openwises-good-ink:var(--ds-good);--openwises-good-bg:var(--ds-good-bg);--openwises-danger:var(--ds-bad);--openwises-danger-bg:var(--ds-bad-bg);--openwises-warning:var(--ds-warn);--openwises-warning-bg:var(--ds-warn-bg);--openwises-success:var(--ds-good);--openwises-success-bg:var(--ds-good-bg);
+}
+html[data-openwises-color-scheme="dark"] body{background:var(--ds-bg)!important;color:var(--ds-ink)!important}
+html[data-openwises-color-scheme="dark"] :is(.panel,.card,details,.openwises-auth-shell,.openwises-auth-card,.openwises-center-nav,.network-card,.directory-card){background:var(--ds-surface)!important;border-color:var(--ds-border)!important;color:var(--ds-ink);box-shadow:var(--ds-shadow-1)}
+html[data-openwises-color-scheme="dark"] :is(h1,h2,h3,h4,strong,.brand,.brand b){color:var(--ds-ink)!important}
+html[data-openwises-color-scheme="dark"] :is(p,li,label,summary,td,th){color:var(--ds-ink-2)}
+html[data-openwises-color-scheme="dark"] :is(a,.openwises-center-nav>a){color:var(--ds-link)}
+html[data-openwises-color-scheme="dark"] :is(.muted,.small,.eyebrow,.foot,footer){color:var(--ds-muted)!important}
+html[data-openwises-color-scheme="dark"] :is(input,select,textarea,pre,code){background:var(--ds-bg)!important;border-color:var(--ds-border-strong)!important;color:var(--ds-ink)!important}
+html[data-openwises-color-scheme="dark"] :is(.secondary,.openwises-center-nav>a){background:var(--ds-surface-2)!important;color:var(--ds-ink)!important;border-color:var(--ds-border-strong)!important}
+html[data-openwises-color-scheme="dark"] .openwises-marketing section{background:var(--ds-surface)!important;border-color:var(--ds-border)!important}
+html[data-openwises-color-scheme="dark"] .openwises-marketing section:nth-of-type(even){background:var(--ds-surface-2)!important}
+html[data-openwises-color-scheme="dark"] .openwises-marketing header{background:color-mix(in srgb,var(--ds-bg) 92%,transparent)!important}
+
+/* 2. Base */
+:root body{background:var(--ds-bg);color:var(--ds-ink);-webkit-font-smoothing:antialiased}
+:root body :is(h1,h2,h3){color:var(--ds-ink);letter-spacing:-.01em}
+:root body main h1{font-weight:var(--ds-w-bold)}
+:root body :is(.muted,.small){color:var(--ds-muted)}
+:root body :focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
+:root body main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border:var(--ds-bw) solid var(--ds-border-strong);border-radius:var(--ds-r-sm);background:var(--ds-surface);color:var(--ds-ink);box-shadow:none}
+:root body main :is(input,select,textarea):focus{border-color:var(--ds-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--ds-focus) 18%,transparent);outline:none}
+:root body code{background:var(--ds-surface-2);border-radius:6px}
+
+/* 3. Surfaces: every card family gets the same 1px subtle border, 20px radius, near-flat shadow. */
+:root body :is(.panel,.card,.ow-card,.admin-console-card,.seat-card,.node-card,.network-card,.directory-card,.openwises-auth-card,.sec-card,.role-card,.ow-admin-nav,.ow-admin-policy,.ow-admin-table-scroll,.ms-empty,.aw-empty){border:var(--ds-bw) solid var(--ds-border)!important;box-shadow:var(--ds-shadow-1)!important;background:var(--ds-surface)}
+:root body :is(.panel,.card,.ow-card,.admin-console-card,.seat-card,.node-card,.network-card,.directory-card,.openwises-auth-card,.sec-card,.role-card){border-radius:var(--ds-r-card)!important}
+:root body :is(.sec-card,.role-card){border-radius:var(--ds-r-lg)!important}
+:root body :is(.ow-admin-nav,.ow-admin-table-scroll,.ow-admin-policy){border-radius:var(--ds-r-md)!important}
+:root body :is(.ms-empty,.aw-empty){border-style:dashed!important;border-radius:var(--ds-r-md)!important;color:var(--ds-muted);box-shadow:none!important;background:transparent}
+:root body :is(.node-card,.seat-card,.admin-console-card,.ow-card--row):hover{border-color:var(--ds-border-strong)!important}
+:root body .ow-admin-content form[method=get]{border:var(--ds-bw) solid var(--ds-border);border-radius:var(--ds-r-md);background:var(--ds-surface)}
+:root body .admin-console-card h2{font-size:var(--ds-t-section)}
+
+/* 4. Buttons */
+:root body main :is(button,.button,.btn,.ow-btn):not(.ow-tip-btn):not(.seat-mi):not(.like-btn):not(.dock-btn):not(.owc-theme){border-radius:var(--ds-r-sm);box-shadow:none;font-weight:var(--ds-w-medium)}
+:root body main :is(.secondary,.outline,.ow-btn--secondary){background:var(--ds-surface);border:var(--ds-bw) solid var(--ds-border-strong);color:var(--ds-ink)}
+:root body main :is(.secondary,.outline,.ow-btn--secondary):hover{background:var(--ds-surface-2)}
+
+/* 5. Status pill: neutral by default; colour only carries meaning; the dark
+   "strong" pill is reserved for the one state that needs action. */
+.ds-pill,:root body :is(.aw-badge,.ow-badge,.seat-badge,.ow-pa-badge,.ow-dl-badge,.chip-count,.node-state,.ow-status){display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:var(--ds-r-pill)!important;background:var(--ds-pill-bg);color:var(--ds-pill-ink);border:0;font-size:var(--ds-t-small);font-weight:var(--ds-w-medium);line-height:20px;white-space:nowrap;box-shadow:none}
+.ds-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.ds-pill--plain::before{display:none}
+.ds-pill--good,:root body .aw-badge[data-tone=ok]{background:var(--ds-good-bg);color:var(--ds-good)}
+.ds-pill--warn,:root body .aw-badge[data-tone=warn]{background:var(--ds-warn-bg);color:var(--ds-warn)}
+.ds-pill--bad,:root body .aw-badge[data-tone=off]{background:var(--ds-bad-bg);color:var(--ds-bad)}
+.ds-pill--info,:root body .aw-badge[data-tone=info]{background:var(--ds-info-bg);color:var(--ds-info)}
+.ds-pill--strong{background:var(--ds-pill-strong-bg);color:var(--ds-pill-strong-ink)}
+.ds-pill--strong::before{background:var(--ds-pill-dot);opacity:1}
+
+/* Filter / tab chips: light grey pills; the current one is the dark pill. */
+:root body :is(.ow-admin-content nav>a,.ow-admin-subnav a,.openwises-payout-tabs a,.chip,.continent-tab,.board-tabs>*){border:var(--ds-bw) solid var(--ds-border)!important;border-radius:var(--ds-r-pill)!important;background:var(--ds-surface)!important;color:var(--ds-ink-2)!important;box-shadow:none!important}
+:root body :is(.ow-admin-content nav>a,.ow-admin-subnav a,.openwises-payout-tabs a,.chip,.continent-tab):hover{background:var(--ds-surface-2)}
+:root body :is(.ow-admin-content nav>a[aria-current=page],.ow-admin-subnav a[aria-current=page],.openwises-payout-tabs a[aria-current=page],.chip.active,.chip[aria-pressed=true],.continent-tab[aria-selected=true],.continent-tab.active,.board-tabs>[aria-selected=true]){background:var(--ds-pill-strong-bg)!important;border-color:var(--ds-pill-strong-bg)!important;color:var(--ds-pill-strong-ink)!important}
+:root body :is(.chip.active,.ow-admin-content nav>a[aria-current=page]) .chip-count{background:color-mix(in srgb,var(--ds-pill-strong-ink) 20%,transparent);color:inherit}
+
+/* Admin sidebar: quiet list, current item = soft grey with an accent bar. */
+:root body .ow-admin-layout .ow-admin-nav-group>a[aria-current=page]{background:var(--ds-surface-2)!important;box-shadow:inset 3px 0 var(--ds-accent)!important;color:var(--ds-ink)}
+:root body .ow-admin-layout .ow-admin-nav-group>a{border-radius:var(--ds-r-xs);color:var(--ds-ink-2)}
+:root body .ow-admin-layout .ow-admin-nav-title{color:var(--ds-muted);font-size:var(--ds-t-small);letter-spacing:.04em}
+
+/* 6. Table grid */
+.ds-table,:root body :is(.ow-admin-table-scroll table,.aw-table,.fares table){border-collapse:collapse;width:100%}
+.ds-table :is(th,td),:root body :is(.ow-admin-table-scroll,.aw-table) :is(th,td){border-bottom:var(--ds-bw) solid var(--ds-divider)!important;padding:14px 16px!important;vertical-align:middle!important}
+.ds-table th,:root body :is(.ow-admin-table-scroll,.aw-table) th{background:var(--ds-surface)!important;color:var(--ds-muted)!important;font-size:var(--ds-t-small)!important;font-weight:var(--ds-w-medium)!important;text-transform:none;letter-spacing:.02em;border-bottom-color:var(--ds-border)!important;white-space:nowrap}
+.ds-table tbody tr:hover,:root body :is(.ow-admin-table-scroll,.aw-table) tbody tr:hover{background:var(--ds-surface-2)!important}
+.ds-table tbody tr:last-child td,:root body .ow-admin-table-scroll tbody tr:last-child td{border-bottom:0!important}
+.ds-table .num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* 7. Initial avatar */
+.ds-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--ds-av-1);color:var(--ds-av-1-ink);font-size:var(--ds-t-small);font-weight:var(--ds-w-bold);line-height:1;letter-spacing:.02em;text-transform:uppercase;vertical-align:middle;user-select:none}
+.ds-avatar[data-hue="2"]{background:var(--ds-av-2);color:var(--ds-av-2-ink)}.ds-avatar[data-hue="3"]{background:var(--ds-av-3);color:var(--ds-av-3-ink)}
+.ds-avatar[data-hue="4"]{background:var(--ds-av-4);color:var(--ds-av-4-ink)}.ds-avatar[data-hue="5"]{background:var(--ds-av-5);color:var(--ds-av-5-ink)}
+.ds-avatar[data-hue="6"]{background:var(--ds-av-6);color:var(--ds-av-6-ink)}
+.ds-who{display:inline-flex;align-items:center;gap:10px;min-width:0;vertical-align:middle}
+.ds-who>span:last-child{min-width:0;overflow-wrap:anywhere}
+
+/* 8. Summary card (stat): label, big figure, optional note and sparkline. */
+.ds-stats,:root body :is(.ow-nd-facts,.aw-inbox-clear){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:var(--ds-s3);margin:var(--ds-s4) 0}
+.ds-stat,:root body :is(.ow-nd-fact,.aw-inbox-clear-item){display:flex!important;flex-direction:column;gap:6px;min-width:0;padding:var(--ds-s5)!important;border:var(--ds-bw) solid var(--ds-border)!important;border-radius:var(--ds-r-lg)!important;background:var(--ds-surface)!important;box-shadow:var(--ds-shadow-1);color:var(--ds-muted);font-size:var(--ds-t-small);text-align:left!important;align-items:flex-start!important;justify-content:flex-start!important}
+:root body .ow-nd-fact>span{color:var(--ds-muted);font-size:var(--ds-t-small)}
+.ds-stat-v,:root body .ow-nd-fact>strong{color:var(--ds-ink)!important;font-size:var(--ds-t-title);font-weight:var(--ds-w-bold);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ds-stat-note,:root body .ow-nd-fact>small{color:var(--ds-muted);font-size:var(--ds-t-small)}
+:root body .aw-inbox-clear-item .aw-badge{align-self:flex-start;font-size:20px;line-height:1.2;padding:2px 12px;font-weight:var(--ds-w-bold)}
+.ds-spark{display:block;width:120px;max-width:100%;height:32px;color:var(--ds-faint)}
+.ds-spark polyline{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ds-spark circle{fill:var(--ds-feat-1)}
+
+/* 9. Feature card (homepage only): three numbered vertical cards, blue /
+   light grey / black, abstract illustration in the lower half. Motion is a
+   slow drift, off under prefers-reduced-motion. */
+.ds-feature{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:260px;padding:var(--ds-s6);border-radius:18px;background:var(--ds-feat-2);color:var(--ds-feat-2-ink);isolation:isolate}
+.ds-feature::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;z-index:-1;pointer-events:none;opacity:.9}
+.ds-feature:nth-child(3n+1){background:var(--ds-feat-1);color:var(--ds-feat-1-ink)}
+.ds-feature:nth-child(3n+1)::after{background:repeating-radial-gradient(ellipse 140% 60% at 50% 120%,transparent 0 10px,rgba(255,255,255,.22) 10px 11px);background-size:100% 100%}
+.ds-feature:nth-child(3n+2)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16M14 32L0 40v16' fill='none' stroke='%23ffffff' stroke-width='1.4'/%3E%3C/svg%3E");background-size:28px 48px;-webkit-mask-image:linear-gradient(to top,#000 30%,transparent);mask-image:linear-gradient(to top,#000 30%,transparent)}
+.ds-feature:nth-child(3n){background:var(--ds-feat-3);color:var(--ds-feat-3-ink)}
+.ds-feature:nth-child(3n)::after{left:20%;right:20%;bottom:-30%;height:80%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75) 1.2px,transparent 1.6px) 0 0/10px 10px;-webkit-mask-image:radial-gradient(circle,#000 35%,transparent 70%);mask-image:radial-gradient(circle,#000 35%,transparent 70%)}
+.ds-feature-no{font-size:var(--ds-t-small);font-weight:var(--ds-w-medium);opacity:.75;font-variant-numeric:tabular-nums}
+.ds-feature :is(h3,b,strong){color:inherit!important;font-size:var(--ds-t-section);line-height:1.25;font-weight:var(--ds-w-medium)}
+.ds-feature :is(p,span){color:inherit!important;opacity:.88}
+.ds-feature a{color:inherit!important;text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.ds-feature::after{animation:ds-drift 14s ease-in-out infinite alternate}}
+@keyframes ds-drift{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+
+/* 10. Page adapters (visual only) */
+/* Homepage: newspaper borders become the light card system; the three
+   sharer steps are the feature cards. */
+:root body .ow-home{--line:var(--ds-border);--line-strong:var(--ds-border);--ink:var(--ds-ink);--ink-soft:var(--ds-muted);--muted:var(--ds-muted);--home-surface:var(--ds-surface);--home-soft:var(--ds-surface-2)}
+:root body .ow-home .counters{border:var(--ds-bw) solid var(--ds-border)!important;border-radius:var(--ds-r-lg);background:var(--ds-surface);overflow:hidden;box-shadow:var(--ds-shadow-1)}
+:root body .ow-home .counters>div{padding:14px 18px}
+:root body .ow-home .counters .k{letter-spacing:.02em;color:var(--ds-muted)}
+:root body .ow-home .paths a{border:var(--ds-bw) solid var(--ds-border)!important;border-radius:var(--ds-r-lg)!important;padding:16px 18px!important;box-shadow:var(--ds-shadow-1)}
+:root body .ow-home .paths a:hover{border-color:var(--ds-border-strong)!important;background:var(--ds-surface)!important;box-shadow:var(--ds-shadow-2)}
+:root body .ow-home .board{border:var(--ds-bw) solid var(--ds-border)!important;border-radius:var(--ds-r-lg)!important;overflow:hidden;box-shadow:var(--ds-shadow-1)}
+:root body .ow-home .board table th{color:var(--ds-muted);font-weight:var(--ds-w-medium);border-bottom:var(--ds-bw) solid var(--ds-border)!important;background:var(--ds-surface)}
+:root body .ow-home .board table td{border-bottom:var(--ds-bw) solid var(--ds-divider)!important}
+:root body .ow-home :is(.role-card,.sec-card){padding:var(--ds-s6) var(--ds-s6) var(--ds-s5)!important;margin-bottom:var(--ds-s5)}
+:root body .ow-home .sec-hd .idx{color:var(--ds-muted);border-color:var(--ds-border)!important;background:var(--ds-surface-2);border-radius:var(--ds-r-pill)}
+:root body .ow-home .who .tag{border-radius:var(--ds-r-pill);background:var(--ds-pill-bg);color:var(--ds-pill-ink);border:0}
+:root body .ow-home .fares{border:var(--ds-bw) solid var(--ds-border)!important;border-radius:var(--ds-r-md);overflow:hidden}
+:root body .ow-home .fares td{border-color:var(--ds-divider)!important}
+:root body .ow-home .route{display:grid!important;grid-template-columns:1fr;gap:var(--ds-s3);border:0!important;background:none!important;overflow:visible!important;container-type:inline-size}
+:root body .ow-home .route .stop{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:6px;min-height:150px;margin:0!important;padding:var(--ds-s5) 42% var(--ds-s5) var(--ds-s5)!important;border:0!important;border-radius:18px!important;background:var(--ds-feat-2)!important;color:var(--ds-feat-2-ink)}
+@container (min-width:520px){:root body .ow-home .route{grid-template-columns:repeat(3,minmax(0,1fr))}:root body .ow-home .route .stop{min-height:300px;padding:var(--ds-s5) var(--ds-s5) 120px!important}:root body .ow-home .route .stop::after{left:0!important;width:auto!important;top:auto!important;height:110px!important}}
+:root body .ow-home .route .stop::before{display:none!important}
+:root body .ow-home .route .stop::after{content:"";position:absolute;left:58%;right:0;top:0;bottom:0;z-index:-1;pointer-events:none}
+:root body .ow-home .route .stop:nth-child(1){background:var(--ds-feat-1)!important;color:var(--ds-feat-1-ink)}
+:root body .ow-home .route .stop:nth-child(1)::after{background:repeating-radial-gradient(ellipse 140% 60% at 50% 125%,transparent 0 10px,rgba(255,255,255,.22) 10px 11px)}
+:root body .ow-home .route .stop:nth-child(2)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16M14 32L0 40v16' fill='none' stroke='%23ffffff' stroke-width='1.4'/%3E%3C/svg%3E");background-size:28px 48px;-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent)}
+html[data-openwises-color-scheme="dark"] body .ow-home .route .stop:nth-child(2)::after{opacity:.25}
+:root body .ow-home .route .stop:nth-child(3){background:var(--ds-feat-3)!important;color:var(--ds-feat-3-ink)}
+:root body .ow-home .route .stop:nth-child(3)::after{border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7) 1.2px,transparent 1.6px) 0 0/10px 10px;-webkit-mask-image:radial-gradient(circle,#000 35%,transparent 70%);mask-image:radial-gradient(circle,#000 35%,transparent 70%)}
+:root body .ow-home .route .stop :is(.no,b,p,span,a,.stop-alt){color:inherit!important;background:none!important;border:0!important}
+:root body .ow-home .route .stop .no{font-size:var(--ds-t-small);opacity:.75;padding:0!important}
+:root body .ow-home .route .stop b{font-size:20px;line-height:1.3;font-weight:var(--ds-w-medium)}
+:root body .ow-home .route .stop p{opacity:.9;margin:0;font-size:var(--ds-t-small)}
+:root body .ow-home .route .stop a{text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.ow-home .route .stop::after{animation:ds-drift 14s ease-in-out infinite alternate}}
+/* Network directory: node cards stay compact (no plan rows). */
+:root body .node-card{padding:var(--ds-s4)!important}
+/* Desktop download cards: five in one row at >=1024px stays owned by the page CSS; only the surface changes. */
+:root body :is(.ow-dl-card,.dl-card){border:var(--ds-bw) solid var(--ds-border)!important;border-radius:var(--ds-r-lg)!important;box-shadow:var(--ds-shadow-1)!important}
+:root body .ow-home .sec-hd{border-bottom:var(--ds-bw) solid var(--ds-border)!important}
+:root body .ow-home .who{border:var(--ds-bw) solid var(--ds-border)!important;border-left:3px solid var(--ds-accent)!important;border-radius:var(--ds-r-md)!important}
+:root body .ow-home .board-tabbar{border-bottom:var(--ds-bw) solid var(--ds-border)!important}
+:root body .ow-home .stop p a{border-bottom:0!important}
+:root body .ow-home .board-hd .note{background:none!important;border:0!important;color:var(--ds-muted)!important}
+/* 11. Copy button (portal.CopyButton): one style beside every command or code box. */
+:root body .ow-copy{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;margin:6px 0 0;padding:4px 14px!important;border:var(--ds-bw) solid var(--ds-border-strong)!important;border-radius:var(--ds-r-pill)!important;background:var(--ds-surface)!important;color:var(--ds-ink)!important;font-size:var(--ds-t-small)!important;font-weight:var(--ds-w-medium);line-height:1.4;cursor:pointer;box-shadow:none!important}
+:root body .ow-copy:hover{background:var(--ds-surface-2)!important}
+:root body .ow-copy:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
+:root body .ow-copy [data-ow-copied-label]{color:var(--ds-good)}
+:root body .ow-copy [hidden]{display:none!important}

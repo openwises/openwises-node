@@ -1,0 +1,46 @@
+# OpenWises node: the node's own content-moderation proxy for its public
+# API (https://<node-hostname>/v1), from deploy/modproxy/
+# openwises-modproxy-node.service (node API, claude/node-api-instance
+# 3c3d47e). tunnel -> instance web (relays /v1, /v1beta via
+# PLATFORM_API_PROXY_URL=http://127.0.0.1:3427) -> this proxy -> gateway.
+# Reads only THIS node's platform DB and master key. --schema=create is
+# CREATE ... IF NOT EXISTS only, so every start is safe on a fresh node.
+#
+# Money meter: MODPROXY_METER=shadow records what each seat used in
+# dollars without refusing anything yet; MODPROXY_PRICES is the sharer's
+# price file (用量单价 from the main site, written by the instance web);
+# openwises-modproxy-prices.path restarts this unit when it changes,
+# because prices are read at start. MODPROXY_LIMITS is the per-AI
+# allowance file (5-hour / weekly per seat, written by the instance web
+# from the main site and the upstream capacity); the proxy re-reads both
+# files when they change (claude/per-ai-limits-instance-20261111).
+[Unit]
+Description=OpenWises content-moderation proxy (node public API)
+After=network-online.target openwises-gateway.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+Environment="MODPROXY_HOST=127.0.0.1"
+Environment="MODPROXY_PORT=3427"
+Environment="MODPROXY_MODE=enforce"
+Environment="MODPROXY_UPSTREAM=http://127.0.0.1:3425"
+# enforce: the one place the per-AI 5 h / week / 30 day allowances and the
+# plans' dollar caps are applied (owner 2026-11-13)
+Environment="MODPROXY_METER=enforce"
+Environment="MODPROXY_PRICES=%h/data/modproxy-prices.json"
+Environment="MODPROXY_LIMITS=%h/data/modproxy-limits.json"
+Environment="PLATFORM_DATA_DIR=%h/data"
+Environment="PLATFORM_CONFIG_DIR=%h/config"
+# 1.0.40: requests in flight for the node update (root and this account only)
+Environment="MODPROXY_ADMIN_SOCKET=%t/openwises-modproxy.sock"
+EnvironmentFile=-%h/.config/openwises/jobs.env
+ExecStart=/opt/openwises/current/bin/openwises-modproxy --schema=create
+Restart=always
+RestartSec=5
+TimeoutStopSec=15s
+UMask=0077
+
+[Install]
+WantedBy=default.target

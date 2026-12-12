@@ -1,0 +1,16 @@
+<section class="card" id="codex-ide-guide">
+{{$cs := default $.codex_state (dict "code" "not_configured" "label" (l8 "Not configured" "未配置") "message" (l8 "Plan connection information is not available yet." "套餐连接信息尚未就绪。") "can_prepare" false) true}}
+<div class="card-title">Codex <span class="badge">{{$cs.label}}</span></div>
+<p>{{$cs.message}}</p>
+<p class="muted small">{{l8 "Uses your own account on this service site. A personal ChatGPT sign-in or manually entered key is not required for managed setup." "使用本站本人账号的 AI 套餐。平台接入不需要个人 ChatGPT 登录，也不需要手动填写 Key。"}}</p>
+{{if and $cs.can_prepare (not $.ide.temp)}}
+<form method="post" action="/portal/ide/codex/prepare">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<button type="submit" class="btn btn-primary btn-sm">{{l8 "Sync my Codex connection" "同步我的 Codex 连接"}}</button>
+</form>
+<p class="muted small">{{l8 "After setup, reload the IDE and open Codex. Existing personal settings are kept." "同步完成后重载 IDE，再打开 Codex。已有个人配置不会自动覆盖。"}}</p>
+{{else if $.ide.temp}}
+<p class="muted small">{{l8 "Set your own IDE password before requesting setup." "请先设置自己的 IDE 密码。"}}</p>
+{{end}}
+{{if in $cs.code (list "no_plan" "expired" "quota_exhausted")}}<a class="guide-link" href="/portal/billing">{{l8 "This site’s plans" "查看本站套餐"}}</a>{{end}}
+</section>

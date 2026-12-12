@@ -1,0 +1,10 @@
+{
+ "codex": {
+  "id": "openai.chatgpt",
+  "version": "26.1007.21434",
+  "file": "openai.chatgpt-26.1007.21434-linux-x64.vsix",
+  "url": "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/openai/vsextensions/chatgpt/26.1007.21434/vspackage?targetPlatform=linux-x64",
+  "sha256": "906e5732c4ef39360afca08342b819678b684214cebec09386fce223fd2f3656",
+  "bytes": 370051274
+ }
+}

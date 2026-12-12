@@ -1,0 +1,8 @@
+[Unit]
+Description=OpenWises seat self-check when the node config changes
+[Path]
+PathChanged=/var/lib/openwises/data/platform-orders/node-config.json
+PathChanged=/var/lib/openwises/data/platform-orders/node-config.applied.json
+Unit=openwises-seat-selfcheck-config.service
+[Install]
+WantedBy=multi-user.target

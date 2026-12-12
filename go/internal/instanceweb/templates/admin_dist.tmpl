@@ -1,0 +1,77 @@
+{{define "title"}}{{t "代码分发 - OpenWises"}}{{end}}{{define "page_title"}}{{t "代码分发"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{t "代码分发"}}</h1><p class="page-desc">{{t "向买家交付临时仓库链接或水印代码包（到期自动删除，无法再下载）"}}</p></div>
+</div>
+
+{{if not $.gh_ok}}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">GitHub Token {{t "设置"}} <span class="badge badge-gray">{{t "临时仓库模式需要"}}</span></div>
+  <p class="muted" style="margin-bottom:12px">{{t "用于创建临时仓库和只读部署密钥。保存在本地加密存储，即时生效，无需重启。也可通过"}} <code>PLATFORM_GITHUB_TOKEN</code> {{t "环境变量配置（需重启）。"}}</p>
+  <form method="post" action="/admin/dist/token" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <input class="input" type="password" name="token" placeholder="ghp_... {{t "或 github_pat_..."}}" autocomplete="off" style="flex:1;min-width:260px;max-width:420px">
+  <input class="input" type="text" name="org" placeholder="{{t "如 openwises-temporary-deployment（留空"}}={{t "个人账号）"}}" value="{{$.org_input}}" autocomplete="off" style="width:220px">
+  <button class="btn btn-primary" type="submit">{{t "保存"}}</button>
+  </form>
+  <p class="muted" style="margin-top:8px;font-size:12px">{{t "组织名：填则临时仓库建在组织下（建议用专用组织隔离）；不填则建在个人账号下。留空 token 提交"}} = {{t "清除 Web 配置的 Token（环境变量的不受影响）。需要 repo 权限的 Token。"}}</p>
+</div>
+{{else}}
+<div class="alert alert-ok" style="margin-bottom:16px">GitHub Token {{t "已配置"}}（{{if $.gh_org}}{{t "组织："}}<code>{{$.gh_org}}</code>{{else}}{{t "个人账号"}}{{end}}），{{t "临时仓库模式可用。"}}
+<form method="post" action="/admin/dist/token" style="display:inline;margin-left:8px">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<input type="hidden" name="token" value="">
+<button class="btn btn-sm" type="submit" onclick="return confirm('{{t "确定清除 Web 配置的 Token？"}}')">{{t "清除"}}</button>
+</form></div>
+{{end}}
+
+<div class="card">
+  <div class="card-title">{{t "发放"}}</div>
+  <form method="post" action="/admin/dist/issue">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <div class="form-grid">
+    <div class="field"><label>{{t "买家名（必填）"}}</label><input class="input" type="text" name="buyer_name" placeholder="{{t "如 张三 / ACME 公司"}}" required></div>
+    <div class="field"><label>{{t "联系方式 / 邮箱（有邮箱会自动发送交付邮件）"}}</label><input class="input" type="text" name="buyer_contact" placeholder="{{t "如 zhangsan"}}@example.com"></div>
+    <div class="field"><label>{{t "交付模式"}}</label>
+    <select class="input" name="delivery_mode" id="mode" onchange="toggleMode()">
+    <option value="package" selected>{{t "水印包（打包源码为 zip，买家限时下载）"}}</option>
+    <option value="repo">{{t "临时仓库（创建 dist-订单号 私有仓库，到期删库）"}}</option>
+    </select></div>
+    <div class="field"><label>{{t "有效期（天，1-365）"}}</label><input class="input" type="number" name="days" value="30" min="1" max="365" required></div>
+  </div>
+  <div class="field" id="src_row"><label>{{t "源码目录（服务器上的绝对路径，两种模式都要）"}}</label>
+    <div style="display:flex;gap:8px">
+      <input class="input" type="text" name="source_dir" id="source_dir" placeholder="{{t "留空"}} = {{t "本平台代码"}}" style="flex:1">
+      <button class="btn btn-sm" type="button" onclick="document.getElementById('source_dir').value='{{$.platform_dir}}'">{{t "使用本平台代码"}}</button>
+    </div>
+    <div class="muted" style="margin-top:4px">{{t "不填则自动用本平台代码；填其他路径可分发任意代码。"}}</div>
+  </div>
+  <div class="field"><label>{{t "备注（可选）"}}</label><textarea class="input" name="note" rows="2"></textarea></div>
+  <button class="btn btn-primary" type="submit">{{t "发放"}}</button>
+  </form>
+</div>
+<script>
+function toggleMode(){
+  // {{t "两种模式都要源码目录，无需切换"}}
+}
+</script>
+
+<div class="card">
+  <div class="card-title">{{t "发放记录"}}</div>
+  <div class="table-wrap"><table class="grid">
+  <tr><th>{{t "订单号"}}</th><th>{{t "买家"}}</th><th>{{t "模式"}}</th><th>{{t "状态"}}</th><th>{{t "到期时间"}}</th><th>{{t "操作"}}</th></tr>
+  {{range $loop_index, $r := $.rows}}
+  <tr>
+  <td><code>{{$r.order_id}}</code></td>
+  <td><strong>{{$r.buyer_name}}</strong>{{if $r.buyer_contact}}<br><span class="muted">{{$r.buyer_contact}}</span>{{end}}</td>
+  <td><span class="badge badge-teal">{{t (dictget $.DIST_MODE $r.delivery_mode $r.delivery_mode)}}</span></td>
+  <td>{{if eq $r.status "active"}}<span class="badge badge-green"><span class="dot"></span>{{t (dictget $.DIST_STATUS $r.status $r.status)}}</span>{{else if eq $r.status "expired"}}<span class="badge badge-amber">{{t (dictget $.DIST_STATUS $r.status $r.status)}}</span>{{else}}<span class="badge badge-red">{{t (dictget $.DIST_STATUS $r.status $r.status)}}</span>{{end}}</td>
+  <td style="white-space:nowrap">{{ts $r.expires_at}}</td>
+  <td><a class="btn btn-secondary btn-sm" href="/admin/dist/{{$r.id}}">{{t "详情"}}</a></td>
+  </tr>
+  {{else}}
+  <tr class="empty"><td colspan="6">{{t "暂无发放记录"}}</td></tr>
+  {{end}}
+  </table></div>
+  <p class="muted" style="margin-top:10px">{{t "到期检查靠定时任务"}} <code>dist-expire-check</code>（{{t "或 systemd timer），到期自动失效并删除部署密钥。"}}</p>
+</div>
+{{end}}

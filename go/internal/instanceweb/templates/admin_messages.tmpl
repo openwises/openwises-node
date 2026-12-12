@@ -1,0 +1,24 @@
+{{define "title"}}{{t "用户消息 - OpenWises"}}{{end}}{{define "page_title"}}{{t "用户消息"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{t "用户消息"}}</h1><p class="page-desc">{{t "与本站用户的站内会话。每个用户一条会话，只有本站管理员可见。"}}</p></div>
+</div>
+<section class="card">
+  {{if $.rows}}
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>{{t "用户"}}</th><th>{{t "最近消息"}}</th><th>{{t "时间"}}</th><th>{{t "未读"}}</th></tr></thead>
+    <tbody>
+    {{range $loop_index, $r := $.rows}}
+      <tr>
+        <td><a href="/admin/messages/{{$r.user_id}}">{{$r.username}}</a></td>
+        <td>{{usr_slice (or $r.last_body "") 0 80}}</td>
+        <td>{{ts $r.last_at}}</td>
+        <td>{{if $r.unread}}<span class="badge badge-amber">{{$r.unread}}</span>{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table></div>
+  {{else}}
+  <p class="muted">{{t "暂无会话。用户在门户「联系客服」发来消息后会出现在这里。"}}</p>
+  {{end}}
+</section>
+{{end}}

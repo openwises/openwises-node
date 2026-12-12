@@ -1,0 +1,11 @@
+{{define "title"}}{{l8 "Accept invite" "接受邀请"}}{{end}}{{define "auth_body"}}
+<h1 class="ow-auth-title">{{l8 "Accept invite" "接受邀请"}}</h1>
+{{if $.user}}<p class="ow-auth-sub">{{l8 "You were invited as" "你受邀的用户名："}} <strong>{{$.user.username}}</strong>. {{l8 "Sign in with your openwises.com account to accept; that account is then used for this node. Your key is shown once after activation." "用 openwises.com 账号登录即可接受邀请，以后在本节点就用这个账号。激活后会显示你的专属 key，只显示一次。"}}</p>
+<form class="ow-sso-form" method="post" action="/invite/{{$.token}}">
+<input type="hidden" name="csrf" value="{{$.csrf}}">
+<button class="btn btn-primary ow-sso-btn" id="invite-sso" type="submit">{{$.buyer_sso_label}}</button>
+<label class="ow-remember"><input type="checkbox" name="remember" value="1"> {{l8 "Remember me (stay signed in for 60 days)" "记住我（60 天内免登录）"}}</label>
+</form>
+<p class="ow-auth-foot">{{l8 "No account yet?" "还没有账号？"}} <a href="{{$.ow_center}}/account/register">{{l8 "Create one on openwises.com" "在 openwises.com 注册"}}</a></p>
+{{else}}<div class="alert alert-warn">{{l8 "This invite link is invalid, used or expired. Ask the node admin for a new one." "邀请链接无效、已使用或已过期，请联系节点管理员重新发送。"}}</div>{{end}}
+{{end}}

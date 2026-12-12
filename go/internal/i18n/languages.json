@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "fallback": "en",
+  "languages": [
+    {"code": "en", "native": "English", "order": 1, "visible": true},
+    {"code": "zh", "native": "中文", "order": 2, "visible": true},
+    {"code": "vi", "native": "Tiếng Việt", "order": 3, "visible": true},
+    {"code": "fr", "native": "Français", "order": 4, "visible": true},
+    {"code": "de", "native": "Deutsch", "order": 5, "visible": true},
+    {"code": "es", "native": "Español", "order": 6, "visible": true},
+    {"code": "id", "native": "Bahasa Indonesia", "order": 7, "visible": true},
+    {"code": "th", "native": "ไทย", "order": 8, "visible": true},
+    {"code": "lo", "native": "ລາວ", "order": 9, "visible": false}
+  ]
+}

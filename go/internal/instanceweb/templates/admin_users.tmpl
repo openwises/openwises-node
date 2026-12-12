@@ -1,0 +1,43 @@
+{{define "title"}}{{t (l8 "Users - OpenWises" "用户 - OpenWises")}}{{end}}{{define "page_title"}}{{l8 "Users" "用户"}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{l8 "Users" "用户"}}</h1><p class="page-desc">{{l8 "Everyone who can use this node." "可以使用本节点的人。"}}</p></div>
+</div>
+
+{{if $.disk_full}}<div class="card" id="node-disk-full" role="alert" style="border-color:#d64545"><p style="margin:0"><strong>{{l8 "The node disk is almost full." "节点磁盘快满了。"}}</strong> {{l8 "Free up space on this machine. User files are never deleted automatically." "请在这台机器上腾出空间。系统不会自动删除用户文件。"}}</p></div>
+
+{{end}}<div class="card" id="users-from-main-site"><p style="margin:0">{{l8 "Users appear here automatically after they buy on openwises.com." "用户在 openwises.com 购买后自动出现在这里。"}} <a class="guide-link" href="{{$.main_site_nodes}}" target="_blank" rel="noopener">{{l8 "Open My nodes on openwises.com" "打开主站「我的节点」"}} ↗</a></p></div>
+
+<div class="card">
+  <div class="card-title">{{t "用户列表"}}</div>
+  <form method="get" action="/admin" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <input class="input" type="text" name="q" value="{{$.q}}" placeholder="{{t "搜索用户名/邮箱"}}" style="max-width:240px">
+  <select class="input" name="status" style="max-width:160px">
+  <option value="">{{t "全部状态"}}</option>
+  {{range $loop_index, $_pair := list (list "invited" "待激活") (list "active" "正常") (list "expired" "已到期") (list "suspended" "已暂停")}}{{$k := index $_pair 0}}{{$v := index $_pair 1}}
+  <option value="{{$k}}" {{if eq $.status $k}}selected{{end}}>{{t $v}}</option>
+  {{end}}
+  </select>
+  <button class="btn btn-secondary" type="submit">{{t "搜索"}}</button>
+  </form>
+
+  <div class="table-wrap"><table class="grid">
+  <tr><th>{{t "用户名"}}</th><th>{{t "邮箱"}}</th><th>{{t "状态"}}</th><th>{{t "套餐"}}</th><th>{{t "到期"}}</th><th>{{t "最近用量快照"}}</th><th>{{t "操作"}}</th></tr>
+  {{range $loop_index, $r := $.rows}}
+  <tr>
+  <td><a href="/admin/users/{{$r.id}}"><strong>{{$r.username}}</strong></a></td>
+  <td>{{or $r.email "—"}}</td>
+  <td>{{if eq $r.status "active"}}<span class="badge badge-green"><span class="dot"></span>{{t (dictget $.STATUS $r.status $r.status)}}</span>{{else if eq $r.status "suspended"}}<span class="badge badge-red"><span class="dot"></span>{{t (dictget $.STATUS $r.status $r.status)}}</span>{{else if eq $r.status "expired"}}<span class="badge badge-amber"><span class="dot"></span>{{t (dictget $.STATUS $r.status $r.status)}}</span>{{else}}<span class="badge badge-gray">{{t (dictget $.STATUS $r.status $r.status)}}</span>{{end}}</td>
+  <td>{{or $r.plan_name "—"}}</td>
+  <td>{{date $r.expires_at}}</td>
+  <td>{{if $r.usage_at}}{{ts $r.usage_at}}{{else}}<span class="muted">{{t "无"}}</span>{{end}}</td>
+  <td><a class="btn btn-secondary btn-sm" href="/admin/users/{{$r.id}}">{{t "详情"}}</a></td>
+  </tr>
+  {{else}}
+  <tr class="empty"><td colspan="7">{{t "暂无用户"}}</td></tr>
+  {{end}}
+  </table></div>
+</div>
+{{if $.ssh_enabled}}
+{{end}}
+{{end}}

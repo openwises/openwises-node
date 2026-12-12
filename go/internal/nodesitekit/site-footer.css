@@ -1,0 +1,15 @@
+/* Canonical compact footer: website and customer assets are derived from this file.
+   Layout follows the main site arrangement: every segment sits in one centered
+   group (container capped at 1200px), and segments are separated by pipes that
+   each following segment owns via ::before, so a wrap never orphans one. */
+.ow-site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;box-sizing:border-box;max-width:1200px;margin:24px auto 0;padding:16px 0;border-top:1px solid var(--ow-border,#dce7ef);font-size:var(--ow-type-caption,14px);line-height:1.6;color:var(--ow-muted,#64748b)}
+.ow-site-footer>*{display:inline-flex;align-items:center}
+.ow-site-footer>*+*::before{content:"|";opacity:.5;margin-inline-end:14px}
+.ow-site-footer .ow-footer-contact{margin:0;text-align:center;font-size:inherit;line-height:inherit}
+.ow-site-footer .ow-footer-home,.ow-site-footer .ow-footer-admin{min-height:32px;padding:6px}
+.ow-theme-slot{display:inline-flex;align-items:center;gap:10px}
+.ow-site-footer a{font-size:inherit;white-space:nowrap;text-decoration:none}
+.ow-site-footer a:hover{text-decoration:underline}
+.ow-site-footer a:focus-visible{outline:2px solid var(--ow-focus,#1776a8);outline-offset:4px;border-radius:3px}
+.ow-marketing>.ow-site-footer{width:calc(100% - 48px)}
+@media(max-width:600px){.ow-site-footer{gap:8px 10px;padding-top:12px}.ow-marketing>.ow-site-footer{width:calc(100% - 40px)}}

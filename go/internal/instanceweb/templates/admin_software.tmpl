@@ -1,0 +1,80 @@
+{{define "title"}}{{cond $.settings.enable_distribute (t "软件清单 - OpenWises") (t "官方更新 - OpenWises")}}{{end}}{{define "page_title"}}{{cond $.settings.enable_distribute (t "软件清单") (t "官方更新")}}{{end}}{{define "body"}}
+<div class="page-head">
+  <div><h1>{{cond $.settings.enable_distribute (t "软件清单") (t "官方更新")}}</h1><p class="page-desc">{{cond $.settings.enable_distribute (t "管理员和员工各需要装什么、去哪查手册，一页看全") (t "接收并安装官方发布的更新。")}}</p></div>
+</div>
+
+<div class="card" id="update">
+  <div class="card-title">{{t "版本与更新"}}</div>
+  <p style="margin-bottom:10px">{{t "当前版本"}}：<strong>{{$.cur_version}}</strong>
+  {{if $.upd_state.checked_at}} · {{t "上次检查"}}：{{ts $.upd_state.checked_at}}{{end}}
+  {{if $.upd_state.error}} · <span style="color:var(--red-600)">{{$.upd_state.error}}</span>{{end}}
+  </p>
+  {{if $.upd_rel}}
+  <div class="alert alert-warn" style="text-align:left">
+    <div style="font-weight:600">{{t "有新版本"}} {{$.upd_rel.version}}{{if $.upd_rel.released_at}}（{{$.upd_rel.released_at}}）{{end}}</div>
+    {{if $.upd_rel.notes}}<div style="margin-top:4px">{{$.upd_rel.notes}}</div>{{end}}
+    {{if $.upd_rel.notes_url}}<div style="margin-top:4px"><a href="{{$.upd_rel.notes_url}}" target="_blank" rel="noopener">{{t "查看更新说明"}}</a></div>{{end}}
+    <form method="post" action="/admin/update/apply" style="margin-top:10px">
+      <input type="hidden" name="csrf" value="{{$.csrf}}">
+      <button class="btn btn-primary" type="submit">{{t "立即更新"}}</button>
+      <span class="muted" style="font-size:13px">{{if $.upd_settings.hot_restart}}{{t "已开启热重启：更新后服务自动重启，十几秒恢复；网关转发不受影响。"}}{{else}}{{t "未开启热重启：只换代码，重启服务后才生效。"}}{{end}}</span>
+    </form>
+  </div>
+  {{else}}
+  <p class="muted" style="margin-bottom:10px">{{t "暂无新版本。系统每天自动检查一次，有新版本会在后台顶部提醒你。"}}</p>
+  {{end}}
+  <form method="post" action="/admin/update/check" style="margin-bottom:14px">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <button class="btn btn-secondary btn-sm" type="submit">{{t "立即检查更新"}}</button>
+  </form>
+  <form method="post" action="/admin/update/settings">
+    <input type="hidden" name="csrf" value="{{$.csrf}}">
+    <div class="field" style="margin-bottom:8px"><label style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer"><input type="checkbox" name="auto_check" value="1" {{if $.upd_settings.auto_check}}checked{{end}} style="width:16px;height:16px"> {{t "每天自动检查更新（有新版本时提醒我）"}}</label></div>
+    <div class="field" style="margin-bottom:8px"><label style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer"><input type="checkbox" name="auto_apply" value="1" {{if $.upd_settings.auto_apply}}checked{{end}} style="width:16px;height:16px"> {{t "自动下载并安装新版本（全自动更新）"}}</label></div>
+    <div class="field" style="margin-bottom:8px"><label style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer"><input type="checkbox" name="hot_restart" value="1" {{if $.upd_settings.hot_restart}}checked{{end}} style="width:16px;height:16px"> {{t "更新后热重启服务（推荐：中断只有十几秒，员工几乎无感）"}}</label></div>
+    <div class="field" style="max-width:420px"><label>{{t "新版本提醒邮箱（可选，需先在「邮件设置」里配好发信）"}}</label><input class="input" type="email" name="notify_email" value="{{$.upd_settings.notify_email}}" placeholder="admin@example.com"></div>
+    <button class="btn btn-secondary btn-sm" type="submit">{{t "保存更新设置"}}</button>
+  </form>
+</div>
+
+{{if $.settings.enable_distribute}}
+<div class="card">
+  <div class="card-title">{{t "管理员侧软件"}}</div>
+  <p class="muted" style="margin-bottom:12px">{{t "部署整套系统要准备的软件。点「查看部署手册」看每一步如何做。"}}</p>
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>{{t "软件"}}</th><th>{{t "用途"}}</th><th>{{t "获取方式"}}</th><th>{{t "手册"}}</th></tr></thead>
+    <tbody>
+    {{range $loop_index, $it := $.admin_items}}
+      <tr>
+        <td><strong>{{t $it.name}}</strong></td>
+        <td>{{t $it.use}}</td>
+        <td>{{t (at $it "get")}}</td>
+        <td><a class="btn btn-sm" href="{{$it.doc_url}}" target="_blank" rel="noopener">{{t "查看部署手册"}}：{{t $it.doc_name}}</a></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="card-title">{{t "员工侧软件"}}</div>
+  <p class="muted" style="margin-bottom:12px">{{t "员工在自己电脑上要装的软件。让员工照着手册做就行，你不用逐个教。"}}</p>
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>{{t "软件"}}</th><th>{{t "用途"}}</th><th>{{t "备注"}}</th></tr></thead>
+    <tbody>
+    {{range $loop_index, $it := $.user_items}}
+      <tr>
+        <td><strong>{{$it.name}}</strong></td>
+        <td>{{t $it.use}}</td>
+        <td>{{t $it.note}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table></div>
+  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn" href="{{$.user_doc_url}}" target="_blank" rel="noopener">{{t "查看员工手册"}}：{{t "用户使用手册"}}</a>
+  </div>
+  <div class="alert alert-warn" style="margin-top:14px">{{t "安全红线"}}：{{t "员工侧只装上表软件，不要装任何 AI 官方客户端（桌面版/命令行/官方插件），官方客户端会把员工设备信息直连官方，有封号风险。"}}</div>
+</div>
+{{end}}
+{{end}}

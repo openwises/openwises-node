@@ -1,0 +1,13 @@
+<div class="quick-guide" id="workspace-sync">
+<div class="card-title">{{l8 "Files" "文件管理"}}</div>
+<div class="table-wrap"><table class="grid guide-file-table"><thead><tr><th scope="col">{{l8 "Action" "操作"}}</th><th scope="col">{{l8 "How" "方法"}}</th></tr></thead><tbody>
+<tr><th scope="row">{{l8 "Paste" "粘贴"}}</th><td>{{l8 "After a screenshot, press Ctrl+V (Mac: Cmd+V) in a Markdown file: the image is saved to the workspace and a link is inserted. Select a folder in the file list and press Ctrl+V to paste a screenshot or files copied on your computer (browser-dependent; drag them in if nothing happens)." "截图后在 Markdown 文件里按 Ctrl+V（Mac：Cmd+V），图片自动保存到工作区并插入链接。在左侧文件列表选中文件夹再按 Ctrl+V，可粘贴截图或本机复制的文件（视浏览器而定，不行就拖入）。"}}</td></tr>
+<tr><th scope="row">{{l8 "Drag" "拖入"}}</th><td>{{l8 "Drag files or whole folders from your computer into the file list to upload them; large files (100 MB+) work. Hold Shift while dropping an image into a Markdown editor to save it and insert a link." "把本机文件或整个文件夹拖入左侧文件列表即上传，大文件（100 MB 以上）也可以。图片拖进 Markdown 编辑区时按住 Shift 再松开，即保存并插入链接。"}}</td></tr>
+<tr><th scope="row">{{l8 "Upload" "上传"}}</th><td>{{l8 "In the workspace, click the Upload button at the top of the file list (or right-click → Upload…) to pick files; drag folders in instead." "在工作台里点文件列表顶部的「上传」按钮（或右键 → 上传…）选择文件；文件夹请拖入。"}}</td></tr>
+<tr><th scope="row">{{l8 "Download" "下载"}}</th><td>{{l8 "In the workspace, select a file or folder, then click the Download button at the top of the file list. A folder downloads as one .zip file." "在工作台里选中文件或文件夹，点文件列表顶部的「下载」按钮。文件夹会打包成一个 zip 下载。"}}</td></tr>
+<tr><th scope="row">{{l8 "Save" "保存"}}</th><td>{{l8 "Ctrl+S (Mac: Cmd+S). Files stay on the server." "Ctrl+S（Mac：Cmd+S），文件保存在服务器。"}}</td></tr>
+{{if $.ide_files}}<tr><th scope="row">{{l8 "Without the workspace" "不打开工作台"}}</th><td><a class="guide-link" href="/portal/files">{{l8 "Files page: upload and download in the browser" "「文件」页面：在浏览器里上传、下载"}}</a></td></tr>{{end}}{{if $.g.ssh}}<tr><th scope="row">VS Code</th><td><a class="guide-link" href="/portal#local-guide" target="_blank" rel="noopener">{{l8 "Connect to the same server files" "连接同一份服务器文件"}} ↗</a></td></tr>{{end}}
+</tbody></table></div>
+<p class="muted">{{l8 "Keep a folder on your computer in sync with this workspace: in OpenWises Desktop, open this subscription, choose the Sync tab and pick a folder. The app sets up the connection key itself." "让电脑上的文件夹和这个工作区自动同步：在 OpenWises 桌面端打开这个订阅，点「同步」页，选择文件夹即可。连接密钥由桌面端自动登记。"}} <a class="guide-link" href="https://openwises.com/desktop/" target="_blank" rel="noopener">{{l8 "Download OpenWises Desktop" "下载桌面端"}} ↗</a></p>
+<p><a class="guide-link" href="https://openwises.com" target="_blank" rel="noopener noreferrer">{{l8 "OpenWises website" "官网与产品说明"}} ↗</a></p>
+</div>

@@ -1,0 +1,53 @@
+{{define "title"}}{{t "请求日志 - OpenWises"}}{{end}}{{define "page_title"}}{{t "请求日志"}}{{end}}{{define "body"}}
+
+<div class="page-head">
+  <div><h1>{{t "请求日志"}}</h1><p class="page-desc">{{t "网关侧逐条请求记录，可按时间范围和关键词筛选"}}</p></div>
+</div>
+
+<div class="card">
+  <form method="get" action="/admin/requests" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+  <input type="hidden" name="csrf" value="{{$.csrf}}">
+  <div class="field" style="margin:0"><label>{{t "时间范围"}}</label><select class="input" name="days">
+  {{range $loop_index, $d := list 1 3 7 14 30}}
+  <option value="{{$d}}" {{if eq $.days $d}}selected{{end}}>{{replace (t "近 {d} 天") "{d}" (string $d)}}</option>
+  {{end}}
+  </select></div>
+  <div class="field" style="margin:0"><label>{{t "关键词"}}</label><input class="input" type="text" name="q" value="{{$.q}}" placeholder="{{t "模型名 / key / 账号"}}" style="min-width:200px"></div>
+  <button class="btn btn-primary btn-sm" type="submit">{{t "查询"}}</button>
+  </form>
+</div>
+
+{{if $.gw_err}}
+<div class="alert alert-error">{{$.gw_err}}</div>
+{{end}}
+
+{{if $.total}}
+<div class="card">
+  <div class="card-title">{{$.total}} {{t "条请求"}}{{if lt (length $.rows) $.total}}{{t "（仅显示最新 500 条）"}}{{end}}</div>
+  <div class="stats" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-body"><div class="stat-label">{{t "请求数"}}</div><div class="stat-num">{{strformat "{:,}" $.total}}</div></div></div>
+    <div class="stat"><div class="stat-body"><div class="stat-label">{{t "合计 Token"}}</div><div class="stat-num">{{strformat "{:,}" $.total_tokens}}</div></div></div>
+    <div class="stat"><div class="stat-body"><div class="stat-label">{{t "合计费用估算"}}</div><div class="stat-num">{{if $.unknown_cost_requests}}≥{{end}}${{pyformat "%.4f" $.total_cost}}{{if $.unknown_cost_requests}}<span class="muted"> · {{$.unknown_cost_requests}} {{t "条费用未知"}}</span>{{end}}</div></div></div>
+  </div>
+  <p class="muted">{{t "Token 用量含缓存；额度扣减以各窗口记录为准。"}}</p>
+  <div class="table-wrap"><table class="grid">
+  <tr><th>{{t "时间"}}</th><th>{{t "用户 / Key"}}</th><th>{{t "请求模型"}}</th><th>{{t "实际模型"}}</th><th>{{t "输入"}}</th><th>{{t "输出"}}</th><th>{{t "费用"}} (USD)</th><th>{{t "耗时"}} (ms)</th><th>{{t "状态"}}</th></tr>
+  {{range $loop_index, $r := $.rows}}
+  <tr>
+  <td style="white-space:nowrap"><code>{{$r.time}}</code></td>
+  <td>{{or $r.key_name "—"}}</td>
+  <td><code>{{$r.requested_model}}</code></td>
+  <td><code>{{$r.served_model}}</code></td>
+  <td>{{strformat "{:,}" $r.input_tokens}}</td>
+  <td>{{strformat "{:,}" $r.output_tokens}}</td>
+  <td>{{if mdp_istrue $r.cost_known}}${{pyformat "%.6f" $r.cost_usd}}{{else}}{{t "费用未知"}}{{end}}</td>
+  <td>{{$r.duration_ms}}</td>
+  <td>{{if or (eq $r.status "ok") (eq $r.status "200")}}<span class="badge badge-green"><span class="dot"></span>{{$r.status}}</span>{{else}}<span class="badge badge-red"><span class="dot"></span>{{$r.status}}</span>{{end}}</td>
+  </tr>
+  {{end}}
+  </table></div>
+</div>
+{{else if not $.gw_err}}
+<div class="card"><div class="empty"><h2>{{t "暂无请求记录"}}</h2><p>{{t "所选时间范围内没有请求数据。"}}</p></div></div>
+{{end}}
+{{end}}

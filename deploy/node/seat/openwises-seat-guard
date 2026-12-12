@@ -1,0 +1,1151 @@
+#!/usr/bin/env bash
+# OpenWises seat isolation (node 1.0.19, design 2026-11-27).
+#
+# Every seat is its own OS account u_* in group owseat. This root helper
+# keeps seats away from the node and from each other, silently (owner rule:
+# no prompts; a step that cannot apply is reported by the self-check, the
+# node keeps running):
+#
+#   apply     node.sh, every install and update: group, file modes, kernel
+#             switches, /proc hidepid, PAM namespaces, IDE unit sandbox,
+#             nftables table inet openwises_seat, the root timer; every
+#             machine change is recorded so revert can undo it
+#   refresh   timer / PAM session / IDE unit start: seat accounts into
+#             owseat, homes 0700, node file modes repaired, firewall sets
+#   selftest  runs probes AS a seat (the probe account owseat-probe): node
+#             secrets, other seats' homes and gateway keys, other
+#             processes, node ports -> all must be denied; result for the
+#             agent (it reports to the centre)
+#   pam       pam_exec session hook (sshd): PAM_USER u_* -> refresh that one
+#   unit <u>  code-server@<u> ExecStartPre=+ : refresh before the IDE starts
+#   revert    node.sh --uninstall: undo every change apply made
+#   status    one JSON line (the last self-test)
+#   view-probe (selftest, in a fresh mount namespace) the seat view as the
+#             probe account sees it: prints finding codes
+#   check     (timer) also the uninstall hook: when the node is gone (no
+#             openwises account, no /opt/openwises/current, no install
+#             running) every change is reverted, whichever uninstaller ran
+#
+# Condition (a): /proc hidepid only on headless hosts (no display manager,
+# no graphical target or session, not WSL); desktop Linux relies on the IDE
+# unit sandbox (ProtectProc=invisible). Container edition: this runs inside
+# the container only (its own /proc, network namespace and /etc); kernel
+# switches (not namespaced) are never written there.
+# Host view (1.0.40, Kris 11-29 least privilege): a seat sees its own
+# allowance, not the host (see seat_view below).
+# Condition (b): firewall in its own table inet openwises_seat; PAM, sysctl,
+# /proc and unit changes all reverted by revert (scripts/test_node_seat_guard.py).
+#
+# Prints no secrets: the self-test only tests access, it never reads a
+# secret's content (an allowed read is a finding, its bytes are discarded).
+# OPENWISES_SEAT_ROOT points tests at a fake root (files only).
+set -uo pipefail
+umask 077
+R="${OPENWISES_SEAT_ROOT:-}"
+ACCOUNT=openwises
+HOME_DIR=/var/lib/openwises
+GROUP=owseat
+PROBE=owseat-probe
+# outside /usr/local/lib/openwises: an older node.sh --uninstall (<= 1.0.18,
+# no revert) removes that tree, and this copy must survive it (orphan below)
+LIB=/usr/local/lib/openwises-seat
+SELF="$LIB/openwises-seat-guard"
+STATE="$R/var/lib/openwises-seat"
+MANIFEST="$STATE/manifest"
+REPORT_DIR="$R$HOME_DIR/data/node-update"
+REPORT="$REPORT_DIR/seat-isolation.json"
+SYSCTL_FILE="$R/etc/sysctl.d/60-openwises-seat.conf"
+NS_FILE="$R/etc/security/namespace.d/openwises-seat.conf"
+PAM_FILE="$R/etc/pam.d/sshd"
+IDE_DROPIN="$R/etc/systemd/system/code-server@.service.d/openwises-seat.conf"
+UNIT_DIR="$R/etc/systemd/system"
+CONTAINER_MARK="$R/usr/local/share/openwises-container/VERSION"
+TABLE="inet openwises_seat"
+# node ports a seat must never reach on this machine (instance web, owner
+# API, gateway; the container's published owner API); every other port the
+# service account listens on is added at refresh. 3427 = moderation proxy,
+# the one node port seats use.
+STATIC_PORTS="8765 8768 18768 3425"
+SEAT_PORT=3427
+# ranges a seat never reaches (1.0.24): this host, private LANs, CGNAT and
+# tailnets, link-local and cloud metadata, benchmarking/special, multicast,
+# reserved; IPv6 ULA, link-local, multicast, site-local. 198.18.0.0/15 stays
+# open: fake-ip resolvers hand out public names there.
+PRIVATE4="0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4"
+PRIVATE6="::1/128, fc00::/7, fe80::/10, fec0::/10, ff00::/8"
+SYSCTLS="kernel.yama.ptrace_scope=1 kernel.dmesg_restrict=1 kernel.kptr_restrict=2"
+# host view (1.0.40): /proc files lxcfs serves with the reader's cgroup
+# values (uptime is left out: without a PID namespace lxcfs shows the
+# host's), /sys parts that describe the host's hardware, and each seat's
+# allowance (percent of the host; the slice limits are also what lxcfs shows)
+LXCFS_DIR=/var/lib/lxcfs
+LXCFS_DROPIN="$R/etc/systemd/system/lxcfs.service.d/50-openwises-seat.conf"
+VIRT_PROC="meminfo stat cpuinfo loadavg diskstats swaps"
+MASK_SYS="/sys/class/thermal /sys/devices/virtual/thermal /sys/class/hwmon /sys/class/power_supply /sys/class/drm /sys/class/dmi /sys/devices/virtual/dmi /sys/block /sys/class/block /sys/class/net /sys/firmware"
+SEAT_MEM_PCT=75
+SLICE_DROPIN=50-openwises-seat.conf
+# network view (1.0.43, capability net.lan_view, docs/seat-netns-plan.md):
+# every seat in its own network namespace /run/netns/ows-<uid> with a veth
+# pair (host end owh<uid>, seat end eth0) from a fixed /30 pool in
+# 10.254.0.0/16 (index i: 10.254.<i/64>.<(i%64)*4>, +1 host, +2 seat)
+NETNS_DIR=/run/netns
+NETNS_POOL=10.254
+NETNS_MAX=16384
+NETNS_INDEX="$STATE/netns-index"
+NETNS_DROPIN=50-openwises-netns.conf
+PEERS_DIR="$R/run/openwises-seat"
+PEERS_FILE="$PEERS_DIR/netns-peers"
+PAM_NETNS="$LIB/pam_owseat_netns.so"
+NAT_TABLE="ip openwises_seat_nat"
+SEAT_NS_TABLE="ip owseat"
+
+in_container() { [[ -e "$CONTAINER_MARK" ]]; }
+mf_get() { [[ -f "$MANIFEST" ]] && grep -m1 "^$1=" "$MANIFEST" | cut -d= -f2- || true; }
+mf_set() { # key value (keeps the first value: the state before OpenWises)
+  install -d -m 0700 "$STATE"
+  grep -q "^$1=" "$MANIFEST" 2>/dev/null && return 0
+  printf '%s=%s\n' "$1" "$2" >> "$MANIFEST"; chmod 0600 "$MANIFEST"
+}
+mf_del() { [[ -f "$MANIFEST" ]] && { grep -v "^$1=" "$MANIFEST" > "$MANIFEST.new" || true; mv -f "$MANIFEST.new" "$MANIFEST"; }; return 0; }
+seat_names() { getent passwd | awk -F: '$1 ~ /^u_[a-z0-9_]+$/ {print $1}'; }
+in_group() { id -nG "$1" 2>/dev/null | tr ' ' '\n' | grep -qx "$2"; }
+ensure_group_member() { # user group -> 0 when newly added
+  in_group "$1" "$2" && return 1
+  usermod -aG "$2" "$1" >/dev/null 2>&1
+}
+
+# ---- headless? (condition a) ------------------------------------------------
+headless() {
+  in_container && return 0
+  case "${OPENWISES_HOST_KIND:-}" in windows-wsl) return 1 ;; esac
+  grep -qi microsoft "$R/proc/sys/kernel/osrelease" 2>/dev/null && return 1
+  [[ -e "$R/etc/systemd/system/display-manager.service" ]] && return 1
+  # graphical.target alone is no desktop (Debian/Ubuntu cloud images default
+  # to it without any display server); a desktop has a display manager or
+  # a running x11/wayland session
+  local s t
+  for s in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
+    t="$(loginctl show-session "$s" -p Type --value 2>/dev/null)"
+    [[ "$t" == x11 || "$t" == wayland || "$t" == mir ]] && return 1
+  done
+  return 0
+}
+
+# ---- files (point 2) ---------------------------------------------------------
+repair_files() {
+  local d f
+  # the service account's home: data, config, agent credentials, gateway store
+  if [[ -d "$R$HOME_DIR" ]]; then
+    chmod 0700 "$R$HOME_DIR"
+    command -v setfacl >/dev/null 2>&1 && setfacl -b "$R$HOME_DIR" 2>/dev/null
+  fi
+  for d in "$R/etc/openwises"; do
+    [[ -d "$d" ]] || continue
+    chown root:"$ACCOUNT" "$d" 2>/dev/null; chmod 0750 "$d"
+    find "$d" -mindepth 1 \( -perm -o=r -o -perm -o=w -o -perm -o=x -o -perm -g=w \) -exec chmod o-rwx,g-w {} + 2>/dev/null
+    command -v setfacl >/dev/null 2>&1 && setfacl -R -b "$d" 2>/dev/null
+  done
+  [[ -d "$R/var/lib/openwises-node-update" ]] && chmod 0700 "$R/var/lib/openwises-node-update"
+  # no seat in the service account's group
+  for f in $(getent group "$ACCOUNT" | cut -d: -f4 | tr ',' ' '); do
+    [[ "$f" == u_* ]] && gpasswd -d "$f" "$ACCOUNT" >/dev/null 2>&1
+  done
+  return 0
+}
+
+seat_homes() {
+  local u h
+  for u in $(seat_names); do
+    h="$(getent passwd "$u" | cut -d: -f6)"
+    [[ -n "$h" && -d "$R$h" && ! -L "$R$h" ]] || continue
+    [[ "$(stat -c %u "$R$h" 2>/dev/null)" == "$(id -u "$u" 2>/dev/null)" ]] || continue
+    chmod 0700 "$R$h"
+  done
+}
+
+# ---- account homes (1.0.44) ---------------------------------------------------
+# The seat that holds its account's home has the passwd home /home/owah_<key>
+# (go/internal/accthome), not /home/<user>. Everything here reads the home
+# from passwd; the IDE unit (ProtectHome=tmpfs, BindPaths=/home/%i) gets that
+# home through a per-seat drop-in, removed again when the seat stops holding.
+HOME_DROPIN=60-openwises-home.conf
+seat_home_dropins() {
+  local u h d f changed=0
+  for u in $(seat_names); do
+    h="$(getent passwd "$u" | cut -d: -f6)"
+    d="$UNIT_DIR/code-server@$u.service.d"; f="$d/$HOME_DROPIN"
+    if [[ "$h" =~ ^/home/owah_[0-9a-f]{12}$ ]]; then
+      install -d -m 0755 "$d"
+      printf '# OpenWises: this seat holds its account home (node.sh --uninstall removes it)\n[Service]\nBindPaths=%s\n' "$h" | write_if_changed "$f" 0644 && changed=1
+    elif [[ -f "$f" ]]; then
+      rm -f "$f"; rmdir "$d" 2>/dev/null; changed=1
+    fi
+  done
+  for f in "$UNIT_DIR"/code-server@u_*.service.d/"$HOME_DROPIN"; do   # seats that are gone
+    [[ -f "$f" ]] || continue
+    u="${f%/*}"; u="${u##*/code-server@}"; u="${u%.service.d}"
+    id "$u" >/dev/null 2>&1 || { rm -f "$f"; rmdir "${f%/*}" 2>/dev/null; changed=1; }
+  done
+  (( changed )) && systemctl daemon-reload >/dev/null 2>&1
+  return 0
+}
+
+ide_port() { # seat -> its code-server port ("" if none)
+  local h; h="$(getent passwd "$1" | cut -d: -f6)"
+  sed -n 's/^bind-addr: *127\.0\.0\.1:\([0-9]\{1,5\}\) *$/\1/p' "$R$h/.config/code-server/config.yaml" 2>/dev/null | head -n1
+}
+
+node_ports() {
+  local p uid; uid="$(id -u "$ACCOUNT" 2>/dev/null)"
+  for p in $STATIC_PORTS; do echo "$p"; done
+  [[ -n "$uid" ]] && ss -Hltne 2>/dev/null | awk -v u="uid:$uid" '$0 ~ u {n=split($4,a,":"); print a[n]}'
+}
+
+# ---- private /proc (1.0.24) -----------------------------------------------
+# A seat's sshd session (terminals, Claude/Codex, the Desktop's SSH) runs in
+# its own mount namespace (pam_namespace, above). There it gets its own
+# /proc instance with hidepid=invisible (per-instance options, Linux 5.8+):
+# only its own processes, on desktop-profile hosts too, while the host's
+# /proc (display manager, the owner's session) stays as it is. Never on
+# the host's own mount namespace.
+private_proc() {
+  local u="$1"
+  [[ "$u" =~ ^u_[a-z0-9_]+$ ]] && in_group "$u" "$GROUP" || return 0
+  local self host
+  self="$(readlink /proc/self/ns/mnt 2>/dev/null)"; host="$(readlink /proc/1/ns/mnt 2>/dev/null)"
+  [[ -n "$self" && -n "$host" && "$self" != "$host" ]] || return 0
+  mount -t proc -o nosuid,nodev,noexec,hidepid=invisible proc /proc 2>/dev/null || return 0
+  seat_view "$u"
+}
+# the running kernel takes per-instance proc options (5.8+)
+kernel_private_proc() {
+  local v; v="$(uname -r 2>/dev/null)"; v="${v%%-*}"
+  local a="${v%%.*}" b="${v#*.}"; b="${b%%.*}"
+  [[ "$a" =~ ^[0-9]+$ && "$b" =~ ^[0-9]+$ ]] || return 1
+  (( a > 5 || (a == 5 && b >= 8) ))
+}
+
+# ---- host view (1.0.40) -----------------------------------------------------
+# In the seat's own mount namespace, right after its private /proc (root,
+# pam_exec; never the host's namespace, private_proc checks that):
+#   - /proc meminfo, stat, cpuinfo, loadavg, diskstats, swaps from lxcfs:
+#     values of the reading process's cgroup, i.e. the seat slice's
+#     MemoryMax / CPUQuota (seat_slices), swap hidden; /proc/partitions empty
+#   - /sys parts that describe the host's hardware behind an empty, unreadable
+#     tmpfs: temperatures, sensors, batteries, GPUs, DMI, disks, network
+#     interfaces and their counters, firmware
+#   - host mounts that are none of the seat's business unmounted in this
+#     namespace only (it is a slave of the host's: nothing propagates back):
+#     /boot, /media, /mnt, /srv, container layers, lxcfs itself, other
+#     seats' homes and runtime dirs
+# The IDE unit gets the same from its systemd sandbox (apply). Without lxcfs
+# (install failed, container edition) the /proc files stay the host's and
+# the self-test reports host_info_lxcfs_off. Left for a per-seat network namespace /
+# filesystem: interface addresses from netlink (ip addr), /proc/net, the
+# size of / in df, the host's uptime.
+lxcfs_ok() { [[ -z "$R" ]] && head -c 1 "$LXCFS_DIR/proc/meminfo" >/dev/null 2>&1; }
+
+seat_view() { # user
+  local u="$1" home uid f d mp
+  home="$(getent passwd "$u" | cut -d: -f6)"; uid="$(id -u "$u" 2>/dev/null)"
+  if lxcfs_ok; then
+    for f in $VIRT_PROC; do
+      [[ -e "/proc/$f" && -e "$LXCFS_DIR/proc/$f" ]] && mount --bind "$LXCFS_DIR/proc/$f" "/proc/$f" 2>/dev/null
+    done
+  fi
+  [[ -f "$LIB/view/partitions" && -e /proc/partitions ]] && mount --bind "$LIB/view/partitions" /proc/partitions 2>/dev/null
+  for d in $MASK_SYS; do
+    [[ -d "$d" ]] && mount -t tmpfs -o ro,nosuid,nodev,noexec,size=4k,mode=000 owseat-mask "$d" 2>/dev/null
+  done
+  # deepest first; a mount point with an escaped character is left alone
+  while read -r mp; do
+    case "$mp" in
+      *\\*) continue ;;
+      /boot|/boot/*|/media/*|/mnt/*|/srv/*|/var/lib/docker/*|/var/lib/containers/*|/run/docker/*|/run/containerd/*|/run/netns/*|"$LXCFS_DIR") ;;
+      /run/user/*) [[ -n "$uid" && ( "$mp" == "/run/user/$uid" || "$mp" == "/run/user/$uid/"* ) ]] && continue ;;
+      /home/*) [[ "$home" == /home/?* && ( "$mp" == "$home" || "$mp" == "$home/"* ) ]] && continue ;;
+      *) continue ;;
+    esac
+    umount -l "$mp" 2>/dev/null
+  done < <(awk '{print $5}' /proc/self/mountinfo 2>/dev/null | sort -ru)
+  # 1.0.43: the namespace names (other seats' uids)
+  [[ -d /run/netns ]] && mount -t tmpfs -o ro,nosuid,nodev,noexec,size=4k,mode=000 owseat-mask /run/netns 2>/dev/null
+  return 0
+}
+
+# capability res.allowance: "MemoryMax=<bytes>" ("" when unknown). A ceiling,
+# not a squeeze (coordinator 12-11: no seat slower than today): 75% of the
+# host's memory per seat (the most any seat used on Hanoi is far below), no
+# CPU quota. It is also the MemTotal lxcfs shows the seat. logind gives every
+# account its own user-<uid>.slice under user.slice (shared with the owner),
+# so one ceiling over all seats together has no cgroup to live in.
+seat_allowance() {
+  local kb
+  kb="$(awk '$1 == "MemTotal:" {print $2; exit}' "$R/proc/meminfo" 2>/dev/null)"
+  [[ "$kb" =~ ^[0-9]+$ ]] && (( kb > 0 )) || return 0
+  echo "MemoryMax=$(( kb * SEAT_MEM_PCT / 100 / 1024 * 1048576 ))"
+}
+has_systemd() { [[ -d "$R/run/systemd/system" ]]; }
+
+# every seat's user slice (its sshd sessions and user manager) gets the
+# allowance: a drop-in for the next start, set-property for a running slice;
+# drop-ins of accounts that are no longer seats go
+seat_slices() {
+  in_container && return 0
+  has_systemd || return 0
+  local a u uid f keep=" " changed=0
+  a="$(seat_allowance)"; [[ -n "$a" ]] || return 0
+  for u in $(seat_names); do
+    uid="$(id -u "$u" 2>/dev/null)" || continue
+    [[ "$uid" =~ ^[0-9]+$ ]] || continue
+    keep+="$uid "
+    install -d -m 0755 "$UNIT_DIR/user-$uid.slice.d"
+    if printf '# OpenWises seat isolation: the seat'"'"'s allowance (node.sh --uninstall removes it)\n[Slice]\n%s\n' "$(printf '%s\n' $a)" \
+      | write_if_changed "$UNIT_DIR/user-$uid.slice.d/$SLICE_DROPIN" 0644; then
+      changed=1
+      systemctl is-active --quiet "user-$uid.slice" && systemctl set-property --runtime "user-$uid.slice" $a >/dev/null 2>&1
+    fi
+  done
+  for f in "$UNIT_DIR"/user-*.slice.d/"$SLICE_DROPIN"; do
+    [[ -f "$f" ]] || continue
+    uid="${f#"$UNIT_DIR"/user-}"; uid="${uid%%.slice.d/*}"
+    [[ "$keep" == *" $uid "* ]] && continue
+    rm -f "$f"; rmdir "${f%/*}" 2>/dev/null; changed=1
+  done
+  (( changed )) && systemctl daemon-reload >/dev/null 2>&1
+  return 0
+}
+slices_undo() {
+  local f uid
+  for f in "$UNIT_DIR"/user-*.slice.d/"$SLICE_DROPIN"; do
+    [[ -f "$f" ]] || continue
+    uid="${f#"$UNIT_DIR"/user-}"; uid="${uid%%.slice.d/*}"
+    rm -f "$f"; rmdir "${f%/*}" 2>/dev/null
+    [[ "$uid" =~ ^[0-9]+$ ]] && systemctl is-active --quiet "user-$uid.slice" && systemctl set-property --runtime "user-$uid.slice" MemoryMax=infinity >/dev/null 2>&1
+  done
+  return 0
+}
+
+# lxcfs (Debian/Ubuntu package): installed when missing, native hosts only.
+# Our own install runs with loadavg + CPU-quota views and swap hidden; an
+# lxcfs the owner had before keeps its options. fuse3 comes with it: when it
+# was not there before, its setuid fusermount3 stays root-only (seats get no
+# FUSE mounts they did not have)
+ensure_lxcfs() {
+  in_container && return 0
+  [[ -z "$R" ]] && has_systemd || return 0
+  local o=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2 -o DPkg::Lock::Timeout=120) fuse_before=0 f
+  if ! command -v lxcfs >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
+    [[ "$(dpkg-query -W -f='${Status}' fuse3 2>/dev/null)" == "install ok installed" ]] && fuse_before=1
+    DEBIAN_FRONTEND=noninteractive timeout 600 apt-get "${o[@]}" install -y -qq --no-install-recommends lxcfs >/dev/null 2>&1 \
+      || { DEBIAN_FRONTEND=noninteractive timeout 600 apt-get "${o[@]}" update -qq >/dev/null 2>&1
+           DEBIAN_FRONTEND=noninteractive timeout 600 apt-get "${o[@]}" install -y -qq --no-install-recommends lxcfs >/dev/null 2>&1; }
+    if command -v lxcfs >/dev/null 2>&1; then
+      mf_set lxcfs_pkg installed
+      if [[ "$fuse_before" == 0 ]] && command -v dpkg-statoverride >/dev/null 2>&1; then
+        f="$(command -v fusermount3 2>/dev/null)"
+        if [[ -n "$f" ]] && ! dpkg-statoverride --list "$f" >/dev/null 2>&1; then
+          dpkg-statoverride --update --add root root 4750 "$f" >/dev/null 2>&1 && mf_set fuse_override "$f"
+        fi
+      fi
+    fi
+  fi
+  command -v lxcfs >/dev/null 2>&1 || return 0
+  if [[ "$(mf_get lxcfs_pkg)" == installed ]]; then
+    install -d -m 0755 "${LXCFS_DROPIN%/*}"
+    if printf '# OpenWises seat isolation (node.sh --uninstall removes it)\n[Service]\nExecStart=\nExecStart=%s -l -u --enable-cfs %s\n' "$(command -v lxcfs)" "$LXCFS_DIR" \
+      | write_if_changed "$LXCFS_DROPIN" 0644; then
+      systemctl daemon-reload >/dev/null 2>&1
+      systemctl restart lxcfs.service >/dev/null 2>&1
+    fi
+  fi
+  systemctl enable --now lxcfs.service >/dev/null 2>&1 || true
+}
+lxcfs_undo() {
+  [[ -z "$R" ]] || { rm -f "$LXCFS_DROPIN"; rmdir "${LXCFS_DROPIN%/*}" 2>/dev/null; return 0; }
+  local f; f="$(mf_get fuse_override)"
+  [[ -n "$f" ]] && dpkg-statoverride --remove "$f" >/dev/null 2>&1 && chmod 4755 "$f" 2>/dev/null
+  if [[ -f "$LXCFS_DROPIN" ]]; then rm -f "$LXCFS_DROPIN"; rmdir "${LXCFS_DROPIN%/*}" 2>/dev/null; systemctl daemon-reload >/dev/null 2>&1; fi
+  if [[ "$(mf_get lxcfs_pkg)" == installed ]]; then
+    DEBIAN_FRONTEND=noninteractive timeout 600 apt-get remove -y -qq lxcfs >/dev/null 2>&1 || true
+  fi
+  return 0
+}
+
+# ---- firewall (point 5, condition b) ----------------------------------------
+nft_ok() { command -v nft >/dev/null 2>&1; }
+nft_table() {
+  nft -f - <<NFT
+table $TABLE {
+  set seat_uids { typeof meta skuid; }
+  set node_ports { typeof tcp dport; }
+  set seat_ports { typeof tcp dport; }
+  set own_ports { typeof meta skuid . tcp dport; }
+  set dns4 { type ipv4_addr; }
+  set dns6 { type ipv6_addr; }
+  # 1.0.24: a seat never reaches the sharer's LAN, link-local / metadata,
+  # CGNAT / tailnet or multicast addresses; DNS only to this host's own
+  # resolvers (resolv.conf). The public internet stays open.
+  chain seat_egress {
+    ip daddr @dns4 meta l4proto { tcp, udp } th dport 53 accept
+    ip6 daddr @dns6 meta l4proto { tcp, udp } th dport 53 accept
+    ip daddr { $PRIVATE4 } reject with icmpx admin-prohibited
+    ip6 daddr { $PRIVATE6 } reject with icmpx admin-prohibited
+  }
+  chain out {
+    type filter hook output priority 0; policy accept;
+    oifname != "lo" meta skuid @seat_uids jump seat_egress
+    oifname != "lo" accept
+    meta skuid @seat_uids tcp dport $SEAT_PORT accept
+    meta skuid @seat_uids tcp dport @node_ports reject with tcp reset
+    meta skuid . tcp dport @own_ports accept
+    meta skuid @seat_uids tcp dport @seat_ports reject with tcp reset
+  }
+  # 1.0.43 seat network namespaces (seat_netns): a seat's traffic comes in
+  # on its veth host end owh<uid>. Forwarded: the same seat_egress rules
+  # (no LAN, DNS only to this host's resolvers), never seat to seat, nothing
+  # new into a seat. To this host: only the moderation proxy and a loopback
+  # resolver, both after their DNAT (table $NAT_TABLE).
+  chain seat_fwd {
+    type filter hook forward priority 0; policy accept;
+    iifname "owh*" oifname "owh*" reject with icmpx admin-prohibited
+    iifname "owh*" jump seat_egress
+    iifname "owh*" accept
+    oifname "owh*" ct state established,related accept
+    oifname "owh*" drop
+$(fwd_guard_rule)
+  }
+  chain seat_in {
+    type filter hook input priority 0; policy accept;
+    iifname "owh*" ct state established,related accept
+    iifname "owh*" ct status dnat tcp dport $SEAT_PORT accept
+    iifname "owh*" ct status dnat meta l4proto { tcp, udp } th dport 53 accept
+    iifname "owh*" reject with icmpx admin-prohibited
+  }
+}
+NFT
+}
+# forwarding is on for the seats' veths (seat_netns sets ip_forward); on a
+# host that did not forward before, everything else stays unforwarded
+# except connections NAT already handles (docker published ports etc.)
+fwd_guard_rule() {
+  [[ "$(mf_get sysctl_net.ipv4.ip_forward)" == 0 ]] || return 0
+  printf '    iifname != "owh*" oifname != "owh*" ct status & (snat | dnat) == 0 drop\n'
+}
+# every TCP listener a seat account owns (IDE and its own dev servers):
+# "uid port" lines (1.0.22: another seat gets a reset, the owner gets in)
+seat_listeners() {
+  local u uid map=" "
+  for u in $(seat_names); do uid="$(id -u "$u" 2>/dev/null)" && map+="$uid "; done
+  ss -Hltne 2>/dev/null | awk -v m="$map" '{ if (match($0, /uid:[0-9]+/)) { u = substr($0, RSTART + 4, RLENGTH - 4); if (index(m, " " u " ")) { n = split($4, a, ":"); print u, a[n] } } }' | sort -u
+}
+
+# a table from before 1.0.22 has the IDE-only sets, one from before 1.0.43
+# no forward/input chains: recreate it
+nft_current() { nft list set $TABLE seat_ports >/dev/null 2>&1 && nft list chain $TABLE seat_egress >/dev/null 2>&1 && nft list chain $TABLE seat_fwd >/dev/null 2>&1 && fwd_guard_current; }
+# the forward guard matches the recorded ip_forward state (it is recorded
+# when the namespaces first turn forwarding on, after the table exists)
+fwd_guard_current() {
+  local want=0 have=0
+  [[ -n "$(fwd_guard_rule)" ]] && want=1
+  nft list chain $TABLE seat_fwd 2>/dev/null | grep -q 'iifname != "owh\*"' && have=1
+  [[ "$want" == "$have" ]]
+}
+# this host's resolvers a seat may ask (DNS only): resolv.conf nameservers
+# that are not loopback (a loopback stub is reached over lo anyway)
+dns_servers() {
+  local f="$R/etc/resolv.conf"
+  [[ -r "$f" ]] || return 0
+  awk '$1 == "nameserver" {print $2}' "$f" | sed 's/%.*//' | grep -vE '^(127\.|::1$)' | sort -u
+}
+nft_ensure() {
+  nft_ok || return 1
+  if nft list table $TABLE >/dev/null 2>&1 && ! nft_current; then nft delete table $TABLE; fi
+  nft list table $TABLE >/dev/null 2>&1 || nft_table
+}
+
+nft_sets() {
+  nft_ok || return 1
+  nft list table $TABLE >/dev/null 2>&1 || return 1
+  nft_current || nft_ensure || return 1
+  local u uid p uids="" ports="" ide="" own="" seen=" "
+  for u in $(seat_names) "$PROBE"; do
+    uid="$(id -u "$u" 2>/dev/null)" || continue
+    uids+="${uids:+, }$uid"
+    p="$(ide_port "$u")"
+    if [[ -n "$p" ]]; then ide+="${ide:+, }$p"; own+="${own:+, }$uid . $p"; seen+="$uid.$p "; fi
+  done
+  while read -r uid p; do
+    [[ "$uid" =~ ^[0-9]+$ && "$p" =~ ^[0-9]+$ ]] || continue
+    [[ "$seen" == *" $uid.$p "* ]] && continue
+    ide+="${ide:+, }$p"; own+="${own:+, }$uid . $p"; seen+="$uid.$p "
+  done < <(seat_listeners)
+  local d dns4="" dns6=""
+  for d in $(dns_servers); do
+    if [[ "$d" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then dns4+="${dns4:+, }$d"
+    elif [[ "$d" =~ ^[0-9a-fA-F:]+$ ]]; then dns6+="${dns6:+, }$d"; fi
+  done
+  for p in $(node_ports | sort -un); do
+    [[ "$p" =~ ^[0-9]+$ && "$p" != "$SEAT_PORT" ]] && ports+="${ports:+, }$p"
+  done
+  {
+    printf 'flush set %s seat_uids\nflush set %s node_ports\nflush set %s seat_ports\nflush set %s own_ports\nflush set %s dns4\nflush set %s dns6\n' "$TABLE" "$TABLE" "$TABLE" "$TABLE" "$TABLE" "$TABLE"
+    [[ -n "$dns4" ]] && printf 'add element %s dns4 { %s }\n' "$TABLE" "$dns4"
+    [[ -n "$dns6" ]] && printf 'add element %s dns6 { %s }\n' "$TABLE" "$dns6"
+    [[ -n "$uids" ]] && printf 'add element %s seat_uids { %s }\n' "$TABLE" "$uids"
+    [[ -n "$ports" ]] && printf 'add element %s node_ports { %s }\n' "$TABLE" "$ports"
+    [[ -n "$ide" ]] && printf 'add element %s seat_ports { %s }\n' "$TABLE" "$ide"
+    [[ -n "$own" ]] && printf 'add element %s own_ports { %s }\n' "$TABLE" "$own"
+  } | nft -f -
+}
+
+# ---- network view (1.0.43, capability net.lan_view) ---------------------------
+# A seat sees no host interface, LAN address, route, ARP table, traffic
+# counter or other users' sockets: its sshd sessions (pam_owseat_netns.so,
+# setns in the session process, so ssh -L forwards land in it too), its IDE
+# and its systemd user manager (NetworkNamespacePath drop-ins) run in its
+# own network namespace. Inside: lo plus eth0 = the seat end of a veth pair;
+# the default route goes to the host end. Node services keep their address:
+# 127.0.0.1:3427 (moderation proxy) and a loopback resolver are DNATed to
+# the host end and there to the host's loopback; the host reaches a seat's
+# own listeners (IDE) at 127.0.0.1:<port> through the ide map. Masquerade
+# to the internet; seat_egress / fwd / in (table $TABLE) keep the old rules.
+netns_capable() {
+  in_container && return 1
+  [[ -z "$R" ]] || return 1
+  nft_ok && command -v ip >/dev/null 2>&1 && command -v nsenter >/dev/null 2>&1 || return 1
+  [[ -f "$PAM_NETNS" && -f "$PAM_FILE" ]] || return 1
+  ip netns list >/dev/null 2>&1
+}
+# another interface already holds an address in the pool: leave it alone
+netns_pool_clash() { ip -4 -o addr show 2>/dev/null | awk -v p="$NETNS_POOL." '$2 !~ /^owh[0-9]+$/ && index($4, p) == 1 {f=1} END {exit !f}'; }
+netns_on() { [[ -f "$STATE/netns-on" ]]; }
+# first loopback IPv4 resolver in resolv.conf ("" when the host asks a
+# resolver elsewhere: then the seat reaches it through seat_egress)
+loop_dns() {
+  local f="$R/etc/resolv.conf"
+  [[ -r "$f" ]] || return 0
+  awk '$1 == "nameserver" && $2 ~ /^127\.[0-9]+\.[0-9]+\.[0-9]+$/ {print $2; exit}' "$f"
+}
+netns_index() { # uid -> its pool index (allocated once, kept)
+  local uid="$1" i
+  i="$(awk -v u="$uid" '$1 == u {print $2; exit}' "$NETNS_INDEX" 2>/dev/null)"
+  if [[ -z "$i" ]]; then
+    i=0
+    while awk -v i="$i" '$2 == i {f=1} END {exit !f}' "$NETNS_INDEX" 2>/dev/null; do i=$((i + 1)); done
+    (( i < NETNS_MAX )) || return 1
+    install -d -m 0700 "$STATE"
+    printf '%s %s\n' "$uid" "$i" >> "$NETNS_INDEX"; chmod 0600 "$NETNS_INDEX"
+  fi
+  [[ "$i" =~ ^[0-9]+$ ]] && echo "$i"
+}
+netns_addr() { # index which(1 host, 2 seat)
+  echo "$NETNS_POOL.$(( $1 / 64 )).$(( ($1 % 64) * 4 + $2 ))"
+}
+netns_nat_table() {
+  local dns; dns="$(loop_dns)"
+  nft -f - <<NFT
+table $NAT_TABLE {
+  map ide { type inet_service : ipv4_addr; }
+  chain pre {
+    type nat hook prerouting priority -100; policy accept;
+    iifname "owh*" ip daddr $NETNS_POOL.0.0/16 tcp dport $SEAT_PORT dnat to 127.0.0.1
+$( [[ -n "$dns" ]] && printf '    iifname "owh*" ip daddr %s.0.0/16 meta l4proto { tcp, udp } th dport 53 dnat to %s\n' "$NETNS_POOL" "$dns" )
+  }
+  chain out {
+    type nat hook output priority -100; policy accept;
+    ip daddr 127.0.0.1 dnat to tcp dport map @ide
+  }
+  chain post {
+    type nat hook postrouting priority 100; policy accept;
+    ip saddr $NETNS_POOL.0.0/16 oifname != "owh*" masquerade
+    oifname "owh*" ip saddr 127.0.0.0/8 masquerade
+  }
+}
+NFT
+}
+# the nat table matches this host's resolver (recreated when it changed)
+netns_nat_current() {
+  local dns; dns="$(loop_dns)"
+  nft list chain $NAT_TABLE pre >/dev/null 2>&1 || return 1
+  if [[ -n "$dns" ]]; then nft list chain $NAT_TABLE pre 2>/dev/null | grep -q "dnat to $dns"
+  else ! nft list chain $NAT_TABLE pre 2>/dev/null | grep -q 'th dport 53'; fi
+}
+seat_ns_nft() { # ns host-addr seat-addr
+  local dns; dns="$(loop_dns)"
+  nsenter --net="$NETNS_DIR/$1" nft -f - <<NFT
+table $SEAT_NS_TABLE
+delete table $SEAT_NS_TABLE
+table $SEAT_NS_TABLE {
+  chain out {
+    type nat hook output priority -100; policy accept;
+    ip daddr 127.0.0.0/8 tcp dport $SEAT_PORT dnat to $2
+$( [[ -n "$dns" ]] && printf '    ip daddr %s meta l4proto { tcp, udp } th dport 53 dnat to %s\n' "$dns" "$2" )
+  }
+  chain pre {
+    type nat hook prerouting priority -100; policy accept;
+    iifname "eth0" ip daddr $3 meta l4proto tcp dnat to 127.0.0.1
+  }
+  chain post {
+    type nat hook postrouting priority 100; policy accept;
+    oifname "eth0" ip saddr 127.0.0.0/8 masquerade
+  }
+}
+NFT
+}
+# iptables FORWARD/INPUT with policy DROP (docker, ufw) would drop what the
+# fwd/in chains let through: three accepts, recorded for revert
+IPT_RULES=("FORWARD -i owh+ -j ACCEPT" "FORWARD -o owh+ -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT" "INPUT -i owh+ -m conntrack --ctstate DNAT -j ACCEPT")
+ipt_accepts() {
+  command -v iptables >/dev/null 2>&1 || return 0
+  local r
+  for r in "${IPT_RULES[@]}"; do
+    # shellcheck disable=SC2086
+    iptables -w 5 -C $r >/dev/null 2>&1 || { iptables -w 5 -I ${r%% *} 1 ${r#* } >/dev/null 2>&1 && mf_set iptables_accepts added; }
+  done
+}
+ipt_undo() {
+  command -v iptables >/dev/null 2>&1 || return 0
+  local r
+  # shellcheck disable=SC2086
+  for r in "${IPT_RULES[@]}"; do while iptables -w 5 -D $r >/dev/null 2>&1; do :; done; done
+}
+seat_netns_one() { # uid (idempotent; fast when everything is in place)
+  local uid="$1" i h s ns="ows-$1" hv="owh$1"
+  i="$(netns_index "$uid")" || return 1
+  h="$(netns_addr "$i" 1)"; s="$(netns_addr "$i" 2)"
+  [[ -e "$NETNS_DIR/$ns" ]] || ip netns add "$ns" >/dev/null 2>&1 || return 1
+  if ! ip link show "$hv" >/dev/null 2>&1; then
+    ip -n "$ns" link del eth0 >/dev/null 2>&1
+    ip link add "$hv" type veth peer name eth0 netns "$ns" || return 1
+  fi
+  sysctl -q -w "net.ipv4.conf.$hv.route_localnet=1" "net.ipv4.conf.$hv.rp_filter=1" "net.ipv4.conf.$hv.forwarding=1" >/dev/null 2>&1
+  sysctl -q -w "net.ipv6.conf.$hv.disable_ipv6=1" >/dev/null 2>&1
+  ip addr replace "$h/30" dev "$hv" && ip link set "$hv" up || return 1
+  ip -n "$ns" link set lo up && ip -n "$ns" addr replace "$s/30" dev eth0 && ip -n "$ns" link set eth0 up || return 1
+  nsenter --net="$NETNS_DIR/$ns" sysctl -q -w net.ipv4.conf.eth0.route_localnet=1 net.ipv6.conf.eth0.disable_ipv6=1 >/dev/null 2>&1
+  ip -n "$ns" route replace default via "$h" dev eth0 || return 1
+  seat_ns_nft "$ns" "$h" "$s" || return 1
+  echo "$s"
+}
+# unit drop-ins: the seat's IDE and its systemd user manager in its namespace
+netns_dropins() { # user uid
+  local f c
+  c="$(printf '# OpenWises seat isolation: the seat'"'"'s own network namespace (node.sh --uninstall removes it)\n[Unit]\nWants=openwises-seat-net.service\nAfter=openwises-seat-net.service\n\n[Service]\nNetworkNamespacePath=%s/ows-%s\n' "$NETNS_DIR" "$2")"
+  for f in "$UNIT_DIR/code-server@$1.service.d" "$UNIT_DIR/user@$2.service.d"; do
+    install -d -m 0755 "$f"
+    printf '%s\n' "$c" | write_if_changed "$f/$NETNS_DROPIN" 0644 && NETNS_RELOAD=1
+  done
+  return 0
+}
+netns_dropins_undo() { # [keep: " uid user ... "]
+  local f n keep="${1:- }"
+  for f in "$UNIT_DIR"/code-server@*.service.d/"$NETNS_DROPIN" "$UNIT_DIR"/user@*.service.d/"$NETNS_DROPIN"; do
+    [[ -f "$f" ]] || continue
+    n="${f%/"$NETNS_DROPIN"}"; n="${n##*/}"; n="${n#code-server@}"; n="${n#user@}"; n="${n%.service.d}"
+    [[ "$keep" == *" $n "* ]] && continue
+    rm -f "$f"; rmdir "${f%/*}" 2>/dev/null; NETNS_RELOAD=1
+  done
+  return 0
+}
+# all seats (and the probe account): namespaces, nat, drop-ins, peers file
+# (modproxy maps a pool address to its seat, go/internal/modproxy/origin.go)
+seat_netns() {
+  NETNS_RELOAD=0
+  [[ -z "$R" ]] || return 0   # tests (fake root): no ip / nft namespaces
+  if ! netns_capable || netns_pool_clash; then
+    netns_on && netns_undo
+    return 0
+  fi
+  install -d -m 0700 "$STATE"
+  exec 7>"$STATE/netns.lock"; flock -w 30 7 || return 1
+  local u uid s keep=" " ide="" p peers="" n fails=0
+  # forwarding (the value from before is recorded; revert restores it)
+  mf_set sysctl_net.ipv4.ip_forward "$(sysctl -n net.ipv4.ip_forward 2>/dev/null || echo 0)"
+  nft_current || nft_ensure
+  sysctl -q -w net.ipv4.ip_forward=1 >/dev/null 2>&1
+  netns_nat_current || { nft list table $NAT_TABLE >/dev/null 2>&1 && nft delete table $NAT_TABLE; netns_nat_table; } || { flock -u 7; return 1; }
+  ipt_accepts
+  for u in $(seat_names) "$PROBE"; do
+    uid="$(id -u "$u" 2>/dev/null)" || continue
+    [[ "$uid" =~ ^[0-9]+$ ]] || continue
+    s="$(seat_netns_one "$uid")" || { fails=$((fails + 1)); continue; }
+    keep+="$uid $u "
+    peers+="$s $uid"$'\n'
+    [[ "$u" == "$PROBE" ]] && continue
+    netns_dropins "$u" "$uid"
+    p="$(ide_port "$u")"; [[ -n "$p" ]] && ide+="${ide:+, }$p : $s"
+  done
+  # namespaces of accounts that are no longer seats
+  for n in "$NETNS_DIR"/ows-*; do
+    [[ -e "$n" ]] || continue
+    uid="${n##*/ows-}"
+    [[ "$uid" =~ ^[0-9]+$ ]] || continue
+    [[ "$keep" == *" $uid "* ]] && continue
+    ip netns del "ows-$uid" >/dev/null 2>&1; ip link del "owh$uid" >/dev/null 2>&1
+  done
+  netns_dropins_undo "$keep"
+  { printf 'flush map %s ide\n' "$NAT_TABLE"; [[ -n "$ide" ]] && printf 'add element %s ide { %s }\n' "$NAT_TABLE" "$ide"; } | nft -f - >/dev/null 2>&1
+  install -d -m 0755 "$PEERS_DIR"
+  printf '%s' "$peers" | write_if_changed "$PEERS_FILE" 0644
+  (( NETNS_RELOAD )) && has_systemd && systemctl daemon-reload >/dev/null 2>&1
+  (( fails == 0 )) && : > "$STATE/netns-on"
+  flock -u 7
+  return 0
+}
+# an IDE that still runs in the host's namespace (started before 1.0.43):
+# restart it once, so the seat's forwards (now in its namespace) reach it
+netns_ide_restart() {
+  netns_on && has_systemd || return 0
+  local u uid pid
+  for u in $(seat_names); do
+    systemctl is-active --quiet "code-server@$u.service" || continue
+    uid="$(id -u "$u" 2>/dev/null)" || continue
+    pid="$(systemctl show -p MainPID --value "code-server@$u.service" 2>/dev/null)"
+    [[ "$pid" =~ ^[1-9][0-9]*$ && -e "$NETNS_DIR/ows-$uid" ]] || continue
+    [[ "$(stat -L -c %i "/proc/$pid/ns/net" 2>/dev/null)" == "$(stat -L -c %i "$NETNS_DIR/ows-$uid" 2>/dev/null)" ]] && continue
+    systemctl restart "code-server@$u.service" >/dev/null 2>&1 || true
+  done
+}
+netns_undo() {
+  local n uid
+  NETNS_RELOAD=0
+  for n in "$NETNS_DIR"/ows-*; do
+    [[ -e "$n" ]] || continue
+    uid="${n##*/ows-}"
+    ip netns del "ows-$uid" >/dev/null 2>&1; ip link del "owh$uid" >/dev/null 2>&1
+  done
+  nft_ok && nft list table $NAT_TABLE >/dev/null 2>&1 && nft delete table $NAT_TABLE
+  ipt_undo
+  netns_dropins_undo " "
+  (( NETNS_RELOAD )) && has_systemd && systemctl daemon-reload >/dev/null 2>&1
+  rm -rf "$PEERS_DIR"; rm -f "$STATE/netns-on"
+  return 0
+}
+
+# only this helper's own hidepid: the /proc options from before it
+undo_hidepid() {
+  [[ -f "$UNIT_DIR/openwises-seat-proc.service" ]] || return 0
+  systemctl disable openwises-seat-proc.service >/dev/null 2>&1 || true
+  local v; v="$(mf_get proc_before)"
+  if [[ "$v" == *hidepid=* ]]; then mount -o "remount,$v" /proc >/dev/null 2>&1 || true
+  else mount -o remount,hidepid=off,gid=0 /proc >/dev/null 2>&1 || true; fi
+  rm -f "$UNIT_DIR/openwises-seat-proc.service"
+  systemctl daemon-reload >/dev/null 2>&1
+}
+
+refresh() {
+  getent group "$GROUP" >/dev/null || return 0   # not applied (yet)
+  local u
+  # a graphical session appeared after hidepid was applied (startx with no
+  # display manager): give the desktop its /proc back, report it
+  if [[ -f "$UNIT_DIR/openwises-seat-proc.service" ]] && ! headless; then
+    undo_hidepid
+    : > "$STATE/hidepid-skipped-desktop"
+  fi
+  for u in $(seat_names); do ensure_group_member "$u" "$GROUP" || true; done
+  seat_homes
+  seat_home_dropins
+  repair_files
+  seat_slices
+  seat_netns || true
+  pam_block
+  nft_sets || true
+  return 0
+}
+
+refresh_one() { # seat (PAM / unit start: fast path)
+  local u="$1" uid p
+  [[ "$u" =~ ^u_[a-z0-9_]+$ ]] || return 0
+  getent group "$GROUP" >/dev/null || return 0
+  ensure_group_member "$u" "$GROUP" || true
+  seat_slices
+  uid="$(id -u "$u" 2>/dev/null)" || return 0
+  # 1.0.43: a new seat gets its namespace before pam_owseat_netns enters it
+  if netns_on && ! { [[ -e "$NETNS_DIR/ows-$uid" ]] && ip link show "owh$uid" >/dev/null 2>&1 && grep -q " $uid\$" "$PEERS_FILE" 2>/dev/null; }; then
+    seat_netns || true
+  fi
+  nft_ok && nft list table $TABLE >/dev/null 2>&1 || return 0
+  nft add element $TABLE seat_uids "{ $uid }" || return 1
+  nft_sets  # the seat's listeners (IDE and dev servers) at once
+
+}
+
+pam_has() { local d; for d in /lib /usr/lib /lib64 /usr/lib64; do compgen -G "$R$d/*/security/pam_$1.so" >/dev/null || [[ -e "$R$d/security/pam_$1.so" ]] && return 0; done; return 1; }
+
+# the guard's block at the end of /etc/pam.d/sshd (replaced when it differs):
+# refresh hook; 1.0.43 the seat's network namespace (only when seat_netns
+# is on; before pam_namespace, whose mount namespace hides /run/netns);
+# per-seat /tmp (pam_namespace); private /proc (pam-proc). Only owseat
+# members reach the required modules (pam_succeed_if skips the next one).
+pam_block() {
+  [[ -f "$PAM_FILE" ]] && pam_has namespace || return 0
+  local want have
+  want="$(printf '%s\n' '# openwises-seat begin (node.sh --uninstall removes this block)' \
+    "session optional pam_exec.so quiet $SELF pam"
+    if netns_on && [[ -f "$R$PAM_NETNS" ]]; then
+      printf '%s\n' "session [success=1 default=ignore] pam_succeed_if.so quiet user notingroup $GROUP" \
+        "session required $PAM_NETNS"
+    fi
+    printf '%s\n' "session [success=1 default=ignore] pam_succeed_if.so quiet user notingroup $GROUP" \
+      'session required pam_namespace.so' \
+      "session optional pam_exec.so quiet $SELF pam-proc" \
+      '# openwises-seat end')"
+  have="$(sed -n '/^# openwises-seat begin/,/^# openwises-seat end/p' "$PAM_FILE")"
+  [[ "$want" == "$have" ]] && return 0
+  cp -p "$PAM_FILE" "$PAM_FILE.new"
+  sed -i '/^# openwises-seat begin/,/^# openwises-seat end/d' "$PAM_FILE.new"
+  printf '%s\n' "$want" >> "$PAM_FILE.new"
+  mv -f "$PAM_FILE.new" "$PAM_FILE"
+}
+
+# ---- apply --------------------------------------------------------------------
+write_if_changed() { # path mode (content on stdin)
+  local f="$1" m="$2" t; t="$(mktemp "$f.XXXXXX")" || return 1
+  cat > "$t"; chmod "$m" "$t"
+  if [[ -f "$f" ]] && cmp -s "$t" "$f"; then rm -f "$t"; return 1; fi
+  mv -f "$t" "$f"; return 0
+}
+
+apply() {
+  local changed_user_mgr=0 gid u k v line f
+  install -d -m 0700 "$STATE"
+  # identity (point 1)
+  if ! getent group "$GROUP" >/dev/null; then groupadd --system "$GROUP" && mf_set group_owseat created; fi
+  if ! id "$PROBE" >/dev/null 2>&1; then
+    useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid "$GROUP" "$PROBE" >/dev/null 2>&1 && mf_set probe_user created
+  fi
+  refresh
+  # host view (1.0.40): lxcfs, the empty partition list
+  ensure_lxcfs
+  # (inside the helper's own dir, which node.sh creates; revert removes it)
+  if [[ -d "$R$LIB" ]]; then
+    install -d -m 0755 "$R$LIB/view"
+    printf 'major minor  #blocks  name\n\n' | write_if_changed "$R$LIB/view/partitions" 0644
+  fi
+  # kernel switches (point 3): native only, own drop-in, previous values kept
+  if ! in_container && command -v sysctl >/dev/null 2>&1; then
+    for kv in $SYSCTLS; do
+      k="${kv%%=*}"; v="$(sysctl -n "$k" 2>/dev/null)" || continue
+      mf_set "sysctl_$k" "$v"
+    done
+    install -d -m 0755 "$R/etc/sysctl.d"
+    printf '# OpenWises seat isolation (node.sh --uninstall removes it)\n%s\n' "$(printf '%s\n' $SYSCTLS | sed 's/=/ = /')" | write_if_changed "$SYSCTL_FILE" 0644
+    sysctl -q -p "$SYSCTL_FILE" >/dev/null 2>&1 || true
+  fi
+  # /proc hidepid (point 3, condition a)
+  if headless; then
+    getent group proc >/dev/null || { groupadd --system proc && mf_set group_proc created; }
+    gid="$(getent group proc | cut -d: -f3)"
+    for u in "$ACCOUNT" $(getent group sudo wheel admin 2>/dev/null | cut -d: -f4 | tr ',' ' '); do
+      [[ -n "$u" ]] && id "$u" >/dev/null 2>&1 || continue
+      if ensure_group_member "$u" proc; then
+        line="$(mf_get proc_members)"; mf_del proc_members; mf_set proc_members "${line:+$line,}$u"
+        [[ "$u" == "$ACCOUNT" ]] && changed_user_mgr=1
+      fi
+    done
+    for u in systemd-logind polkit; do
+      install -d -m 0755 "$UNIT_DIR/$u.service.d"
+      printf '# OpenWises seat isolation: sees every process with /proc hidepid\n[Service]\nSupplementaryGroups=proc\n' | write_if_changed "$UNIT_DIR/$u.service.d/50-openwises-proc.conf" 0644
+    done
+    mf_set proc_before "$(findmnt -n -o OPTIONS /proc 2>/dev/null | tr ',' '\n' | grep -E '^(hidepid|gid)=' | paste -sd, -)"
+    printf '[Unit]\nDescription=OpenWises seat isolation: other users'"'"' processes stay hidden\nDefaultDependencies=no\nAfter=proc-sys-fs-binfmt_misc.mount local-fs.target\nBefore=sysinit.target\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/bin/mount -o remount,hidepid=invisible,gid=%s /proc\n\n[Install]\nWantedBy=sysinit.target\n' "$gid" \
+      | write_if_changed "$UNIT_DIR/openwises-seat-proc.service" 0644
+    systemctl daemon-reload >/dev/null 2>&1
+    systemctl enable openwises-seat-proc.service >/dev/null 2>&1
+    mount -o remount,hidepid=invisible,gid="$gid" /proc >/dev/null 2>&1 || true
+    systemctl try-restart systemd-logind.service polkit.service >/dev/null 2>&1 || true
+  fi
+  # per-seat /tmp, /var/tmp, /dev/shm on sshd sessions (point 4); only
+  # owseat members reach pam_namespace, everybody else is untouched
+  if [[ -f "$PAM_FILE" ]] && pam_has namespace; then
+    install -d -m 0000 "$STATE/tmp-inst" "$STATE/vartmp-inst"
+    install -d -m 0755 "$R/etc/security/namespace.d"
+    printf '# OpenWises seat isolation: each seat gets its own /tmp, /var/tmp, /dev/shm\n/tmp      /var/lib/openwises-seat/tmp-inst/     user   root,%s\n/var/tmp  /var/lib/openwises-seat/vartmp-inst/  user   root,%s\n/dev/shm  /dev/shm/inst/                       tmpfs  root,%s\n' "$ACCOUNT" "$ACCOUNT" "$ACCOUNT" \
+      | write_if_changed "$NS_FILE" 0644
+    pam_block
+  fi
+  # IDE unit sandbox (point 4): every code-server@u_* start
+  install -d -m 0755 "${IDE_DROPIN%/*}"
+  {
+    printf '# OpenWises seat isolation (node.sh --uninstall removes it)\n[Service]\n'
+    printf 'ExecStartPre=+%s unit %%i\n' "$SELF"
+    printf 'NoNewPrivileges=yes\nProtectSystem=strict\nProtectHome=tmpfs\nBindPaths=/home/%%i\nPrivateTmp=yes\nProtectProc=invisible\nProtectKernelTunables=yes\nProtectKernelModules=yes\nProtectKernelLogs=yes\nProtectControlGroups=yes\n'
+    printf 'InaccessiblePaths=-%s -/etc/openwises -/var/lib/openwises-node-update -/var/lib/openwises-seat -/usr/local/lib/openwises/jobs -/etc/sudoers.d -/run/netns\n' "$HOME_DIR"
+    # host view (1.0.40), as in seat_view; "-": skipped while lxcfs is absent
+    for f in $VIRT_PROC; do printf 'BindReadOnlyPaths=-%s/proc/%s:/proc/%s\n' "$LXCFS_DIR" "$f" "$f"; done
+    printf 'BindReadOnlyPaths=-%s/view/partitions:/proc/partitions\n' "$LIB"
+    printf 'InaccessiblePaths='; for f in $MASK_SYS; do printf -- '-%s ' "$f"; done | sed 's/ $//'; printf '\n'
+    if [[ -n "$(seat_allowance)" ]] && ! in_container; then printf '%s\n' $(seat_allowance); fi
+  } | write_if_changed "$IDE_DROPIN" 0644
+  # firewall table (point 5)
+  if nft_ok; then
+    nft_ensure
+    nft list table $TABLE >/dev/null 2>&1 && mf_set nft_table created
+    printf '[Unit]\nDescription=OpenWises seat isolation: firewall table after boot\nAfter=network-pre.target\nWants=network-pre.target\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=%s boot\n\n[Install]\nWantedBy=multi-user.target\n' "$SELF" \
+      | write_if_changed "$UNIT_DIR/openwises-seat-net.service" 0644
+  fi
+  # refresh + self-test every 10 minutes
+  printf '[Unit]\nDescription=OpenWises seat isolation check\n\n[Service]\nType=oneshot\nExecStart=%s check\nNice=10\n' "$SELF" | write_if_changed "$UNIT_DIR/openwises-seat-check.service" 0644
+  printf '[Unit]\nDescription=OpenWises seat isolation check\n\n[Timer]\nOnBootSec=3min\nOnUnitActiveSec=10min\nRandomizedDelaySec=60\n\n[Install]\nWantedBy=timers.target\n' | write_if_changed "$UNIT_DIR/openwises-seat-check.timer" 0644
+  systemctl daemon-reload >/dev/null 2>&1
+  # seats' own listeners (dev servers) follow within 10 s (1.0.22)
+  printf '[Unit]\nDescription=OpenWises seat isolation: seat listeners\n\n[Service]\nType=oneshot\nExecStart=%s listeners\n' "$SELF" | write_if_changed "$UNIT_DIR/openwises-seat-listen.service" 0644
+  printf '[Unit]\nDescription=OpenWises seat isolation: seat listeners\n\n[Timer]\nOnBootSec=30s\nOnUnitActiveSec=10s\nAccuracySec=1s\n\n[Install]\nWantedBy=timers.target\n' | write_if_changed "$UNIT_DIR/openwises-seat-listen.timer" 0644
+  systemctl daemon-reload >/dev/null 2>&1
+  systemctl enable openwises-seat-check.timer >/dev/null 2>&1; systemctl start openwises-seat-check.timer >/dev/null 2>&1
+  nft_ok && { systemctl enable openwises-seat-listen.timer >/dev/null 2>&1; systemctl start openwises-seat-listen.timer >/dev/null 2>&1; }
+  nft_ok && systemctl enable openwises-seat-net.service >/dev/null 2>&1
+  refresh
+  netns_ide_restart
+  # the service account picks up the proc group at its next user manager start
+  [[ "$changed_user_mgr" == 1 ]] && echo user_manager_restart
+  return 0
+}
+
+# orphan: the node was removed by an uninstaller that knows nothing of
+# this helper (node.sh <= 1.0.18). Native only; never while an install or
+# update holds the node lock.
+orphaned() {
+  in_container && return 1
+  id "$ACCOUNT" >/dev/null 2>&1 && return 1
+  [[ -e "$R/opt/openwises/current" ]] && return 1
+  exec 8>>"$R/run/lock/openwises-node.lock" 2>/dev/null || return 1
+  flock -n 8 || return 1
+  return 0
+}
+
+boot() { nft_ok || return 0; nft_ensure; refresh; }
+
+# ---- revert (condition b) ----------------------------------------------------
+revert() {
+  local k v u
+  # firewall
+  nft_ok && nft list table $TABLE >/dev/null 2>&1 && nft delete table $TABLE
+  # network view (1.0.43): namespaces, nat table, iptables accepts, drop-ins
+  [[ -z "$R" ]] && netns_undo
+  [[ -n "$R" ]] && netns_dropins_undo " "
+  # host view (1.0.40): seat allowances, lxcfs if this helper installed it
+  slices_undo
+  lxcfs_undo
+  # units
+  systemctl disable --now openwises-seat-check.timer openwises-seat-listen.timer openwises-seat-net.service >/dev/null 2>&1 || true
+  undo_hidepid
+  rm -f "$UNIT_DIR/openwises-seat-check.timer" "$UNIT_DIR/openwises-seat-check.service" "$UNIT_DIR/openwises-seat-net.service" \
+    "$UNIT_DIR/openwises-seat-listen.timer" "$UNIT_DIR/openwises-seat-listen.service" \
+    "$UNIT_DIR/openwises-seat-proc.service" "$IDE_DROPIN" \
+    "$UNIT_DIR/systemd-logind.service.d/50-openwises-proc.conf" "$UNIT_DIR/polkit.service.d/50-openwises-proc.conf"
+  rmdir "$UNIT_DIR/systemd-logind.service.d" "$UNIT_DIR/polkit.service.d" 2>/dev/null
+  for u in "$UNIT_DIR"/code-server@u_*.service.d/"$HOME_DROPIN"; do   # account homes (1.0.44)
+    [[ -f "$u" ]] && { rm -f "$u"; rmdir "${u%/*}" 2>/dev/null; }
+  done
+  # PAM + namespaces
+  if [[ -f "$PAM_FILE" ]] && grep -q '^# openwises-seat begin' "$PAM_FILE"; then
+    cp -p "$PAM_FILE" "$PAM_FILE.new"
+    sed -i '/^# openwises-seat begin/,/^# openwises-seat end/d' "$PAM_FILE.new"
+    mv -f "$PAM_FILE.new" "$PAM_FILE"
+  fi
+  rm -f "$NS_FILE"
+  # kernel switches: the values from before OpenWises
+  if [[ -f "$SYSCTL_FILE" ]]; then
+    rm -f "$SYSCTL_FILE"
+    while IFS='=' read -r k v; do
+      [[ "$k" == sysctl_* ]] && sysctl -q -w "${k#sysctl_}=$v" >/dev/null 2>&1
+    done < <(cat "$MANIFEST" 2>/dev/null)
+  fi
+  # groups and the probe account
+  for u in $(mf_get proc_members | tr ',' ' '); do gpasswd -d "$u" proc >/dev/null 2>&1; done
+  [[ "$(mf_get group_proc)" == created ]] && groupdel proc >/dev/null 2>&1
+  [[ "$(mf_get probe_user)" == created ]] && userdel "$PROBE" >/dev/null 2>&1
+  for u in $(getent group "$GROUP" | cut -d: -f4 | tr ',' ' '); do gpasswd -d "$u" "$GROUP" >/dev/null 2>&1; done
+  [[ "$(mf_get group_owseat)" == created ]] && groupdel "$GROUP" >/dev/null 2>&1
+  rm -f "$REPORT"
+  rm -rf "$STATE" "$R$LIB"
+  systemctl daemon-reload >/dev/null 2>&1
+  return 0
+}
+
+# ---- self-test (point 6, condition d) ---------------------------------------
+# view-probe: runs in a fresh mount namespace (selftest unshares it), sets up
+# the seat view for the probe account and checks it from the probe's side
+view_probe() {
+  local s h d
+  s="$(readlink /proc/self/ns/mnt 2>/dev/null)"; h="$(readlink /proc/1/ns/mnt 2>/dev/null)"
+  [[ -n "$s" && -n "$h" && "$s" != "$h" ]] || return 0
+  mount -t proc -o nosuid,nodev,noexec,hidepid=invisible proc /proc 2>/dev/null || { echo host_info_proc; return 0; }
+  local lx=0; lxcfs_ok && lx=1   # before seat_view: it unmounts lxcfs itself in this namespace
+  seat_view "$PROBE"
+  if [[ "$lx" == 0 ]]; then echo host_info_lxcfs_off
+  elif [[ "$(findmnt -n -o FSTYPE /proc/meminfo 2>/dev/null)" != fuse.lxcfs ]]; then echo host_info_proc; fi
+  for d in /sys/class/thermal /sys/class/hwmon /sys/block /sys/class/net; do
+    [[ -d "$d" ]] || continue
+    as_probe ls -A "$d" 2>/dev/null | grep -q . && { echo host_info_sys; break; }
+  done
+  as_probe cat /proc/self/mountinfo 2>/dev/null | awk '{print $5}' | grep -qE '^/boot(/|$)|^/home/|^/var/lib/docker/' && echo host_info_mounts
+  return 0
+}
+
+# the probe account's namespace: only lo and eth0, only its own /30, the
+# default route to its host end; the moderation proxy answers at
+# 127.0.0.1:3427, the node's other ports at the host end do not
+netns_probe() {
+  local uid ns i h s a bad=0
+  uid="$(id -u "$PROBE" 2>/dev/null)" || return 0
+  ns="$NETNS_DIR/ows-$uid"
+  [[ -e "$ns" ]] || { finding lan_ip_hidden_off; return 0; }
+  i="$(awk -v u="$uid" '$1 == u {print $2; exit}' "$NETNS_INDEX" 2>/dev/null)"
+  [[ "$i" =~ ^[0-9]+$ ]] || { finding lan_ip_hidden_off; return 0; }
+  h="$(netns_addr "$i" 1)"; s="$(netns_addr "$i" 2)"
+  for a in $(nsenter --net="$ns" setpriv --reuid="$PROBE" --regid="$GROUP" --clear-groups -- ip -o -4 addr show 2>/dev/null | awk '{print $4}'); do
+    [[ "$a" == 127.0.0.1/8 || "$a" == "$s/30" ]] || bad=1
+  done
+  [[ "$bad" == 0 ]] || finding lan_ip_hidden_addr
+  nsenter --net="$ns" ip -o link show 2>/dev/null | awk -F': ' '{sub(/@.*/, "", $2); print $2}' | grep -qvxE 'lo|eth0' && finding lan_ip_hidden_iface
+  [[ "$(nsenter --net="$ns" ip -4 route show default 2>/dev/null | awk '{print $3; exit}')" == "$h" ]] || finding lan_ip_hidden_route
+  if ss -Hltn "sport = :$SEAT_PORT" 2>/dev/null | grep -q .; then
+    nsenter --net="$ns" setpriv --reuid="$PROBE" --regid="$GROUP" --clear-groups -- env -i PATH=/usr/bin:/bin timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/'"$SEAT_PORT" >/dev/null 2>&1 || finding lan_ip_hidden_proxy
+  fi
+  local p
+  for p in $STATIC_PORTS; do
+    ss -Hltn "sport = :$p" 2>/dev/null | grep -q . || continue
+    nsenter --net="$ns" setpriv --reuid="$PROBE" --regid="$GROUP" --clear-groups -- env -i PATH=/usr/bin:/bin timeout 3 bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$h" "$p" >/dev/null 2>&1 && finding connect_node_port
+  done
+  return 0
+}
+
+CODES=()
+finding() { local c; for c in "${CODES[@]}"; do [[ "$c" == "$1" ]] && return; done; CODES+=("$1"); }
+as_probe() { setpriv --reuid="$PROBE" --regid="$GROUP" --clear-groups -- env -i PATH=/usr/bin:/bin HOME=/ "$@"; }
+probe_read() { as_probe sh -c 'test -r "$1" && head -c 1 "$1" >/dev/null 2>&1' _ "$1" >/dev/null 2>&1; }
+probe_list() { as_probe ls -A "$1" >/dev/null 2>&1; }
+probe_connect() { as_probe timeout 3 bash -c 'exec 3<>"/dev/tcp/127.0.0.1/$1"' _ "$1" >/dev/null 2>&1; }
+
+selftest() {
+  local f u h uid pid p nproc applied_hp=0 applied_ns=0 applied_fw=0 applied_ide=0 applied_sys=0 at result
+  CODES=()
+  if ! id "$PROBE" >/dev/null 2>&1 || ! command -v setpriv >/dev/null 2>&1; then finding probe_missing
+  else
+    # node secrets
+    for f in "$HOME_DIR" "$HOME_DIR/agent" "$HOME_DIR/data" "$HOME_DIR/.config/openwises-gateway" /etc/openwises /var/lib/openwises-node-update; do
+      [[ -e "$f" ]] && probe_list "$f" && finding read_node
+    done
+    for f in "$HOME_DIR/agent/config.json" "$HOME_DIR/agent/credentials.json" "$HOME_DIR/data/platform.db" \
+             /etc/openwises/owner-api.key "$HOME_DIR/.config/openwises/instance-web.env"; do
+      [[ -e "$f" ]] && probe_read "$f" && finding read_node
+    done
+    # other seats: homes and the gateway key files in them
+    for u in $(seat_names); do
+      h="$(getent passwd "$u" | cut -d: -f6)"; [[ -d "$h" ]] || continue
+      probe_list "$h" && finding read_seat_home
+      for f in "$h/.claude/settings.json" "$h/.claude.json" "$h/.codex/auth.json" "$h/.codex/config.toml" "$h/.config/openwises" "$h/.config/code-server/config.yaml"; do
+        [[ -e "$f" ]] || continue
+        if [[ -d "$f" ]]; then probe_list "$f" && finding read_seat_key; else probe_read "$f" && finding read_seat_key; fi
+      done
+    done
+    # other processes: environment (needs ptrace read access) of the node's
+    # own processes and of seats' processes
+    for pid in $(pgrep -u "$ACCOUNT" 2>/dev/null | head -n 5) $(for u in $(seat_names); do pgrep -u "$u" 2>/dev/null | head -n 2; done); do
+      as_probe sh -c 'head -c 1 "/proc/$1/environ" >/dev/null 2>&1' _ "$pid" && finding proc_environ
+    done
+    # node ports (seat side); the moderation proxy is the positive control
+    for p in $(node_ports | sort -un); do
+      [[ "$p" =~ ^[0-9]+$ && "$p" != "$SEAT_PORT" ]] || continue
+      ss -Hltn "sport = :$p" 2>/dev/null | grep -q . || continue
+      probe_connect "$p" && finding "connect_node_port"
+    done
+    for u in $(seat_names); do
+      p="$(ide_port "$u")"; [[ -n "$p" ]] && ss -Hltn "sport = :$p" 2>/dev/null | grep -q . && probe_connect "$p" && finding connect_seat_ide
+    done
+    # every other listener a seat owns (its dev servers): not for the probe
+    while read -r uid p; do
+      probe_connect "$p" && finding connect_seat_listener
+    done < <(seat_listeners | head -n 20)
+    if ss -Hltn "sport = :$SEAT_PORT" 2>/dev/null | grep -q . && ! probe_connect "$SEAT_PORT"; then finding probe_net_blocked; fi
+    if ! in_container; then as_probe dmesg >/dev/null 2>&1 && finding dmesg; fi
+    # 1.0.40 host view: the probe in a seat-like namespace (native, Linux 5.8+)
+    if ! in_container && [[ -z "$R" ]] && command -v unshare >/dev/null 2>&1 && kernel_private_proc; then
+      for f in $(unshare -m --propagation slave -- bash "${BASH_SOURCE[0]}" view-probe 2>/dev/null); do
+        [[ "$f" =~ ^[a-z_]+$ ]] && finding "$f"
+      done
+    fi
+    # 1.0.43 network view: the probe account in its own namespace, as a seat
+    netns_on && netns_probe
+    if headless; then
+      nproc="$(as_probe sh -c 'ls -d /proc/[0-9]* | wc -l' 2>/dev/null)"
+      [[ "${nproc:-99}" =~ ^[0-9]+$ ]] && (( nproc <= 3 )) || finding proc_visible
+    fi
+  fi
+  # what is in place
+  headless && [[ "$(findmnt -n -o OPTIONS /proc 2>/dev/null)" == *hidepid=* ]] && applied_hp=1
+  headless && [[ "$applied_hp" == 0 ]] && finding hidepid_off
+  [[ -e "$STATE/hidepid-skipped-desktop" ]] && finding hidepid_skipped_desktop
+  # 1.0.24: seat sessions get a private /proc (needs Linux 5.8+ and the PAM line)
+  if ! in_container && [[ -f "$PAM_FILE" ]]; then
+    kernel_private_proc || finding private_proc_kernel
+    grep -q "pam_exec.so quiet $SELF pam-proc" "$PAM_FILE" 2>/dev/null || finding private_proc_off
+  fi
+  grep -q '^# openwises-seat begin' "$PAM_FILE" 2>/dev/null && [[ -f "$NS_FILE" ]] && applied_ns=1
+  [[ -f "$PAM_FILE" && "$applied_ns" == 0 ]] && finding pam_namespace_off
+  nft_ok && nft list table $TABLE >/dev/null 2>&1 && applied_fw=1
+  [[ "$applied_fw" == 0 ]] && finding firewall_off
+  # 1.0.23 (proactive seat health): the parts that keep isolation current
+  # must be there too, or a broken setup would look fine until the next
+  # install: the listener timer (with the firewall) and the check timer
+  # timers only where systemd runs (PID 1): not on a WSL distro or a host
+  # without systemd, where they could never exist (no false alarms)
+  local has_systemd=0; [[ -d "$R/run/systemd/system" ]] && has_systemd=1
+  if nft_ok; then
+    [[ "$has_systemd" == 1 ]] && ! { [[ -f "$UNIT_DIR/openwises-seat-listen.timer" ]] && systemctl is-active --quiet openwises-seat-listen.timer; } && finding listen_timer_off
+    [[ "$applied_fw" == 1 ]] && ! nft_current && finding firewall_sets_old
+  fi
+  [[ "$has_systemd" == 1 ]] && ! { [[ -f "$UNIT_DIR/openwises-seat-check.timer" ]] && systemctl is-enabled --quiet openwises-seat-check.timer; } && finding check_timer_off
+  # 1.0.40: every seat slice carries its allowance
+  if ! in_container && has_systemd && [[ -n "$(seat_allowance)" ]]; then
+    for u in $(seat_names); do
+      uid="$(id -u "$u" 2>/dev/null)" || continue
+      [[ -f "$UNIT_DIR/user-$uid.slice.d/$SLICE_DROPIN" ]] || { finding res_allowance_off; break; }
+    done
+  fi
+  # 1.0.43: seats in their own network namespace (native hosts)
+  local applied_netns=0
+  if netns_on && grep -qF "session required $PAM_NETNS" "$PAM_FILE" 2>/dev/null; then applied_netns=1
+  elif ! in_container && [[ -f "$PAM_FILE" ]]; then finding lan_ip_hidden_off; fi
+  [[ -f "$IDE_DROPIN" ]] && applied_ide=1
+  [[ "$applied_ide" == 0 ]] && finding ide_sandbox_off
+  if ! in_container; then
+    [[ "$(sysctl -n kernel.yama.ptrace_scope 2>/dev/null)" -ge 1 && "$(sysctl -n kernel.dmesg_restrict 2>/dev/null)" == 1 ]] 2>/dev/null && applied_sys=1
+    [[ "$applied_sys" == 0 ]] && finding kernel_switches_off
+  fi
+  at="$(date +%s)"; result=ok
+  (( ${#CODES[@]} )) && result=degraded
+  local codes_json=""; for f in "${CODES[@]}"; do codes_json+="${codes_json:+,}\"$f\""; done
+  local out
+  local allow; allow="$(seat_allowance)"; allow="${allow#MemoryMax=}"; [[ "$allow" =~ ^[0-9]+$ ]] || allow=0
+  out="$(printf '{"schema_version":1,"at":%s,"result":"%s","codes":[%s],"seat_mem_max":%s,"headless":%s,"container":%s,"applied":{"hidepid":%s,"pam_namespace":%s,"firewall":%s,"ide_sandbox":%s,"kernel":%s,"netns":%s}}' \
+    "$at" "$result" "$codes_json" "$allow" "$(headless && echo true || echo false)" "$(in_container && echo true || echo false)" \
+    "$([[ $applied_hp == 1 ]] && echo true || echo false)" "$([[ $applied_ns == 1 ]] && echo true || echo false)" \
+    "$([[ $applied_fw == 1 ]] && echo true || echo false)" "$([[ $applied_ide == 1 ]] && echo true || echo false)" \
+    "$([[ $applied_sys == 1 ]] && echo true || echo false)" "$([[ $applied_netns == 1 ]] && echo true || echo false)")"
+  if [[ -d "$REPORT_DIR" ]]; then
+    printf '%s\n' "$out" > "$REPORT_DIR/.seat-isolation.json.new" && chown "$ACCOUNT:" "$REPORT_DIR/.seat-isolation.json.new" 2>/dev/null
+    chmod 0600 "$REPORT_DIR/.seat-isolation.json.new"; mv -f "$REPORT_DIR/.seat-isolation.json.new" "$REPORT"
+  fi
+  printf '%s\n' "$out"
+  return 0
+}
+
+case "${1:-}" in
+  apply) apply ;;
+  refresh) refresh ;;
+  boot) boot ;;
+  check) if orphaned; then revert; else refresh; selftest >/dev/null; fi ;;
+  selftest) selftest ;;
+  pam) [[ "${PAM_TYPE:-}" == open_session ]] && refresh_one "${PAM_USER:-}"; exit 0 ;;
+  pam-proc) [[ "${PAM_TYPE:-}" == open_session ]] && private_proc "${PAM_USER:-}"; exit 0 ;;
+  view-probe) view_probe; exit 0 ;;
+  unit) refresh_one "${2:-}"; exit 0 ;;
+  listeners) getent group "$GROUP" >/dev/null && nft_sets; exit 0 ;;
+  revert) revert ;;
+  status) cat "$REPORT" 2>/dev/null || echo '{}' ;;
+  *) echo "usage: openwises-seat-guard apply|refresh|check|selftest|revert|status" >&2; exit 2 ;;
+esac

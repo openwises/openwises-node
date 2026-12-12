@@ -1,0 +1,22 @@
+[
+  {
+    "name": "\u8f6f\u4ef6 \ud83d\ude00",
+    "sha256": "d33ad6d6b496daf70cceef5ee6a13d93b3bd79e1ac95ac87c08a9acf23236c7e"
+  },
+  {
+    "name": "\u007f",
+    "sha256": "93904f135da219fc2e57ca858238b42137186c80c03ed04277d40aade5feb298"
+  },
+  {
+    "name": "<>&",
+    "sha256": "223ddf4d5b26450acc5cc0dc9e382543caa79f9084720c8d5f00b32f25397c8d"
+  },
+  {
+    "name": "\u2028",
+    "sha256": "9b38297c1c4fbb310c49e173873e11e1b594822a65c993dba782343bf8d5e501"
+  },
+  {
+    "name": "tab\tvalue",
+    "sha256": "524fcdc7cb19d5175f386db6e24435a8d2483ac303abcb368cfe2acfcf6aebf1"
+  }
+]

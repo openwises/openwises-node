@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenWises sharer prices changed (the moderation proxy re-reads them itself)
+
+[Service]
+Type=oneshot
+# 1.0.40: no restart any more. The proxy re-reads the price file itself when
+# it changes (metering PricesPath); a restart here cut seats' running replies
+# whenever the sharer's prices were rewritten. Kept as a no-op so older
+# releases' path unit stays valid.
+ExecStart=/bin/true

@@ -1,0 +1,34 @@
+{
+ "languages": [
+  {
+   "code": "zh",
+   "label": "中文",
+   "name": "中文",
+   "tags": [
+    "zh",
+    "zh-cn",
+    "zh-sg",
+    "zh-hans",
+    "zh-hans-cn",
+    "zh-hans-sg"
+   ],
+   "prefixes": []
+  },
+  {
+   "code": "en",
+   "label": "EN",
+   "name": "English",
+   "tags": [
+    "en"
+   ],
+   "prefixes": [
+    "en-"
+   ]
+  }
+ ],
+ "aliases": {
+  "管理员登录": "管理登录",
+  "返回管理员登录": "返回管理登录"
+ },
+ "default": "en"
+}
